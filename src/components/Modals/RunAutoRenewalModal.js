@@ -273,7 +273,13 @@ const RunAutoRenewalModal = ({ onClose, onSuccess, isGracePeriod, initialTab = '
             });
             setResult(response);
             setActiveTab('result');
-            toast.success(response.message);
+            if (response.failed_count > 0) {
+                toast.warn(response.message);
+            } else if (response.renewed_count === 0) {
+                toast.info(response.message);
+            } else {
+                toast.success(response.message);
+            }
             fetchPreview();
             if (onSuccess) onSuccess();
 
@@ -655,6 +661,22 @@ const RunAutoRenewalModal = ({ onClose, onSuccess, isGracePeriod, initialTab = '
                                     </button>
                                 </div>
                             </div>
+
+                            {/* Failed LGs Warning (if partial failure occurred in batch) */}
+                            {Array.isArray(result.failed_items) && result.failed_items.length > 0 && (
+                                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-left space-y-2">
+                                    <div className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                                        Could Not Extend {result.failed_items.length} LG(s)
+                                    </div>
+                                    <ul className="text-xs text-amber-900 space-y-1 list-disc list-inside">
+                                        {result.failed_items.map((fItem, fIdx) => (
+                                            <li key={fItem.lg_record_id || fIdx}>
+                                                <strong>{fItem.lg_number || `LG #${fItem.lg_record_id}`}:</strong> {fItem.error}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
 
                             {/* Table of Renewed LGs in this batch so user can see and print each individually */}
                             {Array.isArray(result.renewed_items) && result.renewed_items.length > 0 && (

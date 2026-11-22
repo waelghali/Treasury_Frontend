@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import {
   Layers, CheckCircle2, AlertTriangle, Landmark, RefreshCw, Eye,
   Settings2, Download, Users, Clock, FileSpreadsheet, ShieldCheck,
-  Sparkles, ArrowRight, FileText, AlertCircle
+  Sparkles, ArrowRight, FileText, AlertCircle, TrendingUp
 } from 'lucide-react';
 import { apiRequest } from '../../../services/apiService';
 import { formatDate } from '../../../utils/dateFormat';
+import ReconciliationBRSAndPacksModal from '../../../components/Modals/ReconciliationBRSAndPacksModal';
 
 const formatMoney = (val, currency = '') => {
   const num = Number(val || 0);
@@ -30,6 +31,7 @@ export default function ReconciliationAdminOverview() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [rightTab, setRightTab] = useState('team'); // 'team' | 'automation'
+  const [brsModalState, setBrsModalState] = useState({ open: false, tab: 'brs', statementId: null });
 
   const fetchOverview = useCallback(async (isManual = false) => {
     if (isManual) setRefreshing(true);
@@ -137,6 +139,24 @@ export default function ReconciliationAdminOverview() {
                   {exc.suggested_rules_pending_count}
                 </span>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/corporate-admin/reconciliation/cash-intelligence')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition-all shadow-none"
+            >
+              <TrendingUp className="w-3.5 h-3.5 text-cyan-300" />
+              <span>Cash &amp; Forecast</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setBrsModalState({ open: true, tab: 'brs', statementId: null })}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition-all shadow-none"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
+              <span>Month-End BRS &amp; Packs</span>
             </button>
 
             <button
@@ -639,9 +659,26 @@ export default function ReconciliationAdminOverview() {
                       <p className="text-[10px] text-slate-400">{formatDate(stmt.created_at)}</p>
                     </td>
                     <td className="px-5 py-3.5 text-right">
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-cyan-700">
-                        View <ArrowRight className="w-3.5 h-3.5" />
-                      </span>
+                      <div className="inline-flex items-center gap-2 justify-end">
+                        {stmt.brs_signed_at && (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                            Signed · WORM
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setBrsModalState({ open: true, tab: 'brs', statementId: stmt.id });
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-colors"
+                        >
+                          BRS
+                        </button>
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-cyan-700">
+                          View <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -650,6 +687,14 @@ export default function ReconciliationAdminOverview() {
           </table>
         </div>
       </div>
+      <ReconciliationBRSAndPacksModal
+        isOpen={brsModalState.open}
+        onClose={() => setBrsModalState(prev => ({ ...prev, open: false }))}
+        initialTab={brsModalState.tab}
+        initialStatementId={brsModalState.statementId}
+        isCorporateAdmin={true}
+        onSignedChange={() => fetchOverview(true)}
+      />
     </div>
   );
 }

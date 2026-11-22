@@ -60,8 +60,9 @@ function TrialRegistrationList() {
   const [registrations, setRegistrations] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [extendingId, setExtendingId] = useState(null);
+  const [reviewFilterOnly, setReviewFilterOnly] = useState(false);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState('pending');
+  const [activeTab, setActiveTab] = useState('approved');
   const [selectedRegistration, setSelectedRegistration] = useState(null);
 
   const fetchRegistrations = async (statusFilter) => {
@@ -88,6 +89,7 @@ function TrialRegistrationList() {
 
   const funnelCounts = useMemo(() => {
     const counts = {
+      NEEDS_REVIEW: 0,
       WAITING_ACTIVATION: 0,
       ACTIVATED: 0,
       FIRST_TEST_DONE: 0,
@@ -98,11 +100,19 @@ function TrialRegistrationList() {
     registrations.forEach((r) => {
       const stg = r?.trial_insights?.funnel_stage || 'WAITING_ACTIVATION';
       if (counts[stg] !== undefined) counts[stg] += 1;
+      if (r?.trial_insights?.review_status === 'NEEDS_REVIEW') counts.NEEDS_REVIEW += 1;
     });
     return counts;
   }, [activeTab, registrations]);
 
-  const handleAction = async (registrationId, action) => {
+  const visibleRegistrations = useMemo(() => {
+    if (activeTab === 'approved' && reviewFilterOnly) {
+      return registrations.filter((r) => r?.trial_insights?.review_status === 'NEEDS_REVIEW');
+    }
+    return registrations;
+  }, [activeTab, reviewFilterOnly, registrations]);
+
+  const handleAction = async (registrationId, action, orgName = '') => {
     try {
       if (action === 'approve') {
         const response = await apiRequest(
@@ -112,6 +122,25 @@ function TrialRegistrationList() {
         toast.success(
           `Registration for ${response.name} approved! 14-day timer will start on their first login.`
         );
+      } else if (action === 'verify') {
+        const res = await apiRequest(
+          `/system-owner/trial/trial-registrations/${registrationId}/verify`,
+          'POST'
+        );
+        toast.success(res?.message || 'Trial registration marked as Verified.');
+      } else if (action === 'revoke') {
+        if (
+          !window.confirm(
+            `Suspend & revoke Free Trial access for "${orgName || 'this account'}" immediately? Their active session will be terminated at once.`
+          )
+        ) {
+          return;
+        }
+        const res = await apiRequest(
+          `/system-owner/trial/trial-registrations/${registrationId}/revoke`,
+          'POST'
+        );
+        toast.info(res?.message || 'Trial access suspended and revoked immediately.');
       } else if (action === 'reject') {
         await apiRequest(
           `/system-owner/trial/trial-registrations/${registrationId}/reject`,
@@ -222,7 +251,22 @@ function TrialRegistrationList() {
 
         {/* LIVE CONVERSION FUNNEL SUMMARY BAR ON APPROVED TAB */}
         {activeTab === 'approved' && !isLoading && registrations.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setReviewFilterOnly((p) => !p)}
+              className={`rounded-xl border px-3 py-2 text-left transition-all cursor-pointer ${
+                reviewFilterOnly
+                  ? 'bg-amber-100 border-amber-500 ring-2 ring-amber-400/40 text-amber-950'
+                  : 'bg-amber-50/80 border-amber-200 hover:border-amber-400 text-amber-950'
+              }`}
+              title="Click to filter auto-activated trials awaiting System Owner review"
+            >
+              <div className="text-lg font-extrabold">{funnelCounts.NEEDS_REVIEW}</div>
+              <div className="text-[11px] font-semibold opacity-85">
+                {reviewFilterOnly ? 'Needs Review (Filtered)' : 'Needs Post-Review'}
+              </div>
+            </button>
             {[
               {
                 key: 'WAITING_ACTIVATION',
@@ -265,8 +309,12 @@ function TrialRegistrationList() {
             <Loader2 className="h-5 w-5 animate-spin text-indigo-600 mr-2" />
             <p className="text-sm text-slate-500">Loading registrations...</p>
           </div>
-        ) : registrations.length === 0 ? (
-          <p className="text-center text-sm text-slate-500 py-10">No {activeTab} registrations found.</p>
+        ) : visibleRegistrations.length === 0 ? (
+          <p className="text-center text-sm text-slate-500 py-10">
+            {reviewFilterOnly
+              ? 'No auto-activated trials currently waiting for review.'
+              : `No ${activeTab} registrations found.`}
+          </p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-slate-200">
             <table className="min-w-full divide-y divide-slate-200">
@@ -336,7 +384,7 @@ function TrialRegistrationList() {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-slate-100">
-                {registrations.map((reg) => {
+                {visibleRegistrations.map((reg) => {
                   const insights = reg.trial_insights || null;
                   const stepsDone = insights?.steps_completed || {};
                   const touchpoint = insights?.recommended_touchpoint || null;
@@ -361,10 +409,22 @@ function TrialRegistrationList() {
                     >
                       {/* Company & Contact */}
                       <td className="px-3 py-2.5">
-                        <div className="text-sm font-semibold text-slate-900 max-w-[200px] truncate" title={reg.organization_name}>
-                          {reg.organization_name}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-semibold text-slate-900 max-w-[185px] truncate" title={reg.organization_name}>
+                            {reg.organization_name}
+                          </span>
+                          {insights?.review_status === 'NEEDS_REVIEW' && (
+                            <span className="px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                              Needs Review
+                            </span>
+                          )}
+                          {insights?.is_personal_email && (
+                            <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200" title="Isolated Solo Mode (Personal Email)">
+                              Solo Email
+                            </span>
+                          )}
                         </div>
-                        <div className="text-xs text-slate-500 max-w-[200px] truncate" title={`${reg.contact_admin_name ? `${reg.contact_admin_name} · ` : ''}${reg.admin_email}`}>
+                        <div className="text-xs text-slate-500 max-w-[210px] truncate" title={`${reg.contact_admin_name ? `${reg.contact_admin_name} · ` : ''}${reg.admin_email}`}>
                           {reg.contact_admin_name ? `${reg.contact_admin_name} · ` : ''}
                           {reg.admin_email}
                         </div>
@@ -591,18 +651,40 @@ function TrialRegistrationList() {
                           {reg.status === 'pending' && (
                             <>
                               <button
-                                onClick={() => handleAction(reg.id, 'approve')}
-                                className="p-1.5 rounded-lg text-emerald-600 hover:text-emerald-900 hover:bg-emerald-50 transition-colors"
+                                onClick={() => handleAction(reg.id, 'approve', reg.organization_name)}
+                                className="p-1.5 rounded-lg text-emerald-600 hover:text-emerald-900 hover:bg-emerald-50 transition-colors cursor-pointer"
                                 title="Approve Registration"
                               >
                                 <CheckCircle className="h-4 w-4" />
                               </button>
                               <button
-                                onClick={() => handleAction(reg.id, 'reject')}
-                                className="p-1.5 rounded-lg text-rose-600 hover:text-rose-900 hover:bg-rose-50 transition-colors"
+                                onClick={() => handleAction(reg.id, 'reject', reg.organization_name)}
+                                className="p-1.5 rounded-lg text-rose-600 hover:text-rose-900 hover:bg-rose-50 transition-colors cursor-pointer"
                                 title="Reject Registration"
                               >
                                 <XCircle className="h-4 w-4" />
+                              </button>
+                            </>
+                          )}
+                          {reg.status === 'approved' && (
+                            <>
+                              {insights?.review_status === 'NEEDS_REVIEW' && (
+                                <button
+                                  onClick={() => handleAction(reg.id, 'verify', reg.organization_name)}
+                                  className="px-2 py-1 rounded-lg text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer inline-flex items-center gap-1"
+                                  title="Mark post-activation review as Verified"
+                                >
+                                  <CheckCircle className="h-3.5 w-3.5" />
+                                  <span>Verify</span>
+                                </button>
+                              )}
+                              <button
+                                onClick={() => handleAction(reg.id, 'revoke', reg.organization_name)}
+                                className="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer inline-flex items-center gap-1"
+                                title="1-Click Kill-Switch: Suspend & revoke trial access immediately"
+                              >
+                                <XCircle className="h-3.5 w-3.5" />
+                                <span>Revoke</span>
                               </button>
                             </>
                           )}

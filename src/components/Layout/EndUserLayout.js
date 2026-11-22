@@ -555,6 +555,20 @@ function EndUserLayout({ onLogout, userEmail, userName, activeMenuItem, customer
             <Download className="h-5 w-5 flex-shrink-0" />
             {(!isCollapsed || isDrawer) && <span className="ml-3">Accounting Export</span>}
           </Link>
+          <Link
+            to="/end-user/reconciliation/cash-intelligence"
+            title={isCollapsed && !isDrawer ? "Cash & Forecast" : ""}
+            className={`flex items-center px-3 py-2.5 rounded-lg transition-all duration-200 text-sm ${activeMenuItem === 'end-user-recon-cash'
+              ? 'font-semibold'
+              : 'hover:bg-white/[0.07]'
+              }`}
+            style={activeMenuItem === 'end-user-recon-cash'
+              ? { backgroundColor: 'rgba(96,165,250,0.15)', color: '#60a5fa' }
+              : { color: '#cbd5e1' }}
+          >
+            <TrendingUp className="h-5 w-5 flex-shrink-0" />
+            {(!isCollapsed || isDrawer) && <span className="ml-3">Cash &amp; Forecast</span>}
+          </Link>
         </>
       )}
 

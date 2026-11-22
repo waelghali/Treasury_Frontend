@@ -16,8 +16,23 @@ import {
 } from '../services/biometricService';
 import PushPairQrModal from './Modals/PushPairQrModal';
 import PushInstallGuideModal from './Modals/PushInstallGuideModal';
+import { isCachedTrialSession } from './Trial/useTrialExperience';
 
 export const ALERTS_BANNER_SYNC_EVENT = 'grow-push-alerts-updated';
+
+const isTrialSandboxActive = () => {
+    try {
+        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        if (u?.customer_id && isCachedTrialSession(u.customer_id)) return true;
+        const token = localStorage.getItem('jwt_token');
+        if (token) {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            if (payload?.is_trial === true) return true;
+            if (payload?.customer_id && isCachedTrialSession(payload.customer_id)) return true;
+        }
+    } catch {}
+    return false;
+};
 
 const getUnifiedDismissKey = () => {
     try {
@@ -58,8 +73,13 @@ export default function CorporateMobileAlertsBanner({
     const [showPairQrModal, setShowPairQrModal] = useState(false);
     const [showGuideModal, setShowGuideModal] = useState(false);
     const [isDismissed, setIsDismissed] = useState(() => readIsDismissed(dismissKey));
+    const [inTrialSandbox, setInTrialSandbox] = useState(() => isTrialSandboxActive());
 
     const refreshStatus = useCallback(async () => {
+        if (isTrialSandboxActive()) {
+            setInTrialSandbox(true);
+            return;
+        }
         try {
             const [pushState, devices] = await Promise.all([
                 getPushStatus().catch(() => 'unsupported'),
@@ -76,7 +96,7 @@ export default function CorporateMobileAlertsBanner({
 
     useEffect(() => {
         refreshStatus();
-        if (isBiometricSupported() && !getStoredBiometricInfo().hasBiometric) {
+        if (!isTrialSandboxActive() && isBiometricSupported() && !getStoredBiometricInfo().hasBiometric) {
             fetchBiometricRegistrationOptions()
                 .then((opts) => setPreloadedBioRegOpts(opts))
                 .catch(() => {});
@@ -86,9 +106,11 @@ export default function CorporateMobileAlertsBanner({
             refreshStatus();
         };
         window.addEventListener(ALERTS_BANNER_SYNC_EVENT, handleSync);
+        window.addEventListener('grow-trial-refresh-status', handleSync);
         window.addEventListener('focus', handleSync);
         return () => {
             window.removeEventListener(ALERTS_BANNER_SYNC_EVENT, handleSync);
+            window.removeEventListener('grow-trial-refresh-status', handleSync);
             window.removeEventListener('focus', handleSync);
         };
     }, [refreshStatus]);
@@ -148,8 +170,8 @@ export default function CorporateMobileAlertsBanner({
         }
     };
 
-    // Wait for status check so the bar never flashes on screen when already active
-    if (status === 'loading') {
+    // Suppress mobile pairing banner inside Free Trial sandboxes to keep focus on the guided workflow
+    if (inTrialSandbox || status === 'loading') {
         return null;
     }
 

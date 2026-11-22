@@ -684,6 +684,16 @@ function CorporateAdminLayout({
                 >
                   <span>Accounting Export</span>
                 </Link>
+                <Link
+                  to="/corporate-admin/reconciliation/cash-intelligence"
+                  className={`flex items-center px-2.5 py-1.5 rounded-md text-xs transition-colors ${
+                    activeMenuItem === 'reconciliation-cash-intelligence'
+                      ? 'font-bold text-blue-400 bg-blue-500/15'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <span>Cash &amp; Forecast</span>
+                </Link>
               </div>
             )}
           </div>

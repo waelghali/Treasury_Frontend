@@ -24,6 +24,7 @@ import InboxPage from 'pages/EndUser/InboxPage';
 import ImportDashboard from 'pages/CorporateAdmin/BankReconciliation/ImportDashboard';
 import ReconciliationWorkspace from 'pages/CorporateAdmin/BankReconciliation/ReconciliationWorkspace';
 import AccountingExport from 'pages/CorporateAdmin/BankReconciliation/AccountingExport';
+import CashIntelligenceDashboard from 'pages/CorporateAdmin/BankReconciliation/CashIntelligenceDashboard';
 
 // NEW: Import the generic ReportsPage and the single report component for this role
 import ReportsPage from 'pages/Reports/ReportsPage';
@@ -106,6 +107,7 @@ function EndUserRoutes({ onLogout, subscriptionStatus, customerId, isTrial = fal
           <Route path="reconciliation/workspace" element={<ReconciliationWorkspace />} />
           <Route path="reconciliation/workspace/:statementId" element={<ReconciliationWorkspace />} />
           <Route path="reconciliation/export" element={<AccountingExport />} />
+          <Route path="reconciliation/cash-intelligence" element={<CashIntelligenceDashboard />} />
         </>
       ) : (
         <Route path="reconciliation/*" element={<Navigate to="../dashboard" replace />} />

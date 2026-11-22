@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import apiClient from '../../services/apiClient';
 import { setAuthToken } from '../../services/apiService';
+import { BEHIND_THE_SCENES_RECEIPTS } from './trialSalesCatalog';
 
 const TRIAL_PROBE_STORAGE_PREFIX = 'grow_trial_mode_probe_v2_';
 const TRIAL_UI_MODE_STORAGE_PREFIX = 'grow_trial_ui_mode_v1_';
@@ -44,6 +45,18 @@ async function fetchPublicSampleAsFile(href, filename, mimeType) {
   return new File([blob], filename, { type: mimeType || blob.type || 'application/octet-stream' });
 }
 
+export function hasAnyCachedTrialSession() {
+  try {
+    for (let i = 0; i < sessionStorage.length; i += 1) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith(TRIAL_PROBE_STORAGE_PREFIX) && sessionStorage.getItem(k) === 'true') {
+        return true;
+      }
+    }
+  } catch {}
+  return false;
+}
+
 export function isCachedTrialSession(customerId) {
   if (!customerId) return false;
   try {
@@ -73,6 +86,7 @@ export default function useTrialExperience({
   const [sandboxStatus, setSandboxStatus] = useState(null);
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const [isFastForwarding, setIsFastForwarding] = useState(false);
+  const [isFastForwardingCustody, setIsFastForwardingCustody] = useState(false);
   const [isRefreshingSim, setIsRefreshingSim] = useState(false);
   const [downloadingSampleId, setDownloadingSampleId] = useState(null);
   const [autoLoadingActionId, setAutoLoadingActionId] = useState(null);
@@ -80,6 +94,21 @@ export default function useTrialExperience({
   const [isPurgingData, setIsPurgingData] = useState(false);
   const [isInvitingColleague, setIsInvitingColleague] = useState(false);
   const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
+  const [behindScenesReceiptKey, setBehindScenesReceiptKey] = useState(null);
+
+  useEffect(() => {
+    if (!behindScenesReceiptKey) return;
+    const receipt = BEHIND_THE_SCENES_RECEIPTS[behindScenesReceiptKey];
+    if (!receipt) {
+      setBehindScenesReceiptKey(null);
+      return;
+    }
+    const pLow = (pathname || '').toLowerCase();
+    const matchesScope = (receipt.scopePaths || []).some((sp) => pLow.includes(sp));
+    if (!matchesScope) {
+      setBehindScenesReceiptKey(null);
+    }
+  }, [pathname, behindScenesReceiptKey]);
 
   const [uiMode, setUiModeState] = useState(() => {
     if (!customerId) return 'guided';
@@ -308,12 +337,13 @@ export default function useTrialExperience({
     switchPersona,
   ]);
 
-  // Poll RFQ simulator lightly while on quotation screens & refresh immediately when a new RFQ is created
+  // Poll RFQ simulator lightly while on quotation screens & refresh immediately when a new RFQ or Custody delivery is recorded
   useEffect(() => {
     if (trialEnabled !== true) return undefined;
     const handleImmediateRefresh = () => fetchTrialStatus(true);
     window.addEventListener('check-deal-acceptance', handleImmediateRefresh);
     window.addEventListener('quotation-window-closed', handleImmediateRefresh);
+    window.addEventListener('grow-trial-refresh-status', handleImmediateRefresh);
 
     let interval = null;
     if ((pathname || '').toLowerCase().includes('/quotation')) {
@@ -326,6 +356,7 @@ export default function useTrialExperience({
     return () => {
       window.removeEventListener('check-deal-acceptance', handleImmediateRefresh);
       window.removeEventListener('quotation-window-closed', handleImmediateRefresh);
+      window.removeEventListener('grow-trial-refresh-status', handleImmediateRefresh);
       if (interval) clearInterval(interval);
     };
   }, [trialEnabled, pathname, fetchTrialStatus]);
@@ -351,7 +382,12 @@ export default function useTrialExperience({
         const disp = res?.headers?.['content-disposition'] || '';
         const fnameMatch = disp.match(/filename="?([^"]+)"?/i);
         const fname = fnameMatch ? fnameMatch[1] : file.downloadName || 'Sample_Document.pdf';
-        const blobUrl = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+        const mimeType =
+          res?.headers?.['content-type'] ||
+          (fname.toLowerCase().endsWith('.xlsx')
+            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            : 'application/pdf');
+        const blobUrl = window.URL.createObjectURL(new Blob([res.data], { type: mimeType }));
         const link = document.createElement('a');
         link.href = blobUrl;
         link.setAttribute('download', fname);
@@ -359,9 +395,9 @@ export default function useTrialExperience({
         link.click();
         link.remove();
         window.URL.revokeObjectURL(blobUrl);
-        toast.success(`Downloaded personalized LG PDF (${fname})!`, { autoClose: 2000 });
+        toast.success(`Downloaded personalized sample (${fname})!`, { autoClose: 2000 });
       } catch {
-        toast.error('Could not generate personalized sample PDF.');
+        toast.error('Could not generate personalized sample file.');
       } finally {
         setDownloadingSampleId(null);
       }
@@ -484,6 +520,7 @@ export default function useTrialExperience({
       const activeRole = sandboxStatus?.active_role || userRole || 'end_user';
       window.dispatchEvent(new Event('quotation-window-closed'));
       window.dispatchEvent(new Event('check-deal-acceptance'));
+      setBehindScenesReceiptKey('fx_fast_forward');
       const prefix = activeRole === 'corporate_admin' ? '/corporate-admin' : '/end-user';
       navigate(`${prefix}/quotations/results/${rfqSim.rfq_id}`);
     } catch (err) {
@@ -492,6 +529,41 @@ export default function useTrialExperience({
       setIsFastForwarding(false);
     }
   }, [fetchTrialStatus, isFastForwarding, navigate, sandboxStatus, userRole]);
+
+  const fastForwardCustodyDelay = useCallback(
+    async (instructionId) => {
+      const targetId =
+        instructionId || sandboxStatus?.active_custody_simulator?.latest_fresh_instruction?.id;
+      if (!targetId || isFastForwardingCustody || trialEnabled !== true) return;
+      setIsFastForwardingCustody(true);
+      try {
+        const res = await apiClient.post('/trial-sandbox/custody/fast-forward-reply-delay', {
+          instruction_id: Number(targetId),
+        });
+        toast.success(
+          res?.data?.message ||
+            'Simulated +8 days! Instruction is now in Action Center → Awaiting Bank Reply.'
+        );
+        await fetchTrialStatus(true);
+        window.dispatchEvent(new Event('grow-trial-custody-fast-forwarded'));
+        const activeRoleVal = sandboxStatus?.active_role || userRole || 'end_user';
+        const dest =
+          activeRoleVal === 'corporate_admin'
+            ? '/corporate-admin/action-center'
+            : '/end-user/action-center';
+        if (!(pathname || '').toLowerCase().includes('/action-center')) {
+          navigate(dest);
+        }
+      } catch (err) {
+        toast.error(
+          err?.response?.data?.detail || 'Could not simulate bank waiting period right now.'
+        );
+      } finally {
+        setIsFastForwardingCustody(false);
+      }
+    },
+    [fetchTrialStatus, isFastForwardingCustody, navigate, pathname, sandboxStatus, trialEnabled, userRole]
+  );
 
   const autoLoadSampleScenario = useCallback(
     async (actionId) => {
@@ -581,6 +653,7 @@ export default function useTrialExperience({
             new CustomEvent('grow-trial-sample-loaded', { detail: { scope: 'reconciliation' } })
           );
           toast.success('Sample Bank A & B statements + SAP invoices loaded and matched!');
+          setBehindScenesReceiptKey('reconciliation_full');
           if (!(pathname || '').toLowerCase().includes('/end-user/reconciliation/workspace')) {
             navigate('/end-user/reconciliation/workspace');
           }
@@ -596,6 +669,7 @@ export default function useTrialExperience({
           window.dispatchEvent(
             new CustomEvent('grow-trial-load-custody-sample', { detail: { file } })
           );
+          setBehindScenesReceiptKey('custody_scan');
           if (!(pathname || '').toLowerCase().includes('/end-user/lg-records/new')) {
             navigate('/end-user/lg-records/new');
           }
@@ -618,6 +692,7 @@ export default function useTrialExperience({
               detail: { wordingFile, contractFile },
             })
           );
+          setBehindScenesReceiptKey('issuance_wording');
           if (!(pathname || '').toLowerCase().includes('/issuance/request')) {
             navigate('/end-user/issuance/request-new');
           }
@@ -626,14 +701,18 @@ export default function useTrialExperience({
           const banksList = Array.isArray(banksRes?.data) ? banksRes.data : [];
           const targetBank =
             banksList.find((b) =>
-              /emirates nbd|enbd|first national|fncb/i.test(`${b.name || ''} ${b.short_name || ''}`)
+              /emirates nbd|enbd/i.test(`${b.name || ''} ${b.short_name || ''}`)
             ) || banksList[0];
           const targetBankId = targetBank?.id || 1;
-          const posFile = await fetchPublicSampleAsFile(
-            '/demo/docs/FNCB_LG_Position_Statement_Nov2026.pdf',
-            'FNCB_LG_Position_Statement_Nov2026.pdf',
-            'application/pdf'
-          );
+          const posRes = await apiClient.get('/trial-sandbox/sample-lg-position.xlsx', {
+            responseType: 'blob',
+          });
+          const disp = posRes?.headers?.['content-disposition'] || '';
+          const fnameMatch = disp.match(/filename="?([^"]+)"?/i);
+          const posName = fnameMatch ? fnameMatch[1] : 'Sample_LG_Position_Report_ENBD.xlsx';
+          const posFile = new File([posRes.data], posName, {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          });
           const fd = new FormData();
           fd.append('bank_id', String(targetBankId));
           fd.append('position_date', new Date().toISOString().split('T')[0]);
@@ -653,6 +732,7 @@ export default function useTrialExperience({
               })
             );
             toast.success('Sample Bank LG List uploaded and compared against your records!');
+            setBehindScenesReceiptKey('issuance_recon');
             navigate(`/end-user/issuance/reconciliation?sessionId=${session.id}`);
           }
         }
@@ -723,6 +803,7 @@ export default function useTrialExperience({
     showGuidedHome,
     isSwitchingRole,
     isFastForwarding,
+    isFastForwardingCustody,
     isRefreshingSim,
     downloadingSampleId,
     autoLoadingActionId,
@@ -739,6 +820,11 @@ export default function useTrialExperience({
     inviteColleague,
     submitTrialFeedback,
     fastForwardRfq,
+    fastForwardCustodyDelay,
+    behindScenesReceipt: behindScenesReceiptKey
+      ? BEHIND_THE_SCENES_RECEIPTS[behindScenesReceiptKey] || null
+      : null,
+    dismissBehindScenesReceipt: () => setBehindScenesReceiptKey(null),
     refreshTrialStatus: () => fetchTrialStatus(false),
   };
 }

@@ -17,6 +17,7 @@ import RecordBankReplyModal from '../../components/Modals/RecordBankReplyModal';
 import BulkRemindersModal from '../../components/Modals/BulkRemindersModal';
 import RunAutoRenewalModal from '../../components/Modals/RunAutoRenewalModal';
 import BulkPrintModal from '../../components/Modals/BulkPrintModal';
+import { hasAnyCachedTrialSession } from '../../components/Trial/useTrialExperience';
 
 // --- UI COMPONENTS ---
 const GracePeriodTooltip = ({ children, isGracePeriod }) => {
@@ -361,6 +362,15 @@ function EndUserActionCenter({ isGracePeriod, isCorporateAdminView = false }) {
             }
         } catch (e) { /* ignore */ }
         fetchAllActionCenterData();
+
+        if (!hasAnyCachedTrialSession()) return undefined;
+        const handleTrialFastForward = () => {
+            setIsRepliesOpen(true);
+            fetchAllActionCenterData(true);
+            setTimeout(() => scrollToSection('section-replies'), 220);
+        };
+        window.addEventListener('grow-trial-custody-fast-forwarded', handleTrialFastForward);
+        return () => window.removeEventListener('grow-trial-custody-fast-forwarded', handleTrialFastForward);
     }, [fetchAllActionCenterData]);
 
     const handleViewDetails = (lgRecordId) => {

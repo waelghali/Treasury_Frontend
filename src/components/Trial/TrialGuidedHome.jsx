@@ -553,7 +553,7 @@ export default function TrialGuidedHome({
           </div>
         </div>
 
-        {/* Invite a Colleague or Manager (Same Corporate Email Domain) */}
+        {/* Invite a Colleague or Manager (Same Corporate Email Domain; Disabled in Solo Mode) */}
         <div className="rounded-2xl bg-white border border-slate-200/90 p-5 flex flex-col justify-between gap-3 shadow-2xs">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
@@ -563,11 +563,20 @@ export default function TrialGuidedHome({
               <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
                 Invite a Colleague or Manager to Review With You
               </h3>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                Invite up to 3 colleagues from{' '}
-                <strong>{companyDomain ? `@${companyDomain}` : 'your company email'}</strong> so
-                your team or manager can review the workspace directly.
-              </p>
+              {sandboxStatus?.is_personal_email_domain ? (
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  <strong>Solo Mode Active:</strong> Because you registered with a personal email (
+                  <strong>@{companyDomain}</strong>), team invitations are disabled for privacy
+                  isolation. You can still test both End User &amp; Admin views using the Persona
+                  Switcher above, or download the 1-Page CFO Summary PDF!
+                </p>
+              ) : (
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Invite up to 3 colleagues from{' '}
+                  <strong>{companyDomain ? `@${companyDomain}` : 'your company email'}</strong> so
+                  your team or manager can review the workspace directly.
+                </p>
+              )}
               {invitedColleagues.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {invitedColleagues.map((em) => (
@@ -584,17 +593,24 @@ export default function TrialGuidedHome({
           </div>
 
           <div>
-            <button
-              type="button"
-              onClick={() => {
-                setInviteError('');
-                setInviteModalOpen(true);
-              }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>Invite Colleague / Manager</span>
-            </button>
+            {sandboxStatus?.is_personal_email_domain ? (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200">
+                <Lock className="w-3.5 h-3.5" />
+                <span>Requires Corporate Domain (Solo Mode)</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setInviteError('');
+                  setInviteModalOpen(true);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Invite Colleague / Manager</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -652,7 +668,7 @@ export default function TrialGuidedHome({
           <div className="space-y-2 lg:text-right">
             <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
               Trial Usage: {usage.lg_records || 0}/{caps.max_lg_records || 8} LGs ·{' '}
-              {usage.statements || 0}/{caps.max_statements || 3} Statements · {usage.rfqs || 0}/
+              {usage.statements || 0}/{caps.max_statements || 5} Statements · {usage.rfqs || 0}/
               {caps.max_rfqs || 5} Rate Requests
             </div>
             <div className="flex flex-wrap lg:justify-end items-center gap-2">

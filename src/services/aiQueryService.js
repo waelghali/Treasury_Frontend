@@ -12,10 +12,14 @@ export const sendAIQuery = async (questionOrPayload = '', maybeCardId = null) =>
   try {
     let question = '';
     let cardId = null;
+    let pageContext = null;
+    let history = null;
 
     if (typeof questionOrPayload === 'object' && questionOrPayload !== null) {
       question = questionOrPayload.question || '';
       cardId = questionOrPayload.cardId || questionOrPayload.card_id || null;
+      pageContext = questionOrPayload.pageContext || questionOrPayload.page_context || null;
+      history = Array.isArray(questionOrPayload.history) ? questionOrPayload.history : null;
     } else {
       question = questionOrPayload || '';
       cardId = maybeCardId || null;
@@ -24,6 +28,14 @@ export const sendAIQuery = async (questionOrPayload = '', maybeCardId = null) =>
     const payload = {};
     if (cardId) payload.card_id = cardId;
     if (question) payload.question = typeof question === 'string' ? question : String(question);
+    const defaultPath =
+      typeof window !== 'undefined'
+        ? `${window.location.pathname || ''}${window.location.search || ''}`.slice(0, 200)
+        : null;
+    payload.page_context = pageContext ? String(pageContext).slice(0, 200) : defaultPath;
+    if (history && history.length > 0) {
+      payload.history = history;
+    }
 
     const response = await apiClient.post('/ai-query-assistant/chat', payload);
     return response.data;

@@ -264,6 +264,105 @@ const CharCounter = ({ currentLength, maxLength }) => {
 // END: Character Counter Component
 // =========================================================
 
+const normProvenanceFieldVal = (field, val) => {
+  if (field === 'auto_renewal') return Boolean(val) ? 'true' : 'false';
+  if (val === null || val === undefined || val === '') return '';
+  if (field === 'lg_amount') {
+    const num = Number(val);
+    return Number.isFinite(num) ? num.toFixed(2) : String(val).trim();
+  }
+  if (field === 'issuance_date' || field === 'expiry_date') {
+    const m = moment(val);
+    return m.isValid() ? m.format('YYYY-MM-DD') : String(val).trim();
+  }
+  return String(val).replace(/\r\n/g, '\n').trim();
+};
+
+const buildFieldProvenancePayload = (
+  finalPayload,
+  scanBaseline,
+  { manualDeliveryId, defaultCategoryId, isForeignBankSelected }
+) => {
+  const hasAiScan = Boolean(scanBaseline && scanBaseline.values);
+  const record_origin = hasAiScan ? 'AI_SCAN' : 'MANUAL';
+  const field_sources = {};
+
+  const systemDefaults = {
+    auto_renewal: 'true',
+    issuing_method_id: manualDeliveryId ? String(manualDeliveryId) : '',
+    lg_category_id: defaultCategoryId ? String(defaultCategoryId) : '',
+    ...(isForeignBankSelected ? { advising_status: 'Not Advised' } : {}),
+  };
+
+  const trackedFields = [
+    'beneficiary_corporate_id',
+    'issuer_name',
+    'lg_number',
+    'lg_amount',
+    'lg_currency_id',
+    'lg_payable_currency_id',
+    'issuance_date',
+    'expiry_date',
+    'auto_renewal',
+    'lg_type_id',
+    'lg_operational_status_id',
+    'payment_conditions',
+    'description_purpose',
+    'issuing_bank_id',
+    'issuing_bank_address',
+    'issuing_bank_phone',
+    'issuing_bank_fax',
+    'foreign_bank_name',
+    'foreign_bank_country',
+    'foreign_bank_address',
+    'foreign_bank_swift_code',
+    'advising_status',
+    'communication_bank_id',
+    'issuing_method_id',
+    'applicable_rule_id',
+    'applicable_rules_text',
+    'other_conditions',
+    'mandatory_claim_statement',
+    'lg_category_id',
+  ];
+
+  const localReadOnlyMasterFields = new Set([
+    'issuing_bank_address',
+    'issuing_bank_phone',
+    'issuing_bank_fax',
+  ]);
+
+  for (const field of trackedFields) {
+    const finalNorm = normProvenanceFieldVal(field, finalPayload[field]);
+    if (finalNorm === '') continue;
+
+    if (!isForeignBankSelected && localReadOnlyMasterFields.has(field)) {
+      field_sources[field] = 'SYSTEM_DEFAULT';
+      continue;
+    }
+
+    if (hasAiScan && scanBaseline.aiFields?.[field]) {
+      const aiNorm = normProvenanceFieldVal(field, scanBaseline.values[field]);
+      field_sources[field] = finalNorm === aiNorm ? 'AI_SCAN' : 'USER_EDITED_AI';
+      continue;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(systemDefaults, field)) {
+      const defNorm = systemDefaults[field];
+      if (defNorm !== '') {
+        field_sources[field] = finalNorm === defNorm ? 'SYSTEM_DEFAULT' : 'USER_EDITED_DEFAULT';
+      } else {
+        field_sources[field] = 'USER_MANUAL';
+      }
+      continue;
+    }
+
+    field_sources[field] = 'USER_MANUAL';
+  }
+
+  return { record_origin, field_sources };
+};
+
 
 function RecordNewLGPage({ onLogout, isGracePeriod }) {
   const navigate = useNavigate();
@@ -373,6 +472,7 @@ function RecordNewLGPage({ onLogout, isGracePeriod }) {
   const aiFileInputRef = useRef(null);
   const internalDocInputRef = useRef(null);
   const handleAiScanRef = useRef(null);
+  const scanBaselineRef = useRef(null);
 
   useEffect(() => {
     const fetchAllDropdownData = async () => {
@@ -674,6 +774,7 @@ function RecordNewLGPage({ onLogout, isGracePeriod }) {
     });
     setIsInternalOwnerFieldsLocked(false);
     setAiScanSuccess(false);
+    scanBaselineRef.current = null;
     // NEW: Reset states for conditional fields
     setIsForeignBankSelected(false);
     if (aiFileInputRef.current) {
@@ -826,6 +927,41 @@ function RecordNewLGPage({ onLogout, isGracePeriod }) {
             extractedData.internal_owner_id || (isTrialSandbox ? prev.internal_owner_id : ''),
           internal_owner_manager_email:
             extractedData.manager_email || (isTrialSandbox ? prev.internal_owner_manager_email : ''),
+        };
+        scanBaselineRef.current = {
+          values: { ...newFormData },
+          aiFields: {
+            beneficiary_corporate_id: Boolean(extractedData.beneficiary_corporate_id),
+            issuer_name: Boolean((extractedData.issuer_name || '').trim()),
+            lg_number: Boolean((extractedData.lg_number || '').trim()),
+            lg_amount: Boolean(
+              extractedData.lg_amount !== null &&
+              extractedData.lg_amount !== undefined &&
+              extractedData.lg_amount !== '' &&
+              Number(extractedData.lg_amount) > 0
+            ),
+            lg_currency_id: Boolean(extractedData.lg_currency_id),
+            lg_payable_currency_id: Boolean(extractedData.lg_payable_currency_id || extractedData.lg_currency_id),
+            issuance_date: Boolean(extractedData.issuance_date),
+            expiry_date: Boolean(extractedData.expiry_date),
+            lg_type_id: Boolean(extractedData.lg_type_id),
+            lg_operational_status_id: Boolean(extractedData.lg_operational_status_id),
+            payment_conditions: Boolean((extractedData.payment_conditions || '').trim()),
+            description_purpose: Boolean((extractedData.description_purpose || '').trim()),
+            issuing_bank_id: Boolean(extractedData.issuing_bank_id || extractedData.foreign_bank_name),
+            foreign_bank_name: Boolean((extractedData.foreign_bank_name || '').trim()),
+            foreign_bank_country: Boolean((extractedData.foreign_bank_country || '').trim()),
+            foreign_bank_address: Boolean((extractedData.foreign_bank_address || '').trim()),
+            foreign_bank_swift_code: Boolean((extractedData.foreign_bank_swift_code || '').trim()),
+            advising_status: Boolean(isForeignDetected && extractedData.advising_status),
+            communication_bank_id: Boolean(isForeignDetected && extractedData.communication_bank_id),
+            issuing_method_id: Boolean(extractedData.issuing_method_id),
+            applicable_rule_id: Boolean(extractedData.applicable_rule_id),
+            applicable_rules_text: Boolean((extractedData.applicable_rules_text || '').trim()),
+            other_conditions: Boolean(otherConditionsString.trim()),
+            mandatory_claim_statement: Boolean((extractedData.mandatory_claim_statement || '').trim()),
+            lg_category_id: Boolean(extractedData.lg_category_id),
+          },
         };
         return newFormData;
       });
@@ -1164,7 +1300,24 @@ function RecordNewLGPage({ onLogout, isGracePeriod }) {
     }
 
     try {
+        const manualDeliveryId = findIdByName(dropdownData.issuingMethods, 'Manual Delivery');
+        const provenancePayload = buildFieldProvenancePayload(
+          jsonPayload,
+          scanBaselineRef.current,
+          {
+            manualDeliveryId,
+            defaultCategoryId,
+            isForeignBankSelected,
+          }
+        );
         const response = await apiRequest('/end-user/lg-records/', 'POST', formDataToSend, 'multipart/form-data');
+        if (response?.id) {
+          try {
+            await apiRequest(`/field-provenance/lg-records/${response.id}`, 'POST', provenancePayload);
+          } catch (provErr) {
+            console.debug('Field provenance save skipped:', provErr);
+          }
+        }
         toast.success('New LG Record created successfully!');
         clearFormDirectly();
         navigate('/end-user/dashboard');

@@ -1339,6 +1339,31 @@ export default function QuotationRequestDashboard() {
             });
     }, [revisionRfqId, retradeRfqId, cloneRfqId]);
 
+    // Pre-fill T-Bill / Money Market RFQ when launched from Bank Reconciliation Idle-Cash Forecast
+    useEffect(() => {
+        if (revisionRfqId || retradeRfqId || cloneRfqId) return;
+        const sp = new URLSearchParams(location.search);
+        const pfType = (sp.get('prefill_type') || '').toUpperCase();
+        const pfAmt = sp.get('prefill_amount');
+        if (pfType === 'TBILL' && pfAmt) {
+            const pfSettle = sp.get('prefill_settlement') || '';
+            const pfMat = sp.get('prefill_maturity') || '';
+            const pfCcy = sp.get('prefill_currency') || 'EGP';
+            prevTypeRef.current = 'TBILL';
+            setFormData(prev => ({
+                ...prev,
+                type: 'TBILL',
+                amount: String(pfAmt),
+                settlementDateStart: pfSettle || prev.settlementDateStart,
+                maturityDateStart: pfMat || prev.maturityDateStart,
+                internalNotes: `Auto-prefilled from Bank Reconciliation 30-Day Verified Excess Cash (${pfCcy} ${Number(pfAmt).toLocaleString()}).`,
+            }));
+            toast.info(`Pre-filled ${pfCcy} ${Number(pfAmt).toLocaleString()} T-Bill / Yield RFQ from verified idle cash forecast.`, {
+                toastId: 'recon-idle-cash-prefill',
+            });
+        }
+    }, [location.search, revisionRfqId, retradeRfqId, cloneRfqId]);
+
     // Pre-fill state when opening in Revision Mode, Re-Trade Mode, or Clone Mode
     useEffect(() => {
         const targetRfqId = revisionRfqId || retradeRfqId || cloneRfqId;
@@ -3151,20 +3176,34 @@ export default function QuotationRequestDashboard() {
                         ) : (
                             <>
                                 {createdRfq.bank_email_dispatched === false && createdRfq.bank_dispatch_status === 'SUPPRESSED_NO_SMTP' && (
-                                    <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 animate-fade-in shadow-xs">
-                                        <div className="flex items-start gap-3">
-                                            <AlertTriangle className="shrink-0 text-amber-600 mt-0.5" size={20} />
-                                            <div className="text-xs leading-relaxed">
-                                                <p className="font-bold text-amber-950 text-sm mb-1">Bank Invitations Not Emailed</p>
-                                                <p className="text-amber-800">
-                                                    Your organization does not have a verified <strong>Custom SMTP</strong> server configured. To prevent domain spoofing, automatic emails to external banks are disabled.
-                                                </p>
-                                                <div className="mt-2.5 p-2 bg-amber-100/70 rounded-lg font-medium text-amber-950">
-                                                    👉 <strong>Action Required:</strong> Please copy the secure bank links below and forward them directly to your bank dealers.
+                                    isTrialSandbox ? (
+                                        <div className="mb-6 p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 animate-fade-in shadow-xs">
+                                            <div className="flex items-start gap-3">
+                                                <CheckCircle2 className="shrink-0 text-indigo-600 mt-0.5" size={20} />
+                                                <div className="text-xs leading-relaxed">
+                                                    <p className="font-bold text-indigo-950 text-sm mb-1">Trial Sandbox Active — Simulated Bank Desks Connected</p>
+                                                    <p className="text-indigo-900">
+                                                        External bank emails are safely suppressed during your Free Trial. Simulated Banks #2 &amp; #3 have already submitted sealed AES-256 quotes, and you can test Bank #1 yourself using <strong>Open Bank Trader Screen</strong> or click <strong>Finish Timer Now</strong> in the Trial bar above!
+                                                    </p>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    ) : (
+                                        <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 animate-fade-in shadow-xs">
+                                            <div className="flex items-start gap-3">
+                                                <AlertTriangle className="shrink-0 text-amber-600 mt-0.5" size={20} />
+                                                <div className="text-xs leading-relaxed">
+                                                    <p className="font-bold text-amber-950 text-sm mb-1">Bank Invitations Not Emailed</p>
+                                                    <p className="text-amber-800">
+                                                        Your organization does not have a verified <strong>Custom SMTP</strong> server configured. To prevent domain spoofing, automatic emails to external banks are disabled.
+                                                    </p>
+                                                    <div className="mt-2.5 p-2 bg-amber-100/70 rounded-lg font-medium text-amber-950">
+                                                        👉 <strong>Action Required:</strong> Please copy the secure bank links below and forward them directly to your bank dealers.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )
                                 )}
 
                                 {createdRfq.bank_email_dispatched === true && (
@@ -3188,9 +3227,15 @@ export default function QuotationRequestDashboard() {
                                                 <div className="flex justify-between items-center mb-2 flex-wrap gap-2">
                                                     <span className="font-medium text-sm text-gray-800">{bank?.name || `Bank ${a.bankId}`}</span>
                                                     {createdRfq.bank_email_dispatched === false && createdRfq.bank_dispatch_status === 'SUPPRESSED_NO_SMTP' && (
-                                                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">
-                                                            Manual Link Delivery
-                                                        </span>
+                                                        isTrialSandbox ? (
+                                                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                                                Simulated Sandbox Desk
+                                                            </span>
+                                                        ) : (
+                                                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">
+                                                                Manual Link Delivery
+                                                            </span>
+                                                        )
                                                     )}
                                                 </div>
                                                 <div className="flex items-center gap-2">

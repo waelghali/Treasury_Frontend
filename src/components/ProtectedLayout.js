@@ -17,7 +17,7 @@ import GlobalDealAcceptanceModal from './Quotations/GlobalDealAcceptanceModal';
 import TrialExperienceShell from './Trial/TrialExperienceShell';
 import TrialGuidedHome from './Trial/TrialGuidedHome';
 import { TrialGuidedSidebar, TrialFullModeSidebarHeader } from './Trial/TrialGuidedSidebar';
-import useTrialExperience from './Trial/useTrialExperience';
+import useTrialExperience, { isCachedTrialSession } from './Trial/useTrialExperience';
 import { computeSidebarStatusFromRfqs } from '../utils/quotationTiming';
 import {
   SETTLE_DWELL_MS,
@@ -33,6 +33,7 @@ function ProtectedLayout({ onLogout, userId, userEmail, userName, userRole, user
   const [headerTitle, setHeaderTitle] = useState('');
   const [systemNotifications, setSystemNotifications] = useState([]);
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [aiInitialPrompt, setAiInitialPrompt] = useState('');
   const [pendingDeal, setPendingDeal] = useState(null);
   const [quotationSidebarStatus, setQuotationSidebarStatus] = useState({
     live_count: 0,
@@ -75,6 +76,7 @@ function ProtectedLayout({ onLogout, userId, userEmail, userName, userRole, user
       else if (currentPath.startsWith('/corporate-admin/lg-records')) { activeItem = 'lg-records'; title = 'All LG Records'; }
       else if (currentPath.startsWith('/corporate-admin/action-center')) { activeItem = 'action-center'; title = 'Action Center'; }
       else if (currentPath.startsWith('/corporate-admin/activity')) { activeItem = 'activity-controls'; title = 'Activity & Controls'; }
+      else if (currentPath.startsWith('/corporate-admin/reconciliation/cash-intelligence')) { activeItem = 'reconciliation-cash-intelligence'; title = 'Cash Flow & Liquidity Forecast'; }
       else if (currentPath.startsWith('/corporate-admin/reconciliation/rules')) { activeItem = 'reconciliation-rules'; title = 'Rules Engine'; }
       else if (currentPath.startsWith('/corporate-admin/reconciliation/export')) { activeItem = 'reconciliation-export'; title = 'Accounting Export'; }
       else if (currentPath.startsWith('/corporate-admin/reconciliation/workspace')) { activeItem = 'reconciliation-workspace'; title = 'Ledger Inspector'; }
@@ -103,6 +105,7 @@ function ProtectedLayout({ onLogout, userId, userEmail, userName, userRole, user
       else if (currentPath.startsWith('/end-user/issuance/requests')) { activeItem = 'issuance-requests'; title = 'Issuance Requests'; }
       else if (currentPath.startsWith('/end-user/issuance/issued-lgs')) { activeItem = 'issuance-issued-lgs'; title = 'Issued LGs'; }
       else if (currentPath.startsWith('/end-user/issuance/reconciliation')) { activeItem = 'issuance-reconciliation'; title = 'Pos. Reconciliation'; }
+      else if (currentPath.startsWith('/end-user/reconciliation/cash-intelligence')) { activeItem = 'end-user-recon-cash'; title = 'Cash Flow & Liquidity Forecast'; }
       else if (currentPath.startsWith('/end-user/reconciliation/workspace')) { activeItem = 'end-user-recon-workspace'; title = 'Master Workspace'; }
       else if (currentPath.startsWith('/end-user/reconciliation/export')) { activeItem = 'end-user-recon-export'; title = 'Accounting Export'; }
       else if (currentPath.startsWith('/end-user/reconciliation')) { activeItem = 'end-user-recon-ingest'; title = 'Statement Ingestion'; }
@@ -496,14 +499,11 @@ function ProtectedLayout({ onLogout, userId, userEmail, userName, userRole, user
           <div className="flex items-center bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full shadow-2xl border border-white/20 p-0.5 group">
             <button
               onClick={() => setIsAiModalOpen(true)}
-              className="flex items-center space-x-2 pl-3.5 pr-2 py-1.5 text-white transition-all duration-200"
-              title="AI Assistant — Experimental"
+              className="flex items-center space-x-2 pl-3.5 pr-2.5 py-1.5 text-white transition-all duration-200 cursor-pointer"
+              title="Grow AI Treasury & Platform Assistant (AR / EN)"
             >
               <Sparkles className="w-4 h-4 text-amber-300 animate-pulse group-hover:rotate-12 transition-transform" />
               <span className="font-bold text-xs sm:text-sm tracking-wide">AI Assistant</span>
-              <span className="bg-amber-400 text-slate-900 text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full">
-                POC
-              </span>
             </button>
             <button
               onClick={toggleAiMinimized}
@@ -521,6 +521,9 @@ function ProtectedLayout({ onLogout, userId, userEmail, userName, userRole, user
         isOpen={isAiModalOpen}
         onClose={() => setIsAiModalOpen(false)}
         userRole={userRole}
+        isTrial={Boolean(isTrial || isCachedTrialSession(customerId))}
+        initialPrompt={aiInitialPrompt}
+        onConsumeInitialPrompt={() => setAiInitialPrompt('')}
       />
 
       {pendingDeal && (
@@ -569,15 +572,23 @@ function ProtectedLayout({ onLogout, userId, userEmail, userName, userRole, user
       showGuidedHome={trialExp.showGuidedHome}
       isSwitchingRole={trialExp.isSwitchingRole}
       isFastForwarding={trialExp.isFastForwarding}
+      isFastForwardingCustody={trialExp.isFastForwardingCustody}
       isRefreshingSim={trialExp.isRefreshingSim}
       downloadingSampleId={trialExp.downloadingSampleId}
       autoLoadingActionId={trialExp.autoLoadingActionId}
       isSubmittingFeedback={trialExp.isSubmittingFeedback}
+      behindScenesReceipt={trialExp.behindScenesReceipt}
+      onDismissBehindScenesReceipt={trialExp.dismissBehindScenesReceipt}
+      onAskAiWithPrompt={(promptText) => {
+        setAiInitialPrompt(promptText || '');
+        setIsAiModalOpen(true);
+      }}
       onNavigateTarget={trialExp.navigateTrialTarget}
       onGoToTrialHome={handleGoToTrialHome}
       onDownloadSample={trialExp.downloadSampleFile}
       onAutoLoadSample={trialExp.autoLoadSampleScenario}
       onFastForwardRfq={trialExp.fastForwardRfq}
+      onFastForwardCustody={trialExp.fastForwardCustodyDelay}
       onRefreshStatus={trialExp.refreshTrialStatus}
       onSubmitFeedback={trialExp.submitTrialFeedback}
     />

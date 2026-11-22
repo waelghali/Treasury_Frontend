@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { formatDate } from '../utils/dateFormat';
 import {
   Sparkles,
@@ -29,16 +29,147 @@ import {
 import { sendAIQuery } from '../services/aiQueryService';
 import apiClient from '../services/apiClient';
 
-const AIQueryAssistantModal = ({ isOpen, onClose, userRole }) => {
+const getPageCuriosityChips = (pathname = '') => {
+  const p = (pathname || '').toLowerCase();
+  if (p.includes('/issuance')) {
+    return [
+      {
+        label: '🏦 Why 0% vs 10% Margin Ranks #1',
+        query:
+          'How does Grow score and rank bank credit facilities (0% vs 10% cash margin lockup, commission rates, SLA speed, and rare sub-limit preservation)?',
+      },
+      {
+        label: '🛡️ How Wording Trap Detection Works',
+        query:
+          'How does the LG Wording Risk Scanner detect claim traps like open-ended expiry or unconditional advance clauses under URDG 758?',
+      },
+      {
+        label: '🇪🇬 إزاي السيستم بيوفر الغطاء النقدي؟',
+        query: 'اشرحلي إزاي السيستم بيختار أفضل تسهيل بنكي ويوفر الغطاء النقدي والعمولات؟',
+      },
+    ];
+  }
+  if (p.includes('/reconciliation')) {
+    return [
+      {
+        label: '🧠 Sweep, Fee & Bounced-Wire Logic',
+        query:
+          'What hidden accounting controls run during Bank Statement Reconciliation (cross-bank sweeps, fee tolerance, bounced-wire protection, and self-learning GL rules)?',
+      },
+      {
+        label: '🔐 Zero-Knowledge PII & AES-256',
+        query:
+          'How does Grow tokenize company names and IBANs and encrypt uploaded bank statements with a per-company AES-256 key?',
+      },
+      {
+        label: '🇪🇬 إزاي التسوية الذكية بتحمي الفواتير؟',
+        query:
+          'إزاي التسوية الذكية لكشوف الحسابات بتكتشف التحويلات المرتدة وبتتعلم القيود المحاسبية كل شهر؟',
+      },
+    ];
+  }
+  if (p.includes('/quotation')) {
+    return [
+      {
+        label: '🔒 Sealed Bids, TVM Math & Firewall',
+        query:
+          'What hidden controls protect FX & T-Bill Quotations (sealed bids until 00:00, TVM value-date math, indicative benchmarks, and winner-only document firewalls)?',
+      },
+      {
+        label: '📊 How All-In Rate Ranking Works',
+        query:
+          'How does Grow calculate net all-in FX and T-Bill rankings when banks quote different value dates or fees?',
+      },
+      {
+        label: '🇪🇬 إزاي التسعير المغلق بيضمن أفضل سعر؟',
+        query:
+          'إزاي نظام عروض الأسعار المغلقة للعملات وأذون الخزانة بيضمن الشفافية وأفضل سعر تنفيذ؟',
+      },
+    ];
+  }
+  if (p.includes('/lg-records') || p.includes('/expiring-lgs') || p.includes('/action-center')) {
+    return [
+      {
+        label: '🛡️ LIFO Rollback & QR Anti-Tamper',
+        query:
+          'What hidden controls run behind LG Custody (Maker-Checker segregation, LIFO cancellation rollbacks, per-bank uniqueness, and QR/PIN anti-tamper bank letters)?',
+      },
+      {
+        label: '📄 How AI Verifies Bank Replies',
+        query:
+          'How does Grow verify incoming bank reply PDFs and flag date or amount discrepancies?',
+      },
+      {
+        label: '🇪🇬 إزاي السيستم بيحمينا من مخاطر التسييل؟',
+        query:
+          'إزاي السيستم بيحمي الشركة من مخاطر تسييل خطابات الضمان أو فوات مواعيد التجديد؟',
+      },
+    ];
+  }
+  return [
+    {
+      label: '⚡ Top Hidden Controls Across All 4 Modules',
+      query:
+        'Give me a concise executive tour of the smartest hidden controls, audit protections, and decision engines across Grow’s 4 treasury modules.',
+    },
+    {
+      label: '🔐 Encryption, Isolation & Approvals',
+      query:
+        'How does Grow enforce per-company AES-256 encryption, tenant isolation, and Maker-Checker approvals in live production?',
+    },
+    {
+      label: '🇪🇬 إيه أهم المميزات الذكية في الخلفية؟',
+      query:
+        'إيه أهم القواعد الرقابية والذكاء اللي بيشتغل في الخلفية في منصة Grow لمساعدة إدارة الخزانة؟',
+    },
+  ];
+};
+
+const getPageContextLabel = (pathname = '') => {
+  const p = (pathname || '').toLowerCase();
+  if (p.includes('/issuance/reconciliation')) return 'LG Position Reconciliation';
+  if (p.includes('/issuance/facilities') || p.endsWith('/facilities')) return 'Bank Credit Facilities';
+  if (p.includes('/issuance/issued-lgs')) return 'Issued LGs';
+  if (p.includes('/issuance/requests/new') || p.includes('/issuance/request-new')) return 'New Issuance Request';
+  if (p.includes('/issuance')) return 'LG Issuance';
+  if (p.includes('/quotation')) return 'FX & T-Bill Quotations';
+  if (p.includes('/reconciliation')) return 'Bank Reconciliation';
+  if (p.includes('/lg-records/new')) return 'Record New LG';
+  if (/\/lg-records\/\d+/.test(p)) return 'LG Custody Details';
+  if (p.includes('/lg-records') || p.includes('/expiring-lgs')) return 'LG Custody';
+  if (p.includes('/action-center')) return 'Action Center';
+  if (p.includes('/approval-requests') || p.includes('/pending-approvals') || p.includes('/approval-inbox')) return 'Approval Center';
+  if (p.includes('/module-configs') || p.includes('/global-configurations')) return 'Settings';
+  if (p.includes('/audit-logs') || p.includes('/activity')) return 'Audit & Activity';
+  if (p.includes('/inbox')) return 'Smart Inbox';
+  return 'Workspace Overview';
+};
+
+const AIQueryAssistantModal = ({
+  isOpen,
+  onClose,
+  userRole,
+  isTrial = false,
+  initialPrompt = '',
+  onConsumeInitialPrompt = null,
+}) => {
   const navigate = useNavigate();
-  const [messages, setMessages] = useState([
+  const location = useLocation();
+  const currentPathname =
+    location?.pathname || (typeof window !== 'undefined' ? window.location.pathname : '');
+  const currentSearch =
+    location?.search || (typeof window !== 'undefined' ? window.location.search : '');
+  const currentPageContext = `${currentPathname}${currentSearch}`.slice(0, 200);
+  const pageContextLabel = getPageContextLabel(currentPathname);
+  const [messages, setMessages] = useState(() => [
     {
       sender: 'assistant',
-      text: 'Hello! I am your **Grow Treasury & System AI Assistant**.\n\nI am aware of your profile, active subscription plan, and permissions. You can ask me about:\n- **Recent Activity & Audit History**: *\"What did I do recently?\"*, *\"Show organization audit logs\"*\n- **Role Capabilities & Permissions**: *\"What can I do?\"*, *\"What are my permissions?\"*\n- **Step-by-Step System Guides**: *\"How can I record a new LG?\"*, *\"How do I extend an LG?\"*\n- **Portfolio & Facilities**: *\"Show LGs expiring in August\"*, *\"What is our available facility headroom?\"*\n- **Treasury Concepts**: *\"What is cash pooling?\"*, *\"How do forward contracts work?\"*',
+      text: `Hello! I am your **Grow Treasury & Platform AI Assistant** (supports **English & العربية**).\n\nI am aware of your current screen, role permissions, and live portfolio. Ask me about:\n- **Workflows & Rule Logic**: *"Why was this LG wording flagged?"*, *"How does bank facility scoring work?"*, *"ازاي أعمل تسوية لكشف الحساب؟"*\n- **Portfolio & Facilities**: *"Show LGs expiring soon"*, *"What is our available facility headroom?"*\n- **Recent Activity & Permissions**: *"What did I do recently?"*, *"What are my permissions?"*\n- **Security & Governance**: *"How are my uploaded files encrypted?"*, ${isTrial ? '*"How do I delete my test data?"*' : '*"How does Maker-Checker audit logging work?"*'}`,
       level: 4,
       sourceAwareness: 'SYSTEM_KNOWLEDGE'
     }
   ]);
+  const [voiceLang, setVoiceLang] = useState('en-US');
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState(null);
@@ -128,6 +259,10 @@ const AIQueryAssistantModal = ({ isOpen, onClose, userRole }) => {
   };
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef(null);
+  const chatBodyRef = useRef(null);
+  const latestAssistantTopRef = useRef(null);
+  const prevMsgCountRef = useRef(messages.length);
+  const wasOpenRef = useRef(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -185,7 +320,7 @@ const AIQueryAssistantModal = ({ isOpen, onClose, userRole }) => {
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = true;
-      recognition.lang = 'en-US';
+      recognition.lang = /[\u0600-\u06FF]/.test(question) ? 'ar-EG' : voiceLang;
 
       recognition.onstart = () => {
         setIsListening(true);
@@ -255,17 +390,75 @@ const AIQueryAssistantModal = ({ isOpen, onClose, userRole }) => {
     }
   };
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  // Smart scroll:
+  // - While waiting for AI (`loading === true`) -> scroll down to show user prompt + loading indicator
+  // - When AI replies -> scroll strictly to the TOP (beginning) of the new AI answer so user never has to scroll back up
+  useEffect(() => {
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return undefined;
+    }
+    if (!chatBodyRef.current) return undefined;
+
+    const justOpened = !wasOpenRef.current;
+    wasOpenRef.current = true;
+
+    const countChanged = messages.length !== prevMsgCountRef.current;
+    prevMsgCountRef.current = messages.length;
+
+    if (!justOpened && !countChanged && !loading) return undefined;
+
+    const lastMsg = messages[messages.length - 1];
+    const rafId = window.requestAnimationFrame(() => {
+      const container = chatBodyRef.current;
+      if (!container) return;
+
+      if (loading) {
+        container.scrollTo({
+          top: container.scrollHeight,
+          behavior: 'smooth',
+        });
+        return;
+      }
+
+      if (messages.length <= 1) {
+        container.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      if (lastMsg?.sender === 'assistant' && latestAssistantTopRef.current) {
+        const cRect = container.getBoundingClientRect();
+        const tRect = latestAssistantTopRef.current.getBoundingClientRect();
+        const targetScrollTop = container.scrollTop + (tRect.top - cRect.top) - 12;
+        container.scrollTo({
+          top: Math.max(0, targetScrollTop),
+          behavior: justOpened ? 'auto' : 'smooth',
+        });
+      } else {
+        container.scrollTo({
+          top: container.scrollHeight,
+          behavior: justOpened ? 'auto' : 'smooth',
+        });
+      }
+    });
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [messages, loading, isOpen]);
 
   useEffect(() => {
-    if (isOpen) {
-      scrollToBottom();
+    if (isOpen && initialPrompt && initialPrompt.trim() && !loading) {
+      const promptToRun = initialPrompt.trim();
+      if (onConsumeInitialPrompt) {
+        onConsumeInitialPrompt();
+      }
+      handleSend(promptToRun);
     }
-  }, [messages, isOpen]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialPrompt]);
 
   if (!isOpen) return null;
+
+  const pageCuriosityChips = getPageCuriosityChips(currentPathname);
 
   const handleChipClick = (chip) => {
     if (!chip) return;
@@ -302,6 +495,15 @@ const AIQueryAssistantModal = ({ isOpen, onClose, userRole }) => {
     const queryText = overrideText || question;
     if (!queryText.trim() && !cardId) return;
 
+    // Capture short recent conversation history before appending current turn
+    const recentHistory = messages
+      .slice(-6)
+      .filter((m) => m && m.text)
+      .map((m) => ({
+        role: m.sender === 'user' ? 'user' : 'assistant',
+        content: String(m.text).slice(0, 450),
+      }));
+
     // Append User Message (if free text)
     if (queryText.trim()) {
       setMessages((prev) => [...prev, { sender: 'user', text: queryText }]);
@@ -310,7 +512,12 @@ const AIQueryAssistantModal = ({ isOpen, onClose, userRole }) => {
     setLoading(true);
 
     try {
-      const res = await sendAIQuery({ question: queryText, cardId });
+      const res = await sendAIQuery({
+        question: queryText,
+        cardId,
+        pageContext: currentPageContext || null,
+        history: recentHistory,
+      });
 
       if (res && res.success) {
         setMessages((prev) => [
@@ -509,13 +716,31 @@ const AIQueryAssistantModal = ({ isOpen, onClose, userRole }) => {
         );
       }
 
-      const lines = seg.content.split('\n');
+      const lines = seg.content.replace(/\$\\to\$/g, '→').split('\n');
       return lines.map((line, lIdx) => {
         const trimmed = line.trim();
         const lineKey = `${sIdx}-${lIdx}`;
 
         if (!trimmed) {
           return <div key={lineKey} className="h-1.5" />;
+        }
+
+        // Horizontal rule ("---" or "***")
+        if (/^([-*_]){3,}$/.test(trimmed)) {
+          return <hr key={lineKey} className="my-2.5 border-slate-200 dark:border-slate-700" />;
+        }
+
+        // Markdown headings ("# ", "## ", "### ", "#### ")
+        const headingMatch = trimmed.match(/^(#{1,4})\s+(.*)$/);
+        if (headingMatch) {
+          return (
+            <div
+              key={lineKey}
+              className="font-bold text-slate-900 dark:text-white mt-2.5 mb-1 text-[13.5px] leading-snug"
+            >
+              {parseInline(headingMatch[2], lineKey)}
+            </div>
+          );
         }
 
         // Ordered list item (e.g. "1. ", "2. ")
@@ -647,11 +872,48 @@ const AIQueryAssistantModal = ({ isOpen, onClose, userRole }) => {
           </button>
         </div>
 
+        {/* Page-Aware "Under the Hood" Curiosity Chips (Trial Sandbox evaluation showcase ONLY) */}
+        {isTrial && (
+          <div className="px-3 py-2 bg-indigo-50/70 dark:bg-indigo-950/30 border-b border-indigo-100 dark:border-slate-800 flex items-center gap-1.5 flex-wrap flex-shrink-0">
+            <span
+              title={`Page-aware context active: ${currentPathname || '/'}`}
+              className="text-[10px] font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700 px-2 py-0.5 rounded-md mr-1"
+            >
+              📍 {pageContextLabel}
+            </span>
+            <span className="text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider mr-1 inline-flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-amber-500" />
+              <span>Under the Hood:</span>
+            </span>
+            {pageCuriosityChips.map((chip, cIdx) => (
+              <button
+                key={cIdx}
+                type="button"
+                onClick={() => handleSend(chip.query)}
+                disabled={loading}
+                dir="auto"
+                className="text-xs bg-white dark:bg-slate-800 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 px-2.5 py-1 rounded-full inline-flex items-center gap-1 transition-all shadow-2xs active:scale-95 cursor-pointer font-medium"
+              >
+                <span>{chip.label}</span>
+                <ArrowRight className="w-3 h-3 opacity-70" />
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Chat Messages Body */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-slate-50/50 dark:bg-slate-900/50">
+        <div
+          ref={chatBodyRef}
+          className="flex-1 p-4 overflow-y-auto space-y-4 bg-slate-50/50 dark:bg-slate-900/50"
+        >
           {messages.map((msg, idx) => (
             <div
               key={idx}
+              ref={
+                idx === messages.length - 1 && msg.sender === 'assistant'
+                  ? latestAssistantTopRef
+                  : null
+              }
               className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
@@ -725,7 +987,7 @@ const AIQueryAssistantModal = ({ isOpen, onClose, userRole }) => {
                   </div>
                 )}
 
-                <div className="text-sm">
+                <div className="text-sm leading-relaxed" dir="auto">
                   {renderFormattedText(msg.text)}
                 </div>
 
@@ -921,13 +1183,22 @@ const AIQueryAssistantModal = ({ isOpen, onClose, userRole }) => {
             <input
               ref={inputRef}
               type="text"
+              dir="auto"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-              placeholder="Ask about your LGs, your recent activity, permissions, or system workflows..."
+              placeholder="Ask in English or العربية about your LGs, workflows, rules, or permissions..."
               disabled={loading}
               className="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white placeholder-slate-400"
             />
+            <button
+              type="button"
+              onClick={() => setVoiceLang((prev) => (prev === 'ar-EG' ? 'en-US' : 'ar-EG'))}
+              title="Toggle voice recognition language (English / العربية)"
+              className="px-2.5 py-2.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
+            >
+              {voiceLang === 'ar-EG' ? 'عربي' : 'EN'}
+            </button>
             <button
               onClick={toggleListening}
               type="button"

@@ -31,6 +31,7 @@ import ReconciliationAdminOverview from '../pages/CorporateAdmin/BankReconciliat
 import ReconciliationWorkspace from '../pages/CorporateAdmin/BankReconciliation/ReconciliationWorkspace';
 import RuleManagement from '../pages/CorporateAdmin/BankReconciliation/RuleManagement';
 import AccountingExport from '../pages/CorporateAdmin/BankReconciliation/AccountingExport';
+import CashIntelligenceDashboard from '../pages/CorporateAdmin/BankReconciliation/CashIntelligenceDashboard';
 // NEW: Import Admin Quotation Dashboard
 import AdminQuotationDashboard from '../pages/CorporateAdmin/AdminQuotationDashboard';
 import ResultsView from '../pages/EndUser/Quotations/ResultsView';
@@ -141,6 +142,7 @@ function CorporateAdminRoutes({ onLogout, subscriptionStatus, customerId, isTria
           <Route path="reconciliation/workspace/:statementId" element={<ReconciliationWorkspace readOnly={true} />} />
           <Route path="reconciliation/rules" element={<RuleManagement />} />
           <Route path="reconciliation/export" element={<AccountingExport />} />
+          <Route path="reconciliation/cash-intelligence" element={<CashIntelligenceDashboard />} />
         </>
       ) : (
         <Route path="reconciliation/*" element={<Navigate to={`../${nonLgLanding || 'dashboard'}`} replace />} />

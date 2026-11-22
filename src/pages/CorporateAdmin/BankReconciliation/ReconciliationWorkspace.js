@@ -12,6 +12,7 @@ import { apiRequest } from '../../../services/apiService';
 import FormattedDateInput from 'components/FormattedDateInput';
 import { formatDate } from '../../../utils/dateFormat';
 import { isCachedTrialSession } from '../../../components/Trial/useTrialExperience';
+import ReconciliationBRSAndPacksModal from '../../../components/Modals/ReconciliationBRSAndPacksModal';
 
 // Standard number formatter with thousand-separator commas
 const formatMoney = (val, decimals = 2) => {
@@ -125,6 +126,7 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
 
     // Bulk Operations State
     const [showBulkClassifyModal, setShowBulkClassifyModal] = useState(false);
+    const [showBrsPacksModal, setShowBrsPacksModal] = useState(false);
     const [isBulkOperating, setIsBulkOperating] = useState(false);
     const [bulkClassifyForm, setBulkClassifyForm] = useState({
         category: '',
@@ -780,7 +782,7 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
     );
 
     return (
-        <div className="h-[calc(100vh-85px)] flex flex-col space-y-2 overflow-hidden bg-gray-50/40 p-2">
+        <div className={`${isTrialSandbox ? 'h-[calc(100vh-165px)] min-h-[540px]' : 'h-[calc(100vh-85px)]'} flex flex-col space-y-2 overflow-hidden bg-gray-50/40 p-2`}>
             {/* ── Top Slim Header & Command Bar ── */}
             <div className="bg-white px-3.5 py-2 rounded-xl border border-gray-200/80 shadow-xs flex items-center justify-between gap-3 shrink-0">
                 {/* Left: Navigation & Ledger Context */}
@@ -954,6 +956,16 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                     </button>
 
                     <div className="h-4 w-px bg-gray-200 hidden sm:block" />
+
+                    <button
+                        type="button"
+                        onClick={() => setShowBrsPacksModal(true)}
+                        className="px-2.5 py-1.5 bg-white border border-cyan-200 text-cyan-800 hover:bg-cyan-50 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
+                        title="Open Month-End BRS Audit Certificate & Departmental Action Packs"
+                    >
+                        <FileText className="w-3.5 h-3.5 text-cyan-600" />
+                        <span className="hidden xl:inline">BRS &amp; Packs</span>
+                    </button>
 
                     {readOnly ? (
                         <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-700 rounded-lg text-[11px] font-bold flex items-center gap-1.5">
@@ -2758,6 +2770,15 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                     </div>
                 </div>
             )}
+            <ReconciliationBRSAndPacksModal
+                isOpen={showBrsPacksModal}
+                onClose={() => setShowBrsPacksModal(false)}
+                initialTab="brs"
+                initialStatementId={statementId && statementId !== 'all' ? statementId : null}
+                initialBankId={filters.bank_id || null}
+                isCorporateAdmin={basePrefix === '/corporate-admin'}
+                onSignedChange={() => fetchData()}
+            />
         </div>
     );
 };

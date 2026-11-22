@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { apiRequest, API_BASE_URL, getAuthToken } from '../../services/apiService';
-import { Loader2, AlertCircle, ArrowLeft, Users, CalendarPlus, FileMinus, CheckCircle, MinusCircle, Eye, Edit, PlayCircle, Sparkles, Clock, Truck, Building, FileText, ShieldCheck, Tag } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeft, Users, CalendarPlus, FileMinus, CheckCircle, MinusCircle, Eye, Edit, PlayCircle, Sparkles, Clock, Truck, Building, FileText, ShieldCheck, Tag, PenLine } from 'lucide-react';
 import moment from 'moment';
 import LGLifecycleHistoryComponent from '../../components/LGLifecycleHistoryComponent';
 import ChangeLGOwnerModal from '../../components/Modals/ChangeLGOwnerModal';
@@ -41,6 +41,51 @@ const GracePeriodTooltip = ({ children, isGracePeriod }) => {
     return children;
 };
 
+const ORIGIN_TOOLTIP_BY_STATUS = {
+    USER_MANUAL: 'Entered manually by user',
+    USER_EDITED_AI: 'Edited by user after AI scan',
+    USER_EDITED: 'Edited by user after AI scan',
+    USER_EDITED_DEFAULT: 'Changed from system default by user',
+    USER_AMENDED: 'Amended by user after recording',
+};
+
+const FieldOriginMark = ({ provenance, fields, isEmpty = false }) => {
+    if (isEmpty || !provenance?.field_sources) return null;
+    const fieldList = Array.isArray(fields) ? fields : [fields];
+    const priority = [
+        'USER_AMENDED',
+        'USER_EDITED_AI',
+        'USER_EDITED',
+        'USER_MANUAL',
+        'USER_EDITED_DEFAULT',
+    ];
+    let matchedStatus = null;
+    for (const st of priority) {
+        if (fieldList.some((f) => provenance.field_sources[f] === st)) {
+            matchedStatus = st;
+            break;
+        }
+    }
+    if (!matchedStatus) return null;
+    const tooltip = ORIGIN_TOOLTIP_BY_STATUS[matchedStatus] || 'Entered or edited by user';
+
+    return (
+        <span
+            className="relative group inline-flex items-center align-middle ml-1.5 shrink-0"
+            aria-label={tooltip}
+            data-testid={`field-origin-mark-${fieldList[0]}`}
+        >
+            <PenLine
+                className="w-[11px] h-[11px] text-amber-600/70 group-hover:text-amber-700 transition-colors duration-150 cursor-help"
+                strokeWidth={2}
+            />
+            <span className="opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-max max-w-[220px] px-2 py-1 rounded-md bg-slate-900 text-white text-[11px] font-medium shadow-md">
+                {tooltip}
+            </span>
+        </span>
+    );
+};
+
 // Reusable styling for lifecycle action bar buttons
 const actionBarButtonClassNames = () => `
     inline-flex items-center justify-center px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg border border-slate-200
@@ -62,6 +107,7 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
     const navigate = useNavigate();
     const location = useLocation();
     const [lgRecord, setLgRecord] = useState(null);
+    const [fieldProvenance, setFieldProvenance] = useState(null);
     const [isInitialLoading, setIsInitialLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [error, setError] = useState('');
@@ -114,6 +160,15 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
         }
     };
 
+    const refreshFieldProvenance = useCallback(async () => {
+        try {
+            const prov = await apiRequest(`/field-provenance/lg-records/${id}`, 'GET');
+            if (prov) setFieldProvenance(prov);
+        } catch {
+            // Sidecar is strictly optional UI enrichment
+        }
+    }, [id]);
+
     const fetchLgRecord = useCallback(async (isBackgroundRefresh = false) => {
         if (!isBackgroundRefresh) {
             setIsInitialLoading(true);
@@ -122,8 +177,14 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
         }
         setError('');
         try {
-            const response = await apiRequest(`/end-user/lg-records/${id}`, 'GET');
+            const [response, provenanceResp] = await Promise.all([
+                apiRequest(`/end-user/lg-records/${id}`, 'GET'),
+                apiRequest(`/field-provenance/lg-records/${id}`, 'GET').catch(() => null),
+            ]);
             setLgRecord(response);
+            if (provenanceResp) {
+                setFieldProvenance(provenanceResp);
+            }
 
             const isExpired = response.lg_status?.name === 'Expired';
             if (isExpired && response.expiry_date) {
@@ -158,6 +219,22 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
 
         fetchBanks();
         fetchLgRecord(false);
+
+        let isTrialActive = false;
+        try {
+            for (let i = 0; i < sessionStorage.length; i += 1) {
+                const k = sessionStorage.key(i);
+                if (k && k.startsWith('grow_trial_mode_probe_v2_') && sessionStorage.getItem(k) === 'true') {
+                    isTrialActive = true;
+                    break;
+                }
+            }
+        } catch {}
+        if (!isTrialActive) return undefined;
+
+        const handleTrialFastForward = () => fetchLgRecord(true);
+        window.addEventListener('grow-trial-custody-fast-forwarded', handleTrialFastForward);
+        return () => window.removeEventListener('grow-trial-custody-fast-forwarded', handleTrialFastForward);
     }, [fetchLgRecord]);
 
     const getLatestInstruction = useCallback((record) => {
@@ -225,6 +302,7 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
 
         if (updatedRecordFromBackend && updatedRecordFromBackend.lg_number) {
             setLgRecord(updatedRecordFromBackend);
+            refreshFieldProvenance();
         }
 
         if (latestInstructionId) {
@@ -235,7 +313,7 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
             fetchLgRecord(true);
         }
         toast.success("LG action completed successfully!");
-    }, [fetchLgRecord, handleViewLetter]);
+    }, [fetchLgRecord, handleViewLetter, refreshFieldProvenance]);
 
     const handleExtend = () => {
         if (!isCorporateAdminView && lgRecord && !isGracePeriod) {
@@ -289,10 +367,11 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
         setShowChangeCategoryModal(false);
         if (response?.lg_record && response.lg_record.lg_number) {
             setLgRecord(response.lg_record);
+            refreshFieldProvenance();
         } else {
             fetchLgRecord(true);
         }
-    }, [fetchLgRecord]);
+    }, [fetchLgRecord, refreshFieldProvenance]);
 
     const handleAmend = () => {
       if (!isCorporateAdminView && lgRecord && !isGracePeriod) {
@@ -334,12 +413,13 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
                 ...prevRecord,
                 ...response.lg_record
             }));
+            refreshFieldProvenance();
         } catch (err) {
             console.error("Failed to toggle auto-renewal:", err);
             setLgRecord(originalLgRecord);
             toast.error(`Failed to toggle auto-renewal. ${err.message || 'An unexpected error occurred.'}`);
         }
-    }, [lgRecord, isCorporateAdminView, isGracePeriod]);
+    }, [lgRecord, isCorporateAdminView, isGracePeriod, refreshFieldProvenance]);
 
     const handleRecordDelivery = (instruction) => {
         if (!isCorporateAdminView && !isGracePeriod) {
@@ -1055,31 +1135,52 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">LG Number:</span>
-                            <span className="text-slate-700 text-sm break-all font-mono">{lgRecord.lg_number}</span>
+                            <span className="text-slate-700 text-sm break-all font-mono inline-flex items-center flex-wrap">
+                                <span>{lgRecord.lg_number}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="lg_number" isEmpty={!lgRecord.lg_number} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Issuer Name:</span>
-                            <span className="text-slate-700 text-sm break-words">{lgRecord.issuer_name || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm break-words inline-flex items-center flex-wrap">
+                                <span>{lgRecord.issuer_name || 'N/A'}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="issuer_name" isEmpty={!lgRecord.issuer_name} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Beneficiary:</span>
-                            <span className="text-slate-700 text-sm break-words">{lgRecord.beneficiary_corporate?.entity_name || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm break-words inline-flex items-center flex-wrap">
+                                <span>{lgRecord.beneficiary_corporate?.entity_name || 'N/A'}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="beneficiary_corporate_id" isEmpty={!lgRecord.beneficiary_corporate?.entity_name} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Amount:</span>
-                            <span className="text-slate-900 font-bold text-sm tabular-nums break-words">{formatAmount(lgRecord.lg_amount, lgRecord.lg_currency?.iso_code)}</span>
+                            <span className="text-slate-900 font-bold text-sm tabular-nums break-words inline-flex items-center flex-wrap">
+                                <span>{formatAmount(lgRecord.lg_amount, lgRecord.lg_currency?.iso_code)}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields={['lg_amount', 'lg_currency_id']} isEmpty={lgRecord.lg_amount === null || lgRecord.lg_amount === undefined} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Issuance Date:</span>
-                            <span className="text-slate-700 text-sm tabular-nums">{formatDate(lgRecord.issuance_date)}</span>
+                            <span className="text-slate-700 text-sm tabular-nums inline-flex items-center">
+                                <span>{formatDate(lgRecord.issuance_date)}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="issuance_date" isEmpty={!lgRecord.issuance_date} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Expiry Date:</span>
-                            <span className="text-slate-700 text-sm font-semibold tabular-nums">{formatDate(lgRecord.expiry_date)}</span>
+                            <span className="text-slate-700 text-sm font-semibold tabular-nums inline-flex items-center">
+                                <span>{formatDate(lgRecord.expiry_date)}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="expiry_date" isEmpty={!lgRecord.expiry_date} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">LG Type:</span>
-                            <span className="text-slate-700 text-sm">{lgRecord.lg_type?.name || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm inline-flex items-center flex-wrap">
+                                <span>{lgRecord.lg_type?.name || 'N/A'}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="lg_type_id" isEmpty={!lgRecord.lg_type?.name} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Status:</span>
@@ -1091,15 +1192,24 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Operational Status:</span>
-                            <span className="text-slate-700 text-sm">{lgRecord.lg_operational_status?.name || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm inline-flex items-center flex-wrap">
+                                <span>{lgRecord.lg_operational_status?.name || 'N/A'}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="lg_operational_status_id" isEmpty={!lgRecord.lg_operational_status?.name} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Purpose:</span>
-                            <span className="text-slate-700 text-sm break-words">{lgRecord.description_purpose || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm break-words inline-flex items-center flex-wrap">
+                                <span>{lgRecord.description_purpose || 'N/A'}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="description_purpose" isEmpty={!lgRecord.description_purpose} />
+                            </span>
                         </div>
                         {!isCorporateAdminView && (
                             <div className="flex items-center justify-between sm:justify-start gap-3 py-1 border-b border-slate-100">
-                                <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Auto Renewal:</span>
+                                <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px] inline-flex items-center">
+                                    <span>Auto Renewal:</span>
+                                    <FieldOriginMark provenance={fieldProvenance} fields="auto_renewal" />
+                                </span>
                                 <GracePeriodTooltip isGracePeriod={isGracePeriod}>
                                     <Switch
                                         checked={lgRecord.auto_renewal}
@@ -1129,48 +1239,88 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Issuing Bank:</span>
-                            <span className="text-slate-700 text-sm break-words">{isForeignBank ? lgRecord.foreign_bank_name || 'N/A' : lgRecord.issuing_bank?.name || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm break-words inline-flex items-center flex-wrap">
+                                <span>{isForeignBank ? lgRecord.foreign_bank_name || 'N/A' : lgRecord.issuing_bank?.name || 'N/A'}</span>
+                                <FieldOriginMark
+                                    provenance={fieldProvenance}
+                                    fields={isForeignBank ? ['foreign_bank_name', 'issuing_bank_id'] : 'issuing_bank_id'}
+                                    isEmpty={isForeignBank ? !lgRecord.foreign_bank_name : !lgRecord.issuing_bank?.name}
+                                />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Bank Address:</span>
-                            <span className="text-slate-700 text-sm break-words">{isForeignBank ? lgRecord.foreign_bank_address || 'N/A' : lgRecord.issuing_bank_address || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm break-words inline-flex items-center flex-wrap">
+                                <span>{isForeignBank ? lgRecord.foreign_bank_address || 'N/A' : lgRecord.issuing_bank_address || 'N/A'}</span>
+                                <FieldOriginMark
+                                    provenance={fieldProvenance}
+                                    fields={isForeignBank ? 'foreign_bank_address' : 'issuing_bank_address'}
+                                    isEmpty={isForeignBank ? !lgRecord.foreign_bank_address : !lgRecord.issuing_bank_address}
+                                />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Bank Phone:</span>
-                            <span className="text-slate-700 text-sm break-words">{isForeignBank ? lgRecord.foreign_bank_country || 'N/A' : lgRecord.issuing_bank_phone || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm break-words inline-flex items-center flex-wrap">
+                                <span>{isForeignBank ? lgRecord.foreign_bank_country || 'N/A' : lgRecord.issuing_bank_phone || 'N/A'}</span>
+                                <FieldOriginMark
+                                    provenance={fieldProvenance}
+                                    fields={isForeignBank ? 'foreign_bank_country' : 'issuing_bank_phone'}
+                                    isEmpty={isForeignBank ? !lgRecord.foreign_bank_country : !lgRecord.issuing_bank_phone}
+                                />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Issuing Method:</span>
-                            <span className="text-slate-700 text-sm">{lgRecord.issuing_method?.name || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm inline-flex items-center flex-wrap">
+                                <span>{lgRecord.issuing_method?.name || 'N/A'}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="issuing_method_id" isEmpty={!lgRecord.issuing_method?.name} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Applicable Rule:</span>
-                            <span className="text-slate-700 text-sm">{lgRecord.applicable_rule?.name || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm inline-flex items-center flex-wrap">
+                                <span>{lgRecord.applicable_rule?.name || 'N/A'}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="applicable_rule_id" isEmpty={!lgRecord.applicable_rule?.name} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Rules Text:</span>
-                            <span className="text-slate-700 text-sm break-words">{lgRecord.applicable_rules_text || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm break-words inline-flex items-center flex-wrap">
+                                <span>{lgRecord.applicable_rules_text || 'N/A'}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="applicable_rules_text" isEmpty={!lgRecord.applicable_rules_text} />
+                            </span>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Advising Status:</span>
-                            <span className="text-slate-700 text-sm">{lgRecord.advising_status || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm inline-flex items-center flex-wrap">
+                                <span>{lgRecord.advising_status || 'N/A'}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="advising_status" isEmpty={!lgRecord.advising_status} />
+                            </span>
                         </div>
                         {(lgRecord.advising_status === 'Advised' || lgRecord.advising_status === 'Confirmed') && (
                             <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                                 <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Advising Bank:</span>
-                                <span className="text-slate-700 text-sm break-words">{communicationBank?.name || 'N/A'}</span>
+                                <span className="text-slate-700 text-sm break-words inline-flex items-center flex-wrap">
+                                    <span>{communicationBank?.name || 'N/A'}</span>
+                                    <FieldOriginMark provenance={fieldProvenance} fields="communication_bank_id" isEmpty={!communicationBank?.name} />
+                                </span>
                             </div>
                         )}
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">Other Conditions:</span>
-                            <span className="text-slate-700 text-sm break-words">{lgRecord.other_conditions || 'N/A'}</span>
+                            <span className="text-slate-700 text-sm break-words inline-flex items-center flex-wrap">
+                                <span>{lgRecord.other_conditions || 'N/A'}</span>
+                                <FieldOriginMark provenance={fieldProvenance} fields="other_conditions" isEmpty={!lgRecord.other_conditions} />
+                            </span>
                         </div>
                         {lgRecord.mandatory_claim_statement && (
                             <div className="col-span-1 md:col-span-2 py-2.5 px-3.5 bg-amber-50/70 border border-amber-200/80 rounded-xl my-1">
                                 <div className="flex items-center justify-between mb-1">
                                     <div className="flex items-center gap-1.5 text-amber-950 font-bold text-xs uppercase tracking-wide">
                                         <Sparkles className="w-4 h-4 text-amber-600" />
-                                        Mandatory Liquidation / Claim Statement
+                                        <span>Mandatory Liquidation / Claim Statement</span>
+                                        <FieldOriginMark provenance={fieldProvenance} fields="mandatory_claim_statement" />
                                     </div>
                                     <span className="text-[10px] font-semibold bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-full border border-amber-300">
                                         Required by Original LG
@@ -1200,7 +1350,10 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 py-1 border-b border-slate-100">
                             <span className="font-semibold text-slate-900 text-sm shrink-0 min-w-[130px]">LG Category:</span>
                             <span className="text-slate-700 text-sm inline-flex items-center gap-2 flex-wrap">
-                                <span>{lgRecord.lg_category?.name || 'N/A'}</span>
+                                <span className="inline-flex items-center">
+                                    <span>{lgRecord.lg_category?.name || 'N/A'}</span>
+                                    <FieldOriginMark provenance={fieldProvenance} fields="lg_category_id" isEmpty={!lgRecord.lg_category?.name} />
+                                </span>
                                 {!isCorporateAdminView && !isGracePeriod && (
                                     <button
                                         type="button"
@@ -1404,6 +1557,7 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
 							<div className={`mt-4 p-4 rounded-xl border space-y-3 ${
 								custodyWordingScan.risk_level === 'RED' ? 'bg-rose-50/70 border-rose-200' :
 								custodyWordingScan.risk_level === 'AMBER' ? 'bg-amber-50/70 border-amber-200' :
+								custodyWordingScan.risk_level === 'INVALID' ? 'bg-slate-100 border-slate-300' :
 								'bg-emerald-50/70 border-emerald-200'
 							}`}>
 								<div className="flex items-center justify-between flex-wrap gap-2">
@@ -1415,6 +1569,7 @@ function LGDetailsPage({ isCorporateAdminView = false, isGracePeriod }) {
 										<span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase text-white ${
 											custodyWordingScan.risk_level === 'RED' ? 'bg-rose-600' :
 											custodyWordingScan.risk_level === 'AMBER' ? 'bg-amber-500' :
+											custodyWordingScan.risk_level === 'INVALID' ? 'bg-slate-700' :
 											'bg-emerald-600'
 										}`}>
 											{custodyWordingScan.risk_level}

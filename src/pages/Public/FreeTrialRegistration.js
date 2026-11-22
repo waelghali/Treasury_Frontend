@@ -20,18 +20,23 @@ import {
   Users,
   Lock,
   Sparkles,
-  MessageCircle,
   X,
 } from 'lucide-react';
 import HoneypotField from '../../components/Security/HoneypotField';
 import GrowLogo from '../../components/Common/GrowLogo';
 import { trackPublicEvent } from '../../utils/publicTelemetry';
 
-const PERSONAL_EMAIL_DOMAINS = new Set([
-  'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'ymail.com',
-  'hotmail.com', 'outlook.com', 'live.com', 'msn.com', 'icloud.com', 'me.com',
-  'aol.com', 'protonmail.com', 'proton.me', 'yandex.com', 'mail.com', 'gmx.com',
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
   'mailinator.com', 'tempmail.com', 'guerrillamail.com', 'yopmail.com',
+  '10minutemail.com', 'sharklasers.com', 'trashmail.com', 'temp-mail.org',
+  'fakeinbox.com', 'throwawaymail.com', 'dispostable.com',
+]);
+
+const PERSONAL_EMAIL_DOMAINS = new Set([
+  'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'yahoo.fr', 'ymail.com',
+  'hotmail.com', 'hotmail.co.uk', 'outlook.com', 'live.com', 'msn.com',
+  'icloud.com', 'me.com', 'mac.com', 'aol.com', 'protonmail.com', 'proton.me',
+  'yandex.com', 'mail.com', 'gmx.com', 'zoho.com',
 ]);
 
 const SANDBOX_HIGHLIGHTS = [
@@ -164,14 +169,15 @@ function FreeTrialRegistration() {
 
     const emailClean = (formData.admin_email || '').trim().toLowerCase();
     const emailDomain = emailClean.includes('@') ? emailClean.split('@').pop() : '';
-    if (!emailDomain || !emailDomain.includes('.') || PERSONAL_EMAIL_DOMAINS.has(emailDomain)) {
+    if (!emailDomain || !emailDomain.includes('.') || DISPOSABLE_EMAIL_DOMAINS.has(emailDomain)) {
       const msg =
-        'Please use your company work email address (e.g. name@yourcompany.com) rather than a personal email.';
+        'Temporary or disposable email addresses are not permitted. Please use your company work email or a standard personal email.';
       setError(msg);
       toast.error(msg);
       setIsSaving(false);
       return;
     }
+    const isPersonalEmail = PERSONAL_EMAIL_DOMAINS.has(emailDomain);
 
     const safeAddress = (formData.organization_address || '').trim() || 'Cairo, Egypt';
     const primaryKey = normalizePriorityKey(formData.primary_module);
@@ -213,14 +219,16 @@ function FreeTrialRegistration() {
           target: 'free_trial_submit',
           primary_module: primaryKey,
           modules: orderedModules.join(','),
+          solo_mode: isPersonalEmail,
         },
       });
-      toast.success('Free Trial request received!');
+      toast.success('Your Free Trial workspace is ready! Check your inbox for the activation link.');
       setSubmittedState({
         name: formData.contact_admin_name.trim(),
         company: formData.organization_name.trim(),
         email: emailClean,
         primaryTitle,
+        isPersonalEmail,
       });
     } catch (err) {
       console.error('Registration failed:', err);
@@ -351,10 +359,10 @@ function FreeTrialRegistration() {
             <div className="pt-2 grid grid-cols-3 gap-2 text-xs">
               <div className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07]">
                 <div className="font-bold text-blue-400">1. Pick #1 Need</div>
-                <div className="text-[11px] text-slate-400">60-sec work email</div>
+                <div className="text-[11px] text-slate-400">60-sec signup</div>
               </div>
               <div className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                <div className="font-bold text-blue-400">2. Activate</div>
+                <div className="font-bold text-blue-400">2. Instant Link</div>
                 <div className="text-[11px] text-slate-400">14d starts on login</div>
               </div>
               <div className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07]">
@@ -372,38 +380,40 @@ function FreeTrialRegistration() {
                   <CheckCircle2 className="w-7 h-7 text-emerald-600" />
                 </div>
                 <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-3">
-                  Free Trial Request Received
+                  Instant Trial Activated · Check Your Inbox
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Thank you, {submittedState.name}.
+                  Your Trial Workspace Is Ready, {submittedState.name}!
                 </h2>
                 <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-lg mx-auto">
-                  We&apos;re preparing your private trial account for{' '}
-                  <strong className="text-slate-900">{submittedState.company}</strong> starting with{' '}
-                  <strong className="text-blue-700">{submittedState.primaryTitle}</strong>, and will
-                  send your activation link to{' '}
-                  <strong className="text-slate-900">{submittedState.email}</strong>. Your 14-day
-                  timer starts only when you first sign in.
+                  We just provisioned your isolated, AES-256 encrypted sandbox for{' '}
+                  <strong className="text-slate-900">{submittedState.company}</strong> focused on{' '}
+                  <strong className="text-blue-700">{submittedState.primaryTitle}</strong>, and sent
+                  your instant password-setup link to{' '}
+                  <strong className="text-slate-900">{submittedState.email}</strong>. No waiting, no
+                  sales calls — and your 14-day timer starts only when you first sign in.
                 </p>
+                {submittedState.isPersonalEmail && (
+                  <p className="mt-2 text-xs text-slate-500 max-w-md mx-auto">
+                    <strong>Solo Mode Active:</strong> Because you signed up with a personal email,
+                    your trial runs in an isolated single-evaluator sandbox.
+                  </p>
+                )}
 
                 <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <a
-                    href={`https://wa.me/201001113532?text=${encodeURIComponent(
-                      `Hello Grow Team, this is ${submittedState.name} from ${submittedState.company} (${submittedState.email}). I just requested a Free Trial (#1 Priority: ${submittedState.primaryTitle}) and would love quick activation.`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-sm"
+                  <Link
+                    to="/login"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-sm"
                   >
-                    <MessageCircle className="w-4 h-4" />
-                    Fast-Track Activation on WhatsApp
-                  </a>
+                    <span>Go to Sign In</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
                   <Link
                     to="/demo"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 transition-colors"
                   >
                     <Play className="w-4 h-4 text-blue-600 fill-current" />
-                    Explore Interactive Preview Now
+                    Explore Interactive Preview
                   </Link>
                 </div>
               </div>
@@ -412,10 +422,10 @@ function FreeTrialRegistration() {
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
                   <div>
                     <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                      Start Your 14-Day Free Trial
+                      Start Your Instant 14-Day Free Trial
                     </h2>
                     <p className="text-xs sm:text-[13px] text-slate-500 mt-0.5">
-                      Work email only · No credit card needed · Your 14 days start on first login.
+                      Instant activation email · Work or personal email · 14 days start on first login.
                     </p>
                   </div>
                 </div>
@@ -450,7 +460,7 @@ function FreeTrialRegistration() {
 
                     <div>
                       <label htmlFor="admin_email" className={labelCls}>
-                        Company Work Email <span className="text-rose-500">*</span>
+                        Work or Personal Email <span className="text-rose-500">*</span>
                       </label>
                       <input
                         type="email"

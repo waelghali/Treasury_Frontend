@@ -10,6 +10,7 @@ import moment from 'moment';
 import DocumentInspectorModal from './DocumentInspectorModal';
 import FormattedDateInput from 'components/FormattedDateInput';
 import { formatDate } from '../../utils/dateFormat';
+import { hasAnyCachedTrialSession } from '../Trial/useTrialExperience';
 
 const GracePeriodTooltip = ({ children, isGracePeriod }) => {
     if (isGracePeriod) {
@@ -130,6 +131,9 @@ const RecordDeliveryModal = ({ instruction, onClose, onSuccess, isGracePeriod, a
             }
 
             toast.success(`Delivery recorded successfully for Instruction ${instruction.serial_number}!`);
+            if (hasAnyCachedTrialSession()) {
+                window.dispatchEvent(new Event('grow-trial-refresh-status'));
+            }
             onSuccess();
         } catch (error) {
             console.error("Failed to record delivery:", error);
@@ -172,6 +176,9 @@ const RecordDeliveryModal = ({ instruction, onClose, onSuccess, isGracePeriod, a
                     ? 'Delivery recorded with user override and document attached!'
                     : `Delivery recorded successfully (${selectedDeliveryDate})!`
             );
+            if (hasAnyCachedTrialSession()) {
+                window.dispatchEvent(new Event('grow-trial-refresh-status'));
+            }
             onSuccess();
         } catch (error) {
             toast.error(`Failed to record delivery: ${error.message || 'An unexpected error occurred.'}`);

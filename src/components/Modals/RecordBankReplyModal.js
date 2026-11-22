@@ -10,6 +10,7 @@ import moment from 'moment';
 import DocumentInspectorModal from './DocumentInspectorModal';
 import FormattedDateInput from 'components/FormattedDateInput';
 import { formatDate } from '../../utils/dateFormat';
+import { hasAnyCachedTrialSession } from '../Trial/useTrialExperience';
 
 const GracePeriodTooltip = ({ children, isGracePeriod }) => {
     if (isGracePeriod) {
@@ -172,6 +173,9 @@ const RecordBankReplyModal = ({ instruction, onClose, onSuccess, isGracePeriod, 
             }
 
             toast.success(`Bank reply recorded successfully for Instruction ${activeInstruction.serial_number}!`);
+            if (hasAnyCachedTrialSession()) {
+                window.dispatchEvent(new Event('grow-trial-refresh-status'));
+            }
             onSuccess();
         } catch (error) {
             console.error("Failed to record bank reply:", error);

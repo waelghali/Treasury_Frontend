@@ -33,9 +33,9 @@ export const SAMPLE_KIT = {
   },
   lgPositionPdf: {
     id: 'lg-position-pdf',
-    label: 'Bank LG List (PDF)',
-    href: '/demo/docs/FNCB_LG_Position_Statement_Nov2026.pdf',
-    downloadName: 'FNCB_LG_Position_Statement_Nov2026.pdf',
+    label: 'Bank LG List (Excel)',
+    apiPath: '/trial-sandbox/sample-lg-position.xlsx',
+    downloadName: 'Sample_LG_Position_Report_ENBD.xlsx',
   },
   bankStatementACsv: {
     id: 'bank-statement-a',
@@ -218,11 +218,8 @@ export const TRIAL_SCENARIOS = [
     ],
     primaryAction: {
       label: 'Fill Official Bank Form',
-      getPath: (role) =>
-        role === 'corporate_admin'
-          ? '/corporate-admin/issuance/requests'
-          : '/end-user/issuance/requests',
-      requiredRole: null,
+      path: '/end-user/issuance/requests',
+      requiredRole: 'end_user',
     },
     secondaryAction: {
       label: 'Check Risky LG Text',
@@ -282,7 +279,187 @@ export const TRIAL_SCENARIOS = [
   },
 ];
 
+export const BEHIND_THE_SCENES_RECEIPTS = {
+  reconciliation_full: {
+    id: 'reconciliation_full',
+    title: 'What Grow Just Did Behind the Scenes',
+    postActionPrompt:
+      'Sample Bank A & B statements + SAP invoices matched! Review paired sweeps & net-of-fee matches below, or open "Accounting Export".',
+    scopePaths: ['/reconciliation'],
+    chips: [
+      '✓ Paired EGP 5M cross-bank RTGS sweep (despite 175 EGP fee gap)',
+      '✓ Matched SWIFT collection net of 150 EGP bank fee',
+      '🛡️ Kept 380K bounced wire OPEN so unpaid SAP bill is never closed',
+    ],
+    aiLabel: 'Ask AI How →',
+    aiPrompt:
+      'Explain the 3 behind-the-scenes accounting and control catches Grow just ran on the sample bank statements (pairing the EGP 5M RTGS sweep with a 175 fee, net-of-fee SWIFT matching, and keeping bounced wire BILL-2026-9954 OPEN).',
+  },
+  custody_scan: {
+    id: 'custody_scan',
+    title: 'What Grow Just Prepared & Checked',
+    postActionPrompt:
+      'Sample Performance LG scanned! Scroll down to review the AI-extracted fields, then click "Save LG Record" — or jump to Renewal Letters.',
+    scopePaths: ['/lg-records'],
+    chips: [
+      '✓ Extracted 15+ LG fields & mandatory claim text (blocks non-LG files)',
+      '🛡️ Enforced per-bank duplicate guard & Maker-Checker segregation',
+      '🔐 Ready to stamp QR + 4-digit PIN anti-tamper bank letters',
+    ],
+    aiLabel: 'Ask AI About Controls →',
+    aiPrompt:
+      'What hidden governance controls, LIFO instruction rollbacks, and QR anti-tamper protections run behind LG Custody in Grow?',
+  },
+  issuance_wording: {
+    id: 'issuance_wording',
+    title: 'What Grow Just Checked on This Draft',
+    postActionPrompt:
+      'Sample client LG draft attached & scanned! Review the 5 flagged wording risks below and apply safer protective clauses.',
+    scopePaths: ['/issuance'],
+    chips: [
+      '🛡️ Audited clauses against ICC URDG 758 & local banking practice',
+      '✓ Flagged 5 claim traps (open-ended expiry & unconditional advance)',
+      '🔒 Suggested safer wording while keeping Legal/Treasury in full control',
+    ],
+    aiLabel: 'Ask AI Why Flagged →',
+    aiPrompt:
+      'Why are open-ended expiry and unconditional advance payment clauses risky in an LG, and how does Grow combine wording protection with smart bank facility scoring?',
+  },
+  issuance_recon: {
+    id: 'issuance_recon',
+    title: 'What Grow Just Audited on Your Bank List',
+    postActionPrompt:
+      'Sample Bank LG List compared! Inspect matched LGs and 2 flagged bank-only commission leaks in the session table below.',
+    scopePaths: ['/issuance/reconciliation', '/issuance'],
+    chips: [
+      '🔐 Sealed uploaded Excel with your isolated per-company AES-256 key',
+      '✓ Matched live Emirates NBD LG on principal, currency & expiry',
+      '🛡️ Caught 2 bank-only LGs where phantom commissions could leak',
+    ],
+    aiLabel: 'Ask AI How It Saves Fees →',
+    aiPrompt:
+      'How does Bank LG Position Reconciliation detect unreturned guarantees, expiry mismatches, and overcharged bank commissions?',
+  },
+  fx_fast_forward: {
+    id: 'fx_fast_forward',
+    title: 'What Grow Just Evaluated Behind the Scenes',
+    postActionPrompt:
+      'Window closed & sealed quotes unsealed! Compare all-in ranked bank rates below and generate your audit-ready Deal Confirmation.',
+    scopePaths: ['/quotation'],
+    chips: [
+      '🔒 Kept all competing bank quotes cryptographically sealed until 00:00',
+      '✓ Ranked net all-in rates with TVM value-date & fee normalization',
+      '📜 Enforced 3-tier document firewall (non-winners receive 0 deal docs)',
+    ],
+    aiLabel: 'Ask AI About FX Math →',
+    aiPrompt:
+      'How does Grow evaluate sealed FX & T-Bill quotes using all-in fee math, TVM value-date normalization, and winner-only document firewalls?',
+  },
+};
+
+function enrichSalesContextWithUnderTheHood(pathname, ctx) {
+  const p = (pathname || '').toLowerCase();
+  if (p.includes('/issuance/reconciliation')) {
+    return {
+      ...ctx,
+      underTheHoodChips: BEHIND_THE_SCENES_RECEIPTS.issuance_recon.chips,
+      aiDeepDivePrompt: BEHIND_THE_SCENES_RECEIPTS.issuance_recon.aiPrompt,
+    };
+  }
+  if (p.includes('/issuance/request-new') || p.includes('/issuance/requests/new')) {
+    return {
+      ...ctx,
+      underTheHoodChips: BEHIND_THE_SCENES_RECEIPTS.issuance_wording.chips,
+      aiDeepDivePrompt: BEHIND_THE_SCENES_RECEIPTS.issuance_wording.aiPrompt,
+    };
+  }
+  if (p.includes('/issuance')) {
+    return {
+      ...ctx,
+      underTheHoodChips: [
+        '✓ Ranks facilities by 0% vs 10% cash margin (saves EGP 600K cash lockup)',
+        '🛡️ Checks entity eligibility, currency headroom & rare-line preservation',
+        '📄 Auto-fills official bank PDF forms & enforces Maker-Checker approval',
+      ],
+      aiDeepDivePrompt:
+        'How does Grow score and rank bank credit facilities (0% vs 10% cash margin, commission cost, SLA turnaround, and preserving rare sub-limits)?',
+    };
+  }
+  if (p.includes('/reconciliation/export')) {
+    return {
+      ...ctx,
+      underTheHoodChips: [
+        '✓ Expands 1 bank line into balanced DR/CR Bank, Offset & Fee Variance legs',
+        '🛡️ Dual ERP Handoff prevents double-counting Cash vs Clearing Suspense',
+        '🔒 Locks exported rows so reconciled batches are never posted twice',
+      ],
+      aiDeepDivePrompt:
+        'How does Grow’s Accounting Export prevent double-counting between ERP open items, Clearing Suspense accounts, and multi-leg bank fee write-offs?',
+    };
+  }
+  if (p.includes('/reconciliation')) {
+    return {
+      ...ctx,
+      underTheHoodChips: BEHIND_THE_SCENES_RECEIPTS.reconciliation_full.chips,
+      aiDeepDivePrompt: BEHIND_THE_SCENES_RECEIPTS.reconciliation_full.aiPrompt,
+    };
+  }
+  if (p.includes('/quotation')) {
+    return {
+      ...ctx,
+      underTheHoodChips: BEHIND_THE_SCENES_RECEIPTS.fx_fast_forward.chips,
+      aiDeepDivePrompt: BEHIND_THE_SCENES_RECEIPTS.fx_fast_forward.aiPrompt,
+    };
+  }
+  if (p.includes('/action-center')) {
+    return {
+      ...ctx,
+      underTheHoodChips: [
+        '✓ Batches 30-day auto-renewals & tracks physical bank delivery SLAs',
+        '🔐 Stamps every bank letter with QR + 4-digit PIN anti-tamper verification',
+        '🛡️ AI-audits incoming bank replies to catch date or amount discrepancies',
+      ],
+      aiDeepDivePrompt:
+        'How does Grow’s Action Center track bank letter delivery SLAs, QR + PIN anti-tamper verification, and AI bank reply discrepancy checks?',
+    };
+  }
+  if (p.includes('/lg-records') || p.includes('/expiring-lgs')) {
+    return {
+      ...ctx,
+      underTheHoodChips: BEHIND_THE_SCENES_RECEIPTS.custody_scan.chips,
+      aiDeepDivePrompt: BEHIND_THE_SCENES_RECEIPTS.custody_scan.aiPrompt,
+    };
+  }
+  if (p.includes('/approval-requests') || p.includes('/approval-inbox')) {
+    return {
+      ...ctx,
+      underTheHoodChips: [
+        '🛡️ Enforces strict Maker-Checker segregation (makers cannot self-approve)',
+        '📸 Freezes before/after field snapshots on every release, decrease & request',
+        '🔗 Seals every approval decision into a tamper-evident audit trail',
+      ],
+      aiDeepDivePrompt:
+        'How does Grow enforce Maker-Checker segregation of duties, multi-level approval matrices, and tamper-evident audit trails?',
+    };
+  }
+  return {
+    ...ctx,
+    underTheHoodChips: [
+      '🔐 Isolated per-company AES-256 encryption key (zero cross-tenant sharing)',
+      '🛡️ Maker-Checker segregation, WORM tamper-evident audit chain & QR seals',
+      '🧠 Bilingual AI Co-Pilot aware of your role, screen & treasury rules',
+    ],
+    aiDeepDivePrompt:
+      'Give me a concise overview of the hidden controls, security isolation, and decision engines running across Grow’s 4 treasury modules.',
+  };
+}
+
 export function getRouteSalesContext(pathname = '', activeRole = 'end_user') {
+  const rawCtx = _getBaseRouteSalesContext(pathname, activeRole);
+  return enrichSalesContextWithUnderTheHood(pathname, rawCtx);
+}
+
+function _getBaseRouteSalesContext(pathname = '', activeRole = 'end_user') {
   const path = (pathname || '').toLowerCase();
   const isCorpAdmin = activeRole === 'corporate_admin';
   const rolePrefix = isCorpAdmin ? '/corporate-admin' : '/end-user';
@@ -311,12 +488,12 @@ export function getRouteSalesContext(pathname = '', activeRole = 'end_user') {
 
   if (path.includes('/action-center')) {
     return {
-      stepBadge: 'Step 2 · Renewal Letters',
+      stepBadge: 'Step 2 · Action Center',
       quickAction:
-        'Look at "Approaching Expiry / Renewal" below and click "Auto Renewal" to prepare official bank extension letters for review and printing.',
+        'Test "Auto Renewal" under Approaching Expiry — or scroll to "Awaiting Bank Reply" (where a sample letter delivered 8 days ago is waiting) to test "Send Reminder" & "Record Bank Reply"!',
       growEdge:
-        'Prepares extension letters for expiring LGs in seconds with a QR code — ready for authorized review and signature.',
-      samples: [],
+        'Tracks every letter from printing and bank delivery through bank SLA reminders and AI-verified bank replies.',
+      samples: [SAMPLE_KIT.bankAdvicePdf],
       nextAction: {
         label: 'Record New LG',
         path: '/end-user/lg-records/new',
@@ -405,7 +582,7 @@ export function getRouteSalesContext(pathname = '', activeRole = 'end_user') {
     return {
       stepBadge: 'Position Reconciliation',
       quickAction:
-        'Click "Do It For Me" to auto-load & compare the sample Bank LG Position Report against your records — or download the PDF and upload it yourself.',
+        'Click "Do It For Me" to auto-load & compare the personalized Bank LG Position Report against your records — or download the Excel sheet and upload it yourself.',
       growEdge:
         'Spots expired or returned LGs where a bank is still charging commission fees — without manual Excel work.',
       autoLoadAction: {
@@ -442,7 +619,7 @@ export function getRouteSalesContext(pathname = '', activeRole = 'end_user') {
     return {
       stepBadge: 'Issuance Requests',
       quickAction:
-        'Click REQ-SMPL (EGP 6M) in the table below → click "Issue LG" → select the #1 recommended bank (0% Margin) → click "Fill Bank Form"!',
+        'Click REQ-SMPL (EGP 6M) in the table below → click "Issue to Bank" → select the #1 recommended bank (0% Margin) → choose "Bank Form" and click "Next"!',
       growEdge:
         'Recommends the lowest-cost bank facility (saving EGP 600K cash margin vs 10%) and fills the bank’s official PDF form ready for signature.',
       samples: [],
@@ -522,6 +699,40 @@ export function getRouteSalesContext(pathname = '', activeRole = 'end_user') {
       growEdge:
         'Benchmarks sealed bank quotes against live interbank feeds, CBE drift/corridor TVM, and an empirical spread model that learns your company’s own winning spreads by currency pair and deal size over time.',
       samples: [],
+    };
+  }
+
+  if (path.includes('/corporate-admin/approval-requests') || path.includes('/corporate-admin/approval-inbox')) {
+    return {
+      stepBadge: 'Approval Center',
+      quickAction:
+        'Review and approve pending Maker-Checker requests here (Custody Releases, Liquidations, and Issuance Approvals) with full snapshot comparison.',
+      growEdge:
+        'Enforces dual-control Maker-Checker segregation of duties with an immutable audit trail on every approval.',
+      samples: [],
+    };
+  }
+
+  if (
+    path.includes('/corporate-admin/module-configs') ||
+    path.includes('/corporate-admin/issuance/form-config') ||
+    path.includes('/corporate-admin/users') ||
+    path.includes('/corporate-admin/lg-categories') ||
+    path.includes('/corporate-admin/issuance/bank-accounts') ||
+    path.includes('/corporate-admin/inbox')
+  ) {
+    return {
+      stepBadge: 'Admin Setup · Preview Mode',
+      quickAction:
+        'Explore how Corporate Admins tailor SLA timers, approval matrices, entities, and form rules — pre-configured in Preview Mode so your trial scenarios stay ready.',
+      growEdge:
+        'Gives your treasury leadership full policy control over reminder thresholds, multi-step approvals, and dual-control governance on live accounts.',
+      samples: [],
+      nextAction: {
+        label: 'Approval Center',
+        path: '/corporate-admin/approval-requests',
+        requiredRole: 'corporate_admin',
+      },
     };
   }
 

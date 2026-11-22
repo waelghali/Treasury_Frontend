@@ -17,6 +17,7 @@ export default function BankAccountsPage() {
     const [form, setForm] = useState({
         bank_id: '', entity_id: '', account_name: '', account_number: '',
         customer_number: '', branch_name: '', iban: '', currency_code: 'EGP',
+        erp_main_gl_account: '', erp_clearing_gl_account: '',
         statement_pdf_password: '', clear_statement_pdf_password: false,
         auto_ingest_statements: false, is_default: false
     });
@@ -46,6 +47,7 @@ export default function BankAccountsPage() {
         setForm({
             bank_id: '', entity_id: '', account_name: '', account_number: '',
             customer_number: '', branch_name: '', iban: '', currency_code: 'EGP',
+            erp_main_gl_account: '', erp_clearing_gl_account: '',
             statement_pdf_password: '', clear_statement_pdf_password: false,
             auto_ingest_statements: false, is_default: false
         });
@@ -63,6 +65,8 @@ export default function BankAccountsPage() {
             branch_name: acct.branch_name || '',
             iban: acct.iban || '',
             currency_code: acct.currency_code || 'EGP',
+            erp_main_gl_account: acct.erp_main_gl_account || '',
+            erp_clearing_gl_account: acct.erp_clearing_gl_account || '',
             statement_pdf_password: '',
             clear_statement_pdf_password: false,
             auto_ingest_statements: Boolean(acct.auto_ingest_statements),
@@ -86,6 +90,8 @@ export default function BankAccountsPage() {
                 branch_name: form.branch_name,
                 iban: form.iban,
                 currency_code: form.currency_code || 'EGP',
+                erp_main_gl_account: form.erp_main_gl_account || null,
+                erp_clearing_gl_account: form.erp_clearing_gl_account || null,
                 auto_ingest_statements: Boolean(form.auto_ingest_statements),
                 is_default: Boolean(form.is_default),
             };
@@ -309,6 +315,27 @@ export default function BankAccountsPage() {
                                             <option key={ccy} value={ccy}>{ccy}</option>
                                         ))}
                                     </select>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="text-xs font-bold text-slate-500 uppercase block mb-1">ERP Main Bank G/L (Optional)</label>
+                                    <input
+                                        value={form.erp_main_gl_account}
+                                        onChange={e => setForm({ ...form, erp_main_gl_account: e.target.value })}
+                                        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono"
+                                        placeholder="e.g. 1010010 - CIB Operating"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-xs font-bold text-slate-500 uppercase block mb-1">ERP Clearing Suspense G/L</label>
+                                    <input
+                                        value={form.erp_clearing_gl_account}
+                                        onChange={e => setForm({ ...form, erp_clearing_gl_account: e.target.value })}
+                                        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono"
+                                        placeholder="e.g. 1010990 - CIB Clearing"
+                                    />
                                 </div>
                             </div>
 

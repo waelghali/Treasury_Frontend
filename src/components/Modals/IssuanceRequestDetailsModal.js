@@ -786,6 +786,7 @@ export default function IssuanceRequestDetailsModal({ request: requestProp, onCl
                                 GREEN: { box: 'bg-emerald-50/80 border-emerald-200', pill: 'bg-emerald-600 text-white', text: 'text-emerald-900' },
                                 AMBER: { box: 'bg-amber-50/80 border-amber-200', pill: 'bg-amber-500 text-white', text: 'text-amber-900' },
                                 RED: { box: 'bg-rose-50/80 border-rose-200', pill: 'bg-rose-600 text-white', text: 'text-rose-900' },
+                                INVALID: { box: 'bg-slate-100 border-slate-300', pill: 'bg-slate-700 text-white', text: 'text-slate-900' },
                             };
                             const curStyle = levelStyles[wordingScan?.risk_level] || { box: 'bg-purple-50 border-purple-200', pill: 'bg-purple-600 text-white', text: 'text-purple-900' };
 
@@ -857,7 +858,13 @@ export default function IssuanceRequestDetailsModal({ request: requestProp, onCl
                                             <div className="flex items-center justify-between gap-2 flex-wrap">
                                                 <div className="flex items-center gap-2 flex-wrap">
                                                     <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase ${curStyle.pill}`}>
-                                                        {wordingScan.risk_level === 'RED' ? '🔴 High Risk' : wordingScan.risk_level === 'AMBER' ? '🟡 Caution' : '🟢 Low Risk'}
+                                                        {wordingScan.risk_level === 'RED'
+                                                            ? '🔴 High Risk'
+                                                            : wordingScan.risk_level === 'AMBER'
+                                                            ? '🟡 Caution'
+                                                            : wordingScan.risk_level === 'INVALID'
+                                                            ? '⚪ Invalid Document'
+                                                            : '🟢 Low Risk'}
                                                     </span>
                                                     <span className={`text-xs font-bold ${curStyle.text}`}>
                                                         {wordingScan.risk_label}

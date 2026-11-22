@@ -2545,6 +2545,8 @@ export default function IssuanceRequestForm() {
                                     ? 'bg-rose-50/80 border-rose-200'
                                     : wordingRiskScan.risk_level === 'AMBER'
                                     ? 'bg-amber-50/80 border-amber-200'
+                                    : wordingRiskScan.risk_level === 'INVALID'
+                                    ? 'bg-slate-100 border-slate-300'
                                     : 'bg-emerald-50/80 border-emerald-200'
                             }`}>
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -2554,21 +2556,27 @@ export default function IssuanceRequestForm() {
                                                 ? 'bg-rose-600'
                                                 : wordingRiskScan.risk_level === 'AMBER'
                                                 ? 'bg-amber-500'
+                                                : wordingRiskScan.risk_level === 'INVALID'
+                                                ? 'bg-slate-700'
                                                 : 'bg-emerald-600'
                                         }`}>
                                             {wordingRiskScan.risk_level === 'RED'
                                                 ? 'High Risk Wording'
                                                 : wordingRiskScan.risk_level === 'AMBER'
                                                 ? 'Caution'
+                                                : wordingRiskScan.risk_level === 'INVALID'
+                                                ? 'Invalid Document'
                                                 : 'Low Risk'}
                                         </span>
                                         <span className="text-xs font-extrabold text-slate-900">
                                             {wordingRiskScan.risk_label || `${wordingRiskScan.findings?.length || 0} Clause(s) Flagged for Review`}
                                         </span>
                                     </div>
-                                    <span className="px-2 py-0.5 rounded bg-white/90 border border-slate-200 text-[11px] font-bold text-slate-700">
-                                        Risk Score: {wordingRiskScan.risk_score ?? 0}/100
-                                    </span>
+                                    {wordingRiskScan.risk_level !== 'INVALID' && (
+                                        <span className="px-2 py-0.5 rounded bg-white/90 border border-slate-200 text-[11px] font-bold text-slate-700">
+                                            Risk Score: {wordingRiskScan.risk_score ?? 0}/100
+                                        </span>
+                                    )}
                                 </div>
 
                                 {wordingRiskScan.executive_summary && (
