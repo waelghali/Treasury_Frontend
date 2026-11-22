@@ -224,9 +224,11 @@ export const isNextPathAllowedForRole = (nextPath, role) => {
   if (nextPath.startsWith('/login') || nextPath === '/app') return false;
   if (role === 'system_owner') return nextPath.startsWith('/system-owner');
   if (role === 'corporate_admin') {
-    return nextPath.startsWith('/corporate-admin') || nextPath.startsWith('/lg-records') || nextPath.startsWith('/issuance');
+    return nextPath.startsWith('/corporate-admin') || nextPath.startsWith('/lg-records') || nextPath.startsWith('/issuance') || nextPath.startsWith('/facilities') || nextPath.startsWith('/approval-requests');
   }
-  if (role === 'checker') return nextPath.startsWith('/checker');
+  if (role === 'checker') {
+    return nextPath.startsWith('/checker') || nextPath.startsWith('/approval-requests');
+  }
   if (role === 'end_user' || role === 'viewer') {
     return nextPath.startsWith('/end-user') || nextPath.startsWith('/lg-records') || nextPath.startsWith('/issuance');
   }

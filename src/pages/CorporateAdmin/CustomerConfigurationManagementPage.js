@@ -547,7 +547,7 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
       valueToSave = JSON.stringify(editEmailList);
     } else {
       valueToSave = editValue;
-      if (config.global_unit === 'days' || config.global_unit === 'percentage' || config.global_unit === 'minutes' || config.global_unit === 'hours') {
+      if (['days', 'day', 'percentage', 'minutes', 'hours', 'seconds', 'months', 'attempts', 'characters', 'number', 'count'].includes(config.global_unit)) {
         const parsedValue = parseFloat(editValue);
         if (isNaN(parsedValue)) {
           setSaveError('Value must be a valid number.');
@@ -565,7 +565,7 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
           return;
         }
         valueToSave = String(parsedValue);
-      } else if (config.global_unit === 'boolean' || config.global_config_key === 'QUOTATION_ACCEPTANCE_DEFAULT_ACTION') {
+      } else if (isBooleanConfig(config)) {
         if (config.global_config_key === 'QUOTATION_ACCEPTANCE_DEFAULT_ACTION') {
           valueToSave = ['auto_accept', 'true', 'accept'].includes(String(editValue).toLowerCase()) ? 'AUTO_ACCEPT' : 'AUTO_REJECT';
         } else {
@@ -928,7 +928,15 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
     return sortDirection === 'asc' ? <ChevronUp className="h-4 w-4 ml-1" /> : <ChevronDown className="h-4 w-4 ml-1" />;
   };
 
-  // ... [Helpers] ...
+  const isBooleanConfig = (config) => {
+    if (!config) return false;
+    if (config.global_unit === 'boolean' || config.global_config_key === 'QUOTATION_ACCEPTANCE_DEFAULT_ACTION') return true;
+    if (!config.global_unit) {
+      const defVal = String(config.global_value_default ?? '').trim().toLowerCase();
+      if (defVal === 'true' || defVal === 'false') return true;
+    }
+    return false;
+  };
   const getEffectiveValue = (config) => {
     if (config.global_config_key === 'COMMON_COMMUNICATION_LIST') {
       try {
@@ -960,11 +968,12 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
   };
 
   const getPlaceholderText = (config) => {
-    if (config.global_unit === 'boolean') return "true or false";
-    if (config.global_unit === 'days') return "e.g., 30";
+    if (isBooleanConfig(config)) return "true or false";
+    if (config.global_unit === 'days' || config.global_unit === 'day') return "e.g., 30";
     if (config.global_unit === 'percentage') return "e.g., 10";
-    if (config.global_unit === 'minutes') return "e.g., 60";
+    if (config.global_unit === 'minutes' || config.global_unit === 'seconds') return "e.g., 60";
     if (config.global_unit === 'hours') return "e.g., 24";
+    if (config.global_unit === 'months') return "e.g., 12";
     return "";
   };
 
@@ -1510,7 +1519,7 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                               // Determine if this config is a boolean and check its state
                               const isAcceptanceAction = config.global_config_key === 'QUOTATION_ACCEPTANCE_DEFAULT_ACTION';
                               const isSingleQuoteAction = config.global_config_key === 'AUTO_ACCEPT_SINGLE_QUOTE';
-                              const isBoolean = config.global_unit === 'boolean' || isAcceptanceAction;
+                              const isBoolean = isBooleanConfig(config);
 
                               // Look up default action to enforce AUTO_ACCEPT_SINGLE_QUOTE invariant
                               const defActCfg = configurations.find(c => c.global_config_key === 'QUOTATION_ACCEPTANCE_DEFAULT_ACTION');
@@ -1523,7 +1532,7 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                                 ? ['auto_accept', 'true', 'accept'].includes(String(config.effective_value ?? config.global_value_default ?? '').toLowerCase())
                                 : isSingleQuoteLocked
                                 ? false
-                                : String(config.effective_value ?? config.global_value_default ?? '').toLowerCase() === 'true';
+                                : ['true', '1'].includes(String(config.effective_value ?? config.global_value_default ?? '').trim().toLowerCase());
 
                               return (
                                 <tr key={config.global_config_id} className="hover:bg-gray-50">
@@ -1534,10 +1543,10 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                                     {config.global_description || 'N/A'}
                                   </td>
                                   <td className="px-3 py-2 text-sm text-gray-500 text-center">
-                                    {config.global_unit === 'json' ? '-' : (config.global_value_min !== null ? config.global_value_min : '-')}
+                                    {config.global_unit === 'json' ? '-' : (config.global_value_min !== null ? config.global_value_min : (isBoolean && !isAcceptanceAction ? 'False' : '-'))}
                                   </td>
                                   <td className="px-3 py-2 text-sm text-gray-500 text-center">
-                                    {config.global_unit === 'json' ? '-' : (config.global_value_max !== null ? config.global_value_max : '-')}
+                                    {config.global_unit === 'json' ? '-' : (config.global_value_max !== null ? config.global_value_max : (isBoolean && !isAcceptanceAction ? 'True' : '-'))}
                                   </td>
                                   <td className="px-3 py-2 text-sm text-gray-500 text-center overflow-hidden">
                                     {config.global_unit === 'json' || (typeof config.global_value_default === 'string' && config.global_value_default.startsWith('{')) ? (
@@ -1557,6 +1566,8 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                                       >
                                         {String(config.global_value_default).toUpperCase().includes('ACCEPT') ? 'Auto Accept' : 'Auto Reject'}
                                       </span>
+                                    ) : isBoolean ? (
+                                      ['true', '1'].includes(String(config.global_value_default ?? '').trim().toLowerCase()) ? 'True' : 'False'
                                     ) : (config.global_value_default !== null ? config.global_value_default : '-')}
                                   </td>
 
@@ -1619,10 +1630,10 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                                           )
                                         ) : (
                                           <span className={`font-semibold ${isBoolean ? (isChecked ? 'text-green-600' : 'text-red-600') : ''}`}>
-                                            {getEffectiveValue(config)}
+                                            {isBoolean ? (isChecked ? 'True' : 'False') : getEffectiveValue(config)}
                                           </span>
                                         )}
-                                        {config.global_value_min !== null && config.global_value_max !== null && !isNaN(parseFloat(config.global_value_min)) && !isNaN(parseFloat(config.global_value_max)) && (
+                                        {!isBoolean && config.global_value_min !== null && config.global_value_max !== null && !isNaN(parseFloat(config.global_value_min)) && !isNaN(parseFloat(config.global_value_max)) && (
                                           <RangeBarController
                                             min={config.global_value_min}
                                             max={config.global_value_max}
@@ -1638,7 +1649,7 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                                   </td>
 
                                   <td className="px-3 py-2 text-sm text-gray-500 text-center">
-                                    {isAcceptanceAction ? 'action' : (config.global_unit || 'N/A')}
+                                    {isAcceptanceAction ? 'action' : (config.global_unit || (isBoolean ? 'boolean' : 'N/A'))}
                                   </td>
 
                                   {/* --- Actions Column (Edit Btn OR Toggle) --- */}
@@ -1700,7 +1711,7 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                                       /* DEDICATED CONFIGURE BUTTON - Navigates to friendly Form Settings page */
                                       <button
                                         type="button"
-                                        onClick={() => navigate('/corporate-admin/issuance-form-config')}
+                                        onClick={() => navigate('/corporate-admin/issuance/form-config')}
                                         className="inline-flex items-center px-2.5 py-1 border border-blue-200 text-xs font-medium rounded-md shadow-sm text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"
                                         title="Manage verification rules in Issuance Form Settings"
                                       >
@@ -1733,12 +1744,12 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                   {/* Linked Weight Editor — for Smart Bank Facility Scoring & Recommendation group */}
                   {(groupName === 'Smart Bank Facility Scoring & Recommendation' || groupName === 'Issuance & Facilities') && (() => {
                     const WEIGHT_DEFS = [
-                      { label: 'Cost', color: '#3b82f6', key: 'FACILITY_SCORE_WEIGHT_COST', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_COST', desc: 'Commission & fees' },
-                      { label: 'Margin', color: '#8b5cf6', key: 'FACILITY_SCORE_WEIGHT_MARGIN', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_MARGIN', desc: 'Cash margin impact' },
-                      { label: 'SLA', color: '#f59e0b', key: 'FACILITY_SCORE_WEIGHT_SLA', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_SLA', desc: 'Bank turnaround' },
-                      { label: 'Capacity', color: '#10b981', key: 'FACILITY_SCORE_WEIGHT_CAPACITY', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_CAPACITY', desc: 'Available headroom' },
-                      { label: 'Currency', color: '#ec4899', key: 'FACILITY_SCORE_WEIGHT_CURRENCY_MATCH', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_CURRENCY_MATCH', desc: 'FX match bonus' },
-                      { label: 'Rarity', color: '#06b6d4', key: 'FACILITY_SCORE_WEIGHT_RARITY', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_RARITY', desc: 'Save rare lines' },
+                      { label: 'Cost', shortLabel: 'Cost', color: '#3b82f6', key: 'FACILITY_SCORE_WEIGHT_COST', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_COST', desc: 'Commission & fees' },
+                      { label: 'Margin', shortLabel: 'Marg', color: '#8b5cf6', key: 'FACILITY_SCORE_WEIGHT_MARGIN', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_MARGIN', desc: 'Cash margin impact' },
+                      { label: 'SLA', shortLabel: 'SLA', color: '#f59e0b', key: 'FACILITY_SCORE_WEIGHT_SLA', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_SLA', desc: 'Bank turnaround' },
+                      { label: 'Capacity', shortLabel: 'Cap', color: '#10b981', key: 'FACILITY_SCORE_WEIGHT_CAPACITY', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_CAPACITY', desc: 'Available headroom' },
+                      { label: 'Currency', shortLabel: 'Curr', color: '#ec4899', key: 'FACILITY_SCORE_WEIGHT_CURRENCY_MATCH', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_CURRENCY_MATCH', desc: 'FX match bonus' },
+                      { label: 'Rarity', shortLabel: 'Rare', color: '#06b6d4', key: 'FACILITY_SCORE_WEIGHT_RARITY', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_RARITY', desc: 'Save rare lines' },
                     ];
 
                     const getVal = (cfgKey) => {
@@ -1870,17 +1881,17 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                           </div>
 
                           {/* Color distribution bar — always visible */}
-                          <div className="flex h-6 rounded-lg overflow-hidden bg-gray-100 shadow-inner mb-2">
+                          <div className={`flex h-6 rounded-lg overflow-hidden bg-gray-100 shadow-inner ${editing ? 'mb-2' : 'mb-1'}`}>
                             {weights.map((seg, i) => {
-                              const pct = total > 0 ? (seg.val / total) * 100 : 20;
+                              const pct = total > 0 ? (seg.val / total) * 100 : 100 / weights.length;
                               return (
                                 <div
                                   key={i}
                                   style={{ width: `${pct}%`, backgroundColor: seg.color }}
-                                  className="flex items-center justify-center transition-all duration-200"
+                                  className="flex items-center justify-center min-w-0 overflow-hidden transition-all duration-200"
                                   title={`${seg.label}: ${seg.val}%`}
                                 >
-                                  {pct > 10 && <span className="text-[10px] font-bold text-white drop-shadow">{seg.val}%</span>}
+                                  {pct >= 5 && <span className="text-[10px] font-bold text-white drop-shadow leading-none">{seg.val}%</span>}
                                 </div>
                               );
                             })}
@@ -1907,14 +1918,38 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                               ))}
                             </div>
                           ) : (
-                            /* Read-only legend */
-                            <div className="flex flex-wrap gap-3">
-                              {weights.map((seg, i) => (
-                                <div key={i} className="flex items-center gap-1">
-                                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: seg.color }} />
-                                  <span className="text-[10px] text-gray-500">{seg.label}: {seg.val}%</span>
+                            /* Read-only labels aligned directly under each color segment */
+                            <div>
+                              <div className="flex w-full">
+                                {weights.map((seg, i) => {
+                                  if (total > 0 && seg.val <= 0) return null;
+                                  const pct = total > 0 ? (seg.val / total) * 100 : 100 / weights.length;
+                                  return (
+                                    <div
+                                      key={i}
+                                      style={{ width: `${pct}%` }}
+                                      className="flex flex-col items-center min-w-0 px-px transition-all duration-200"
+                                      title={`${seg.label}: ${seg.val}%`}
+                                    >
+                                      <div className="w-0.5 h-1.5 rounded-full opacity-60 mb-0.5" style={{ backgroundColor: seg.color }} />
+                                      <span className="text-[10px] font-medium text-gray-600 tracking-tight leading-tight truncate max-w-full text-center">
+                                        {pct < 10 ? seg.shortLabel : seg.label}
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                              {total > 0 && weights.some(w => w.val <= 0) && (
+                                <div className="flex flex-wrap items-center gap-2 mt-1.5 pt-1 border-t border-gray-200/60">
+                                  <span className="text-[9px] text-gray-400">0%:</span>
+                                  {weights.filter(w => w.val <= 0).map((seg, i) => (
+                                    <span key={i} className="inline-flex items-center gap-1 text-[9px] text-gray-400">
+                                      <span className="w-1.5 h-1.5 rounded-full opacity-60" style={{ backgroundColor: seg.color }} />
+                                      {seg.label}
+                                    </span>
+                                  ))}
                                 </div>
-                              ))}
+                              )}
                             </div>
                           )}
                         </div>
@@ -1923,7 +1958,7 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
 
                     return (
                       <div className="px-4 py-4 bg-gray-50 border-t border-gray-200 rounded-b-lg">
-                        <div className="flex gap-8">
+                        <div className="flex flex-col lg:flex-row gap-8">
                           <WeightPanel title="⚖️ Normal Requests" keyProp="key" />
                           <WeightPanel title="🚨 Urgent Requests" keyProp="urgentKey" />
                         </div>
@@ -2077,7 +2112,7 @@ function CustomerConfigurationManagementPage({ onLogout, isGracePeriod, customer
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => navigate('/corporate-admin/issuance-form-config')}
+                                    onClick={() => navigate('/corporate-admin/issuance/form-config')}
                                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors"
                                     title="Go to detailed form settings"
                                   >

@@ -12,6 +12,7 @@ function CheckerRoutes() {
     <Routes>
       {/* Unified Approval Center */}
       <Route path="approval-requests" element={<PendingApprovalsPage />} />
+      <Route path="action-center" element={<Navigate to="approval-requests" replace />} />
 
       {/* Activity & Signatory Controls */}
       <Route path="activity" element={<ActivityAndControlsPage />} />

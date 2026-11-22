@@ -168,8 +168,9 @@ export default function PostIssuanceTracker({ lgId, onStatusChange, readOnly = f
                 setHandoverPreFilled(true);
             }
 
-            // Auto-expand first actionable step
-            const pending = result.steps?.find(s => s.status === 'pending' || s.status === 'sla_breach' || s.status === 'discrepancy');
+            // Auto-expand first actionable step (prefer HANDOVER when verification is optional and handover is ready)
+            const handoverActionable = result.lg_copy_verification_required === false && result.steps?.find(s => s.step === 'HANDOVER' && s.status === 'pending');
+            const pending = handoverActionable || result.steps?.find(s => s.status === 'pending' || s.status === 'sla_breach' || s.status === 'discrepancy');
             if (pending) setExpandedStep(pending.step);
         } catch (err) {
             toast.error('Failed to load post-issuance status');
@@ -1875,8 +1876,12 @@ export default function PostIssuanceTracker({ lgId, onStatusChange, readOnly = f
                                                 <div className="flex items-center gap-3 py-2 text-sm text-gray-400">
                                                     <Clock className="w-5 h-5" />
                                                     <div>
-                                                        <p className="font-medium">Waiting for LG verification</p>
-                                                        <p className="text-xs mt-0.5">Complete the bank reply & verification step first, then you can record the LG handover.</p>
+                                                        <p className="font-medium">{data?.lg_copy_verification_required === false ? 'Waiting for bank issuance confirmation' : 'Waiting for LG verification'}</p>
+                                                        <p className="text-xs mt-0.5">
+                                                            {data?.lg_copy_verification_required === false
+                                                                ? 'Record bank reply (LG Issued) first, then you can record the LG handover.'
+                                                                : 'Complete the bank reply & verification step first, then you can record the LG handover.'}
+                                                        </p>
                                                     </div>
                                                 </div>
                                             )}

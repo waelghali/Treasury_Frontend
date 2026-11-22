@@ -522,6 +522,8 @@ function AppContent({ showSessionModal, onShowSessionWarning, onHideSessionModal
                 <Route path="end-user/*" element={<EndUserRoutes onLogout={handleLogout} subscriptionStatus={subscriptionStatus} customerId={customerId} isTrial={isTrial} hasCustodyModule={hasCustodyModule} hasIssuanceModule={hasIssuanceModule} hasQuotationModule={hasQuotationModule} hasReconciliationModule={hasReconciliationModule} />} />
                 <Route path="lg-records/:id" element={<LGRecordsRedirect />} />
                 <Route path="lg-records" element={<LGRecordsRedirect />} />
+                <Route path="approval-requests" element={<Navigate to={`/${userRole === 'checker' ? 'checker' : 'corporate-admin'}/approval-requests`} replace />} />
+                <Route path="facilities/*" element={<Navigate to="/corporate-admin/issuance/facilities" replace />} />
                 <Route path="issuance/facilities" element={<Navigate to="/corporate-admin/issuance/facilities" replace />} />
                 <Route path="issuance/requests" element={<Navigate to={`/${(userRole === 'corporate_admin' || userRole === 'viewer') ? 'corporate-admin' : 'end-user'}/issuance/requests`} replace />} />
                 <Route path="issuance/issued-lgs" element={<Navigate to={`/${(userRole === 'corporate_admin' || userRole === 'viewer') ? 'corporate-admin' : 'end-user'}/issuance/issued-lgs`} replace />} />

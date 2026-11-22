@@ -137,10 +137,10 @@ function GlobalConfigurationList({ onLogout }) {
     setUpdatingId(config.id);
     try {
       const isAcceptanceAction = config.key === 'QUOTATION_ACCEPTANCE_DEFAULT_ACTION';
-      const currentValString = String(config.value_default).toLowerCase();
+      const currentValString = String(config.value_default).trim().toLowerCase();
       const isCurrentlyTrue = isAcceptanceAction
         ? ['auto_accept', 'true'].includes(currentValString)
-        : currentValString === 'true';
+        : ['true', '1'].includes(currentValString);
       
       const newValue = isAcceptanceAction
         ? (isCurrentlyTrue ? 'AUTO_REJECT' : 'AUTO_ACCEPT')
@@ -407,8 +407,10 @@ function GlobalConfigurationList({ onLogout }) {
                                 <tbody className="bg-white divide-y divide-slate-100">
                                 {configsInGroup.filter(c => !c.key?.startsWith('FACILITY_SCORE_WEIGHT_') && c.key !== 'ISSUED_LG_VERIFICATION_POLICY').map((config) => {
                                     const isBool = isBooleanConfig(config);
-                                    const valStr = String(config.value_default).toLowerCase();
-                                    const isOn = valStr === 'true';
+                                    const valStr = String(config.value_default).trim().toLowerCase();
+                                    const isOn = config.key === 'QUOTATION_ACCEPTANCE_DEFAULT_ACTION'
+                                        ? ['auto_accept', 'true'].includes(valStr)
+                                        : ['true', '1'].includes(valStr);
 
                                     let valueTextColor = "text-slate-900";
                                     if (isBool) {
@@ -461,7 +463,7 @@ function GlobalConfigurationList({ onLogout }) {
                                                 </div>
                                             )}
                                         </td>
-                                        <td className="px-3 py-2.5 whitespace-nowrap text-xs text-slate-500">{config.unit || 'N/A'}</td>
+                                        <td className="px-3 py-2.5 whitespace-nowrap text-xs text-slate-500">{config.unit || (isBool ? 'boolean' : 'N/A')}</td>
                                         <td className="px-3 py-2.5 whitespace-nowrap text-center text-sm font-medium">
                                             {config.is_deleted ? (
                                                 <button
@@ -515,12 +517,12 @@ function GlobalConfigurationList({ onLogout }) {
                         {/* System Owner Weight Editor — for Issuance & Facilities group */}
                         {groupName === 'Issuance & Facilities' && (() => {
                           const WEIGHT_DEFS = [
-                            { label: 'Cost', color: '#3b82f6', key: 'FACILITY_SCORE_WEIGHT_COST', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_COST' },
-                            { label: 'Margin', color: '#8b5cf6', key: 'FACILITY_SCORE_WEIGHT_MARGIN', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_MARGIN' },
-                            { label: 'SLA', color: '#f59e0b', key: 'FACILITY_SCORE_WEIGHT_SLA', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_SLA' },
-                            { label: 'Capacity', color: '#10b981', key: 'FACILITY_SCORE_WEIGHT_CAPACITY', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_CAPACITY' },
-                            { label: 'Currency', color: '#ec4899', key: 'FACILITY_SCORE_WEIGHT_CURRENCY_MATCH', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_CURRENCY_MATCH' },
-                            { label: 'Rarity', color: '#06b6d4', key: 'FACILITY_SCORE_WEIGHT_RARITY', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_RARITY' },
+                            { label: 'Cost', shortLabel: 'Cost', color: '#3b82f6', key: 'FACILITY_SCORE_WEIGHT_COST', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_COST' },
+                            { label: 'Margin', shortLabel: 'Marg', color: '#8b5cf6', key: 'FACILITY_SCORE_WEIGHT_MARGIN', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_MARGIN' },
+                            { label: 'SLA', shortLabel: 'SLA', color: '#f59e0b', key: 'FACILITY_SCORE_WEIGHT_SLA', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_SLA' },
+                            { label: 'Capacity', shortLabel: 'Cap', color: '#10b981', key: 'FACILITY_SCORE_WEIGHT_CAPACITY', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_CAPACITY' },
+                            { label: 'Currency', shortLabel: 'Curr', color: '#ec4899', key: 'FACILITY_SCORE_WEIGHT_CURRENCY_MATCH', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_CURRENCY_MATCH' },
+                            { label: 'Rarity', shortLabel: 'Rare', color: '#06b6d4', key: 'FACILITY_SCORE_WEIGHT_RARITY', urgentKey: 'FACILITY_SCORE_WEIGHT_URGENT_RARITY' },
                           ];
 
                           const getConfig = (cfgKey) => configsInGroup.find(x => x.key === cfgKey);
@@ -680,12 +682,12 @@ function GlobalConfigurationList({ onLogout }) {
                                 </div>
 
                                 {/* Color bar */}
-                                <div className="flex h-6 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 mb-2">
+                                <div className={`flex h-6 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 ${editing ? 'mb-2' : 'mb-1'}`}>
                                   {rows.map((seg, i) => {
-                                    const pct = defaultTotal > 0 ? (seg.def / defaultTotal) * 100 : 20;
+                                    const pct = defaultTotal > 0 ? (seg.def / defaultTotal) * 100 : 100 / rows.length;
                                     return (
-                                      <div key={i} style={{ width: `${pct}%`, backgroundColor: seg.color }} className="flex items-center justify-center transition-all duration-200" title={`${seg.label}: ${seg.def}%`}>
-                                        {pct > 10 && <span className="text-[10px] font-bold text-white drop-shadow">{seg.def}%</span>}
+                                      <div key={i} style={{ width: `${pct}%`, backgroundColor: seg.color }} className="flex items-center justify-center min-w-0 overflow-hidden transition-all duration-200" title={`${seg.label}: ${seg.def}% (Min ${seg.min}% – Max ${seg.max}%)`}>
+                                        {pct >= 5 && <span className="text-[10px] font-bold text-white drop-shadow leading-none">{seg.def}%</span>}
                                       </div>
                                     );
                                   })}
@@ -719,13 +721,40 @@ function GlobalConfigurationList({ onLogout }) {
                                     ))}
                                   </div>
                                 ) : (
-                                  <div className="flex flex-wrap gap-3">
-                                    {rows.map((seg, i) => (
-                                      <div key={i} className="flex items-center gap-1">
-                                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: seg.color }} />
-                                        <span className="text-[10px] text-slate-500">{seg.label}: {seg.min}-{seg.def}-{seg.max}</span>
+                                  <div>
+                                    <div className="flex w-full">
+                                      {rows.map((seg, i) => {
+                                        if (defaultTotal > 0 && seg.def <= 0) return null;
+                                        const pct = defaultTotal > 0 ? (seg.def / defaultTotal) * 100 : 100 / rows.length;
+                                        return (
+                                          <div
+                                            key={i}
+                                            style={{ width: `${pct}%` }}
+                                            className="flex flex-col items-center min-w-0 px-px transition-all duration-200"
+                                            title={`${seg.label}: Default ${seg.def}% (Min ${seg.min}% – Max ${seg.max}%)`}
+                                          >
+                                            <div className="w-0.5 h-1.5 rounded-full opacity-60 mb-0.5" style={{ backgroundColor: seg.color }} />
+                                            <span className="text-[10px] font-medium text-slate-600 tracking-tight leading-tight truncate max-w-full text-center">
+                                              {pct < 10 ? seg.shortLabel : seg.label}
+                                            </span>
+                                            <span className="text-[9px] text-slate-400 leading-tight truncate max-w-full text-center">
+                                              {seg.min}–{seg.max}
+                                            </span>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                    {defaultTotal > 0 && rows.some(r => r.def <= 0) && (
+                                      <div className="flex flex-wrap items-center gap-2 mt-1.5 pt-1 border-t border-slate-200/70">
+                                        <span className="text-[9px] text-slate-400">0%:</span>
+                                        {rows.filter(r => r.def <= 0).map((seg, i) => (
+                                          <span key={i} className="inline-flex items-center gap-1 text-[9px] text-slate-400">
+                                            <span className="w-1.5 h-1.5 rounded-full opacity-60" style={{ backgroundColor: seg.color }} />
+                                            {seg.label} ({seg.min}–{seg.max})
+                                          </span>
+                                        ))}
                                       </div>
-                                    ))}
+                                    )}
                                   </div>
                                 )}
                               </div>

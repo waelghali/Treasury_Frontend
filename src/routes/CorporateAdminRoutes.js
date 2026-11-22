@@ -86,7 +86,10 @@ function CorporateAdminRoutes({ onLogout, subscriptionStatus, customerId, isTria
       <Route path="users/new" element={<UserForm onLogout={onLogout} isGracePeriod={isGracePeriod} />} />
       <Route path="users/edit/:id" element={<UserForm onLogout={onLogout} isGracePeriod={isGracePeriod} />} />
       <Route path="module-configs" element={<CustomerConfigurationManagementPage onLogout={onLogout} isGracePeriod={isGracePeriod} customerId={customerId} />} />
+      <Route path="settings" element={<Navigate to="../module-configs" replace />} />
+      <Route path="subscription" element={<Navigate to="../module-configs" replace />} />
       <Route path="approval-requests" element={<PendingApprovalsPage />} />
+      <Route path="approval-center" element={<Navigate to="../approval-inbox" replace />} />
 
       {/* Reports */}
       <Route path="reports" element={<ReportsPage reports={corporateAdminReports} />}>
@@ -123,6 +126,7 @@ function CorporateAdminRoutes({ onLogout, subscriptionStatus, customerId, isTria
       <Route path="issuance/requests" element={<IssuanceRequestsPage />} />
       <Route path="issuance/requests/edit/:id" element={<Navigate to="../issuance/requests" replace />} />
       <Route path="issuance/form-config" element={<IssuanceFormConfigPage />} />
+      <Route path="issuance-form-config" element={<Navigate to="../issuance/form-config" replace />} />
       {/* NEW: Facilities Route */}
       <Route path="issuance/facilities" element={<FacilitiesPage />} />
       <Route path="issuance/bank-accounts" element={<BankAccountsPage />} />

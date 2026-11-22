@@ -79,6 +79,7 @@ function EndUserRoutes({ onLogout, subscriptionStatus, customerId, isTrial = fal
       )}
 
       {/* Quotation Module Routes */}
+      <Route path="quotations" element={<Navigate to="quotations/active" replace />} />
       <Route path="quotations/new" element={<QuotationRequestDashboard />} />
       <Route path="quotations/active" element={<QuotationRequestDashboard />} />
       <Route path="quotations/dashboard" element={<QuotationHistoryDashboard />} />
