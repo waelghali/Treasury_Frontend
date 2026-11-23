@@ -349,7 +349,7 @@ function SidebarLayout({ onLogout, userEmail, userName, headerTitle }) {
   );
 
   return (
-    <div className="relative flex flex-col lg:flex-row h-screen bg-[#f8fafc] overflow-hidden">
+    <div className="relative flex flex-col lg:flex-row h-screen-safe bg-[#f8fafc] overflow-hidden">
       {/* MOBILE TOPBAR */}
       <header className="lg:hidden flex items-center justify-between px-4 py-2.5 bg-white/90 backdrop-blur-md border-b border-gray-200 z-30 shrink-0">
         <div className="flex items-center space-x-2">

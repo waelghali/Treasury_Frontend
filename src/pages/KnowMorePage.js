@@ -131,12 +131,12 @@ function KnowMorePage() {
         className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 backdrop-blur-md"
         style={{ backgroundColor: 'rgba(15, 23, 42, 0.94)' }}
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-6">
           <Link
             to="/"
             className="flex items-center hover:opacity-95 transition-opacity shrink-0"
           >
-            <GrowLogo size="md" />
+            <GrowLogo size="md" compactMobile />
           </Link>
 
           <nav className="hidden xl:flex items-center gap-7 whitespace-nowrap">
@@ -188,24 +188,25 @@ function KnowMorePage() {
             </Link>
           </div>
 
-          <div className="flex md:hidden items-center gap-2 whitespace-nowrap shrink-0">
+          <div className="flex md:hidden items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0">
             <Link
-              to="/portal/issuance"
-              className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 bg-white/[0.07] border border-white/15 rounded-lg"
+              to="/free-trial-register"
+              className="px-2.5 py-1.5 text-[11px] font-semibold text-white bg-white/[0.08] border border-white/15 rounded-lg"
             >
-              Issuance Portal
+              Free Trial
             </Link>
             <Link
               to="/demo"
-              className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg"
+              className="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white bg-blue-600 rounded-lg"
             >
               Try Demo
             </Link>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1.5 rounded-lg text-slate-300 hover:text-white"
+              className="p-1.5 rounded-lg text-slate-200 hover:text-white hover:bg-white/10"
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? (
                 <X className="w-6 h-6" />
@@ -224,7 +225,7 @@ function KnowMorePage() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#0f172a] px-5 py-4 space-y-2.5">
+          <div className="md:hidden border-t border-white/10 bg-[#0f172a] px-4 py-4 space-y-2 max-h-[calc(100dvh-64px)] overflow-y-auto">
             <Link
               to="/demo"
               onClick={() => setMobileMenuOpen(false)}
@@ -253,13 +254,22 @@ function KnowMorePage() {
             >
               Department Issuance Portal
             </Link>
-            <Link
-              to="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block pt-2.5 border-t border-white/10 text-sm font-semibold text-white"
-            >
-              Customer Sign In →
-            </Link>
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-semibold text-white"
+              >
+                Customer Sign In →
+              </Link>
+              <Link
+                to="/free-trial-register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-600"
+              >
+                Start Free Trial
+              </Link>
+            </div>
           </div>
         )}
       </header>

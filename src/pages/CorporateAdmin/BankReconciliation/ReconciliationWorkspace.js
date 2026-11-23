@@ -782,28 +782,28 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
     );
 
     return (
-        <div className={`${isTrialSandbox ? 'h-[calc(100vh-165px)] min-h-[540px]' : 'h-[calc(100vh-85px)]'} flex flex-col space-y-2 overflow-hidden bg-gray-50/40 p-2`}>
+        <div className={`${isTrialSandbox ? 'min-h-[540px] lg:h-[calc(100dvh-165px)]' : 'min-h-[540px] lg:h-[calc(100dvh-85px)]'} flex flex-col space-y-2 lg:overflow-hidden bg-gray-50/40 p-2`}>
             {/* ── Top Slim Header & Command Bar ── */}
-            <div className="bg-white px-3.5 py-2 rounded-xl border border-gray-200/80 shadow-xs flex items-center justify-between gap-3 shrink-0">
+            <div className="bg-white px-3 sm:px-3.5 py-2 rounded-xl border border-gray-200/80 shadow-xs flex flex-wrap items-center justify-between gap-2.5 shrink-0">
                 {/* Left: Navigation & Ledger Context */}
-                <div className="flex items-center space-x-2.5 shrink-0">
+                <div className="flex items-center space-x-2 sm:space-x-2.5 min-w-0">
                     <Link
                         to={`${basePrefix}/reconciliation`}
-                        className="p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors shrink-0"
                         title="Back to Reconciliation Overview"
                     >
                         <ArrowLeft className="w-4 h-4" />
                     </Link>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                         <h2 className="text-sm font-bold text-gray-900 flex items-center leading-none">
                             {statementId && statementId !== 'all' ? `Statement #${statementId}` : 'Master Ledger'}
                         </h2>
                         {unmatchedCount > 0 ? (
-                            <span className="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200/70 rounded-full text-[11px] font-bold">
+                            <span className="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200/70 rounded-full text-[11px] font-bold whitespace-nowrap">
                                 {unmatchedCount} Unmatched
                             </span>
                         ) : (
-                            <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full text-[11px] font-bold">
+                            <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full text-[11px] font-bold whitespace-nowrap">
                                 All Reconciled
                             </span>
                         )}
@@ -814,29 +814,29 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                 </div>
 
                 {/* Center: Segmented View Mode Toggle (Statement vs Split) */}
-                <div className="hidden sm:flex items-center bg-gray-100/90 p-0.5 rounded-lg border border-gray-200/60 shadow-inner text-xs font-semibold">
+                <div className="flex items-center bg-gray-100/90 p-0.5 rounded-lg border border-gray-200/60 shadow-inner text-xs font-semibold">
                     <button
                         onClick={() => setViewMode('statement')}
-                        className={`px-3 py-1 rounded-md flex items-center gap-1.5 transition-all ${
+                        className={`px-2.5 sm:px-3 py-1 rounded-md flex items-center gap-1.5 transition-all whitespace-nowrap ${
                             viewMode === 'statement'
                                 ? 'bg-white text-gray-900 shadow-xs font-bold'
                                 : 'text-gray-500 hover:text-gray-900'
                         }`}
                         title="Full Statement View (100% table width)"
                     >
-                        <FileText className="w-3.5 h-3.5 text-gray-600" />
+                        <FileText className="w-3.5 h-3.5 text-gray-600 shrink-0" />
                         <span>Full Statement</span>
                     </button>
                     <button
                         onClick={() => setViewMode('split')}
-                        className={`px-3 py-1 rounded-md flex items-center gap-1.5 transition-all ${
+                        className={`px-2.5 sm:px-3 py-1 rounded-md flex items-center gap-1.5 transition-all whitespace-nowrap ${
                             viewMode === 'split'
                                 ? 'bg-white text-blue-700 shadow-xs font-bold'
                                 : 'text-gray-500 hover:text-gray-900'
                         }`}
                         title="Side-by-side Dual Pane with ERP Ledger"
                     >
-                        <Columns className="w-3.5 h-3.5 text-blue-600" />
+                        <Columns className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                         <span>Split Match</span>
                         {erpRecords.length > 0 && (
                             <span className="ml-0.5 px-1.5 py-0.2 bg-blue-100 text-blue-800 rounded-full text-[10px] font-bold">
@@ -847,7 +847,7 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                 </div>
 
                 {/* Right: Consolidated View Settings & Actions */}
-                <div className="flex items-center space-x-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     {/* View Options Popover (Saves settings to localStorage & removes clutter) */}
                     <div className="relative">
                         <button
@@ -1023,14 +1023,14 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                 </div>
             </div>
 
-            {/* ── Single-Row Slim Filter & Search Bar (Zero Wrapping) ── */}
+            {/* ── Responsive Slim Filter & Search Bar ── */}
             {showFilters && (
-                <div className="bg-white px-3 py-1.5 rounded-xl border border-gray-200/80 shadow-2xs flex items-center justify-between gap-2.5 text-xs shrink-0 animate-in fade-in duration-150">
+                <div className="bg-white px-3 py-2 sm:py-1.5 rounded-xl border border-gray-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 animate-in fade-in duration-150">
                     {/* Left: Quick Filter Pills */}
-                    <div className="flex items-center space-x-1 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1">
                         <button
                             onClick={() => { setQuickFilter('all'); setCurrentPage(1); }}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${
                                 quickFilter === 'all'
                                     ? 'bg-gray-900 text-white shadow-xs'
                                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -1040,7 +1040,7 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                         </button>
                         <button
                             onClick={() => { setQuickFilter('unmatched'); setCurrentPage(1); }}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 ${
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 whitespace-nowrap ${
                                 quickFilter === 'unmatched'
                                     ? 'bg-amber-600 text-white shadow-xs'
                                     : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200/60'
@@ -1053,14 +1053,14 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                         </button>
                         <button
                             onClick={() => { setQuickFilter('sweeps'); setCurrentPage(1); }}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 ${
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 whitespace-nowrap ${
                                 quickFilter === 'sweeps'
                                     ? 'bg-indigo-600 text-white shadow-xs'
                                     : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/60'
                             }`}
                             title="Filter to paired cross-account sweeps"
                         >
-                            <LinkIcon className="w-2.5 h-2.5" />
+                            <LinkIcon className="w-2.5 h-2.5 shrink-0" />
                             <span>Sweeps</span>
                             <span className={`px-1 rounded text-[10px] ${quickFilter === 'sweeps' ? 'bg-indigo-700 text-white' : 'bg-indigo-200/70 text-indigo-900'}`}>
                                 {pairedSweepsCount}
@@ -1071,10 +1071,10 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                     <div className="h-4 w-px bg-gray-200 shrink-0 hidden md:block" />
 
                     {/* Middle: Inline Dropdowns & Date Range */}
-                    <div className="flex items-center space-x-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2">
                         {/* Bank Filter */}
                         <select
-                            className="bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 font-medium focus:ring-1 focus:ring-blue-500 focus:bg-white transition-colors max-w-[140px] truncate"
+                            className="bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 font-medium focus:ring-1 focus:ring-blue-500 focus:bg-white transition-colors max-w-[155px] truncate"
                             value={filters.bank_id}
                             onChange={(e) => setFilters({ ...filters, bank_id: e.target.value })}
                         >
@@ -1116,7 +1116,7 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                     </div>
 
                     {/* Right: Search Input & Reset */}
-                    <div className="flex items-center space-x-1.5 flex-1 max-w-sm ml-auto">
+                    <div className="flex items-center space-x-1.5 w-full sm:w-auto sm:flex-1 sm:max-w-sm sm:ml-auto">
                         <div className="relative flex-1">
                             <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-gray-400" />
                             <input
@@ -1159,13 +1159,13 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
             )}
 
             {/* ── Main Data Workspace Pane (Ultra-Dense & Full Height) ── */}
-            <div className="flex-1 flex gap-2 overflow-hidden min-h-0">
+            <div className="flex-1 flex flex-col lg:flex-row gap-2 lg:overflow-hidden min-h-0">
                 {/* Left Pane: Bank Transactions */}
                 <div className={`bg-white rounded-lg border border-gray-200 flex flex-col shadow-xs overflow-hidden transition-all ${
                     viewMode === 'statement' ? 'w-full' : 'flex-1'
                 }`}>
                     {/* Table Control Header */}
-                    <div className="px-3 py-1.5 border-b border-gray-100 flex justify-between items-center bg-gray-50/60 shrink-0 text-xs">
+                    <div className="px-3 py-1.5 border-b border-gray-100 flex flex-wrap justify-between items-center gap-1.5 bg-gray-50/60 shrink-0 text-xs">
                         <div className="flex items-center space-x-2">
                             <span className="font-bold text-gray-800">Bank Statement Lines</span>
                             <span className="text-[11px] text-gray-500">
@@ -1222,7 +1222,7 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                     </div>
 
                     {/* Scrollable Virtual Table Body */}
-                    <div className="flex-1 overflow-y-auto overflow-x-auto min-h-0">
+                    <div className="flex-1 overflow-y-auto overflow-x-auto max-h-[68dvh] lg:max-h-none min-h-[260px] lg:min-h-0">
                         {/* Multi-Page Select All Banner */}
                         {!readOnly && paginatedTransactions.length > 0 && paginatedTransactions.every(t => selectedBankTxns.includes(t.id)) && sortedTransactions.length > paginatedTransactions.length && (
                             <div className="bg-amber-50/90 border-b border-amber-200 px-3 py-1.5 text-xs text-amber-900 flex items-center justify-between shrink-0 shadow-inner">
@@ -1667,7 +1667,7 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                 {/* ── Right Pane: ERP Records (Visible only in Split Mode) ── */}
                 {viewMode === 'split' && (
                     <div className="flex-1 bg-white rounded-lg border border-gray-200 flex flex-col shadow-xs overflow-hidden animate-in slide-in-from-right duration-200">
-                        <div className="px-3 py-2 border-b border-gray-100 flex justify-between items-center bg-gray-50/60 shrink-0 text-xs">
+                        <div className="px-3 py-2 border-b border-gray-100 flex flex-wrap justify-between items-center gap-1.5 bg-gray-50/60 shrink-0 text-xs">
                             <div className="flex items-center gap-2">
                                 <h3 className="font-bold text-gray-800 flex items-center gap-1.5">
                                     <span>Internal Records (ERP)</span>
@@ -1709,7 +1709,7 @@ const ReconciliationWorkspace = ({ readOnly = false }) => {
                             )}
                         </div>
 
-                        <div className="flex-1 overflow-y-auto">
+                        <div className="flex-1 overflow-auto max-h-[55dvh] lg:max-h-none min-h-[220px] lg:min-h-0">
                             <table className="w-full text-left border-collapse text-xs">
                                 <thead className="sticky top-0 bg-gray-100 shadow-xs z-10 text-[10px] uppercase font-bold text-gray-500">
                                     <tr className="border-b border-gray-200">

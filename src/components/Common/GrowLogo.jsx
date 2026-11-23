@@ -23,12 +23,17 @@ export function GrowLeafIcon({ className = 'h-8 w-auto' }) {
 /**
  * Pure transparent vector Grow brand lockup (zero background box, tightly cropped viewBox).
  */
-export default function GrowLogo({ size = 'lg', showSubtitle = true, variant = 'dark' }) {
+export default function GrowLogo({
+  size = 'lg',
+  showSubtitle = true,
+  variant = 'dark',
+  compactMobile = false,
+}) {
   const leafCls =
     size === 'sm'
       ? 'h-7 w-auto'
       : size === 'md'
-        ? 'h-8 sm:h-9 w-auto'
+        ? 'h-7 sm:h-9 w-auto'
         : 'h-9 sm:h-11 w-auto';
 
   const wordmarkColor = variant === 'light' ? 'text-slate-900' : 'text-white';
@@ -38,16 +43,20 @@ export default function GrowLogo({ size = 'lg', showSubtitle = true, variant = '
     size === 'sm'
       ? `text-lg font-extrabold ${wordmarkColor} tracking-tight leading-none`
       : size === 'md'
-        ? `text-xl sm:text-2xl font-extrabold ${wordmarkColor} tracking-tight leading-none`
+        ? `text-lg sm:text-2xl font-extrabold ${wordmarkColor} tracking-tight leading-none`
         : `text-2xl sm:text-[26px] font-extrabold ${wordmarkColor} tracking-tight leading-none`;
 
   return (
-    <span className="inline-flex items-center gap-2.5 sm:gap-3 select-none">
+    <span className="inline-flex items-center gap-2 sm:gap-3 select-none min-w-0">
       <GrowLeafIcon className={leafCls} />
-      <span className="flex flex-col text-left">
+      <span className="flex flex-col text-left min-w-0">
         <span className={titleCls}>Grow</span>
         {showSubtitle && (
-          <span className={`text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] ${subtitleColor} mt-1 leading-none`}>
+          <span
+            className={`${
+              compactMobile ? 'hidden sm:block ' : ''
+            }text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.09em] sm:tracking-[0.12em] ${subtitleColor} mt-1 leading-none whitespace-nowrap`}
+          >
             Business Development
           </span>
         )}

@@ -63,7 +63,7 @@ export default function RequestorDashboard() {
     const [expandedLgId, setExpandedLgId] = useState(null); // which LG row has its action form open
     const [viewingRequest, setViewingRequest] = useState(null);
     const [viewLoading, setViewLoading] = useState(false);
-    
+
     // Handover Modal State
     const [showHandoverModal, setShowHandoverModal] = useState(false);
     const [selectedLgForHandover, setSelectedLgForHandover] = useState(null);
@@ -170,7 +170,7 @@ export default function RequestorDashboard() {
         setSubmittingAction(true);
         try {
             const submitData = { ...formData };
-            
+
             // Handle file upload if present
             if (file) {
                 const fd = new FormData();
@@ -181,13 +181,13 @@ export default function RequestorDashboard() {
                     method: 'POST',
                     body: fd
                 });
-                
+
                 if (!uploadRes.ok) throw new Error('Failed to upload document');
                 const uploadedDoc = await uploadRes.json();
-                
+
                 submitData.supporting_documents = [uploadedDoc];
             }
-            
+
             const res = await fetch(
                 `${API_BASE_URL}/public-issuance/issued-lgs/${activeAction.lg.id}/maintenance?token=${encodeURIComponent(token)}`,
                 {
@@ -330,8 +330,8 @@ export default function RequestorDashboard() {
                             onClick={() => { setActiveTab('handovers'); setSearch(''); setStatusFilter('ALL'); setExpandedLgId(null); }}
                             className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border-b-2 transition-all shrink-0 ${activeTab === 'handovers' ? 'border-amber-500 text-amber-600' : 'border-transparent text-amber-600/70 hover:text-amber-600 hover:border-amber-300'} relative`}
                         >
-                            <Users className="w-4 h-4 animate-pulse" /> 
-                            Incoming Handovers 
+                            <Users className="w-4 h-4 animate-pulse" />
+                            Incoming Handovers
                             <span className="bg-amber-100 text-amber-700 py-0.5 px-2 rounded-full text-xs font-bold">{incomingHandovers.length}</span>
                         </button>
                     )}
@@ -345,28 +345,28 @@ export default function RequestorDashboard() {
 
                 {/* Stats Cards — only show for Requests tab */}
                 {activeTab === 'requests' && (
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-                    <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-gray-200 shadow-sm">
-                        <p className="text-xl sm:text-2xl font-bold text-gray-900">{requests.length}</p>
-                        <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">Total Requests</p>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                        <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-gray-200 shadow-sm">
+                            <p className="text-xl sm:text-2xl font-bold text-gray-900">{requests.length}</p>
+                            <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">Total Requests</p>
+                        </div>
+                        <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-amber-200 shadow-sm">
+                            <p className="text-xl sm:text-2xl font-bold text-amber-600">{(statusCounts['PENDING_APPROVAL'] || 0) + (statusCounts['REVISION_REQUIRED'] || 0)}</p>
+                            <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">Pending Actions</p>
+                        </div>
+                        <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-emerald-200 shadow-sm">
+                            <p className="text-xl sm:text-2xl font-bold text-emerald-600">
+                                {(statusCounts['APPROVED_INTERNAL'] || 0) + (statusCounts['BANK_PROCESSING'] || 0) + (statusCounts['ISSUED'] || 0) + (statusCounts['COMPLETED'] || 0)}
+                            </p>
+                            <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">Approved & Active</p>
+                        </div>
+                        <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-blue-200 shadow-sm">
+                            <p className="text-xl sm:text-2xl font-bold text-blue-600">
+                                {requests.filter(r => r.status && r.status !== 'DRAFT').length}
+                            </p>
+                            <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">Total Submitted</p>
+                        </div>
                     </div>
-                    <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-amber-200 shadow-sm">
-                        <p className="text-xl sm:text-2xl font-bold text-amber-600">{(statusCounts['PENDING_APPROVAL'] || 0) + (statusCounts['REVISION_REQUIRED'] || 0)}</p>
-                        <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">Pending Actions</p>
-                    </div>
-                    <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-emerald-200 shadow-sm">
-                        <p className="text-xl sm:text-2xl font-bold text-emerald-600">
-                            {(statusCounts['APPROVED_INTERNAL'] || 0) + (statusCounts['BANK_PROCESSING'] || 0) + (statusCounts['ISSUED'] || 0) + (statusCounts['COMPLETED'] || 0)}
-                        </p>
-                        <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">Approved & Active</p>
-                    </div>
-                    <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-blue-200 shadow-sm">
-                        <p className="text-xl sm:text-2xl font-bold text-blue-600">
-                            {requests.filter(r => r.status && r.status !== 'DRAFT').length}
-                        </p>
-                        <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">Total Submitted</p>
-                    </div>
-                </div>
                 )}
 
                 {/* Search + Filter */}
@@ -425,181 +425,183 @@ export default function RequestorDashboard() {
 
                 {/* =============== REQUESTS TAB =============== */}
                 {activeTab === 'requests' && (
-                <>
-                {filteredRequests.length === 0 ? (
-                    <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
-                        {requests.length === 0 ? (
-                            <>
-                                <FileText className="w-12 h-12 mx-auto text-gray-300 mb-4" />
-                                <h3 className="text-lg font-semibold text-gray-700 mb-2">No requests yet</h3>
-                                <p className="text-sm text-gray-400 mb-6">Start by submitting your first LG issuance request.</p>
-                                <button
-                                    onClick={handleNewRequest}
-                                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-colors"
-                                >
-                                    <Plus className="w-4 h-4" /> New Request
-                                </button>
-                            </>
-                        ) : (
-                            <>
-                                <Search className="w-10 h-10 mx-auto text-gray-300 mb-3" />
-                                <p className="text-gray-500">No requests match your search.</p>
-                            </>
-                        )}
-                    </div>
-                ) : (
-                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead className="bg-gray-50/80 border-b border-gray-200">
-                                    <tr>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Serial #</th>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Beneficiary</th>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Amount</th>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">LG Type</th>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Dates</th>
-                                        <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-100">
-                                    {filteredRequests.map(req => (
-                                        <tr key={req.id}
-                                            className="hover:bg-blue-50/40 transition-colors group cursor-pointer"
-                                            onClick={() => {
-                                                if (req.status === 'DRAFT' || req.status === 'REVISION_REQUIRED') {
-                                                    navigate(`/public-issuance/form?token=${encodeURIComponent(token)}&editDraftId=${req.id}`);
-                                                } else {
-                                                    openRequestDetail(req.id);
-                                                }
-                                            }}
-                                            title={req.status === 'DRAFT' ? 'Click to edit' : req.status === 'REVISION_REQUIRED' ? 'Click to revise' : 'Click to view details'}
+                    <>
+                        {filteredRequests.length === 0 ? (
+                            <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
+                                {requests.length === 0 ? (
+                                    <>
+                                        <FileText className="w-12 h-12 mx-auto text-gray-300 mb-4" />
+                                        <h3 className="text-lg font-semibold text-gray-700 mb-2">No requests yet</h3>
+                                        <p className="text-sm text-gray-400 mb-6">Start by submitting your first LG issuance request.</p>
+                                        <button
+                                            onClick={handleNewRequest}
+                                            className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-colors"
                                         >
-                                            <td className="px-5 py-4">
-                                                <div className="flex items-center gap-2">
-                                                    <FileText className="w-4 h-4 text-blue-400 group-hover:text-blue-600 transition-colors" />
-                                                    <div>
-                                                        <span className="font-semibold text-gray-900">{req.serial_number}</span>
-                                                        {req.is_urgent && (
-                                                            <span className="ml-2 px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-600 rounded">URGENT</span>
-                                                        )}
-                                                        {req.lg_ref_number ? (
-                                                            <div className="flex items-center gap-1 text-[10px] text-blue-500 mt-0.5">
-                                                                <ArrowRight className="w-3 h-3" />
-                                                                <button
-                                                                    onClick={(e) => { e.stopPropagation(); setActiveTab('lgs'); setSearch(req.lg_ref_number); }}
-                                                                    className="hover:underline font-medium"
-                                                                    title="View issued LG"
-                                                                >
-                                                                    {req.lg_ref_number}
-                                                                </button>
+                                            <Plus className="w-4 h-4" /> New Request
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Search className="w-10 h-10 mx-auto text-gray-300 mb-3" />
+                                        <p className="text-gray-500">No requests match your search.</p>
+                                    </>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-sm">
+                                        <thead className="bg-gray-50/80 border-b border-gray-200">
+                                            <tr>
+                                                <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Serial #</th>
+                                                <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                                                <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Beneficiary</th>
+                                                <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Amount</th>
+                                                <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">LG Type</th>
+                                                <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Dates</th>
+                                                <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100">
+                                            {filteredRequests.map(req => (
+                                                <tr key={req.id}
+                                                    className="hover:bg-blue-50/40 transition-colors group cursor-pointer"
+                                                    onClick={() => {
+                                                        if (req.status === 'DRAFT' || req.status === 'REVISION_REQUIRED') {
+                                                            navigate(`/public-issuance/form?token=${encodeURIComponent(token)}&editDraftId=${req.id}`);
+                                                        } else {
+                                                            openRequestDetail(req.id);
+                                                        }
+                                                    }}
+                                                    title={req.status === 'DRAFT' ? 'Click to edit' : req.status === 'REVISION_REQUIRED' ? 'Click to revise' : 'Click to view details'}
+                                                >
+                                                    <td className="px-5 py-4">
+                                                        <div className="flex items-center gap-2">
+                                                            <FileText className="w-4 h-4 text-blue-400 group-hover:text-blue-600 transition-colors" />
+                                                            <div>
+                                                                <span className="font-semibold text-gray-900">{req.serial_number}</span>
+                                                                {req.is_urgent && (
+                                                                    <span className="ml-2 px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-600 rounded">URGENT</span>
+                                                                )}
+                                                                {req.lg_ref_number ? (
+                                                                    <div className="flex items-center gap-1 text-[10px] text-blue-500 mt-0.5">
+                                                                        <ArrowRight className="w-3 h-3" />
+                                                                        <button
+                                                                            onClick={(e) => { e.stopPropagation(); setActiveTab('lgs'); setSearch(req.lg_ref_number); }}
+                                                                            className="hover:underline font-medium"
+                                                                            title="View issued LG"
+                                                                        >
+                                                                            {req.lg_ref_number}
+                                                                        </button>
+                                                                    </div>
+                                                                ) : req.entity_name && (
+                                                                    <div className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
+                                                                        <Building2 className="w-3 h-3" /> {req.entity_name}
+                                                                    </div>
+                                                                )}
                                                             </div>
-                                                        ) : req.entity_name && (
-                                                            <div className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
-                                                                <Building2 className="w-3 h-3" /> {req.entity_name}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-5 py-4">
+                                                        <StatusBadge status={req.status} />
+                                                        {req.status === 'REVISION_REQUIRED' && req.revision_notes && (
+                                                            <div className="mt-1.5 px-2 py-1 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-700 max-w-xs">
+                                                                <span className="font-semibold">Approver note:</span> {req.revision_notes}
                                                             </div>
                                                         )}
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <StatusBadge status={req.status} />
-                                                {req.status === 'REVISION_REQUIRED' && req.revision_notes && (
-                                                    <div className="mt-1.5 px-2 py-1 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-700 max-w-xs">
-                                                        <span className="font-semibold">Approver note:</span> {req.revision_notes}
-                                                    </div>
-                                                )}
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <span className="text-gray-800 font-medium">{req.beneficiary_name}</span>
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <div className="flex items-center gap-1.5 text-gray-800 font-medium">
-                                                    <DollarSign className="w-3.5 h-3.5 text-gray-400" />
-                                                    {formatAmount(req.amount, req.currency)}
-                                                </div>
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <span className="text-gray-600">{req.lg_type || '—'}</span>
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <div className="flex items-center gap-1 text-xs text-gray-500">
-                                                    <Calendar className="w-3 h-3" />
-                                                    {formatDate(req.requested_issue_date)}
-                                                    <span className="text-gray-300 mx-0.5">→</span>
-                                                    {req.is_open_ended ? 'Open-Ended' : (req.expiry_type === 'PERIOD_FROM_ISSUANCE' ? `${req.validity_period_value} ${req.validity_period_unit || 'm'}` : formatDate(req.requested_expiry_date))}
-                                                </div>
-                                            </td>
-                                            <td className="px-5 py-4 text-right">
-                                                <div className="flex items-center justify-end gap-2">
-                                                    {(req.status === 'DRAFT' || req.status === 'REVISION_REQUIRED') ? (
-                                                        <>
-                                                            <button
-                                                                onClick={(e) => { e.stopPropagation(); navigate(`/public-issuance/form?token=${encodeURIComponent(token)}&editDraftId=${req.id}`); }}
-                                                                className="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
-                                                                title={req.status === 'REVISION_REQUIRED' ? 'Revise & Resubmit' : 'Edit Draft'}
-                                                            >
-                                                                {req.status === 'REVISION_REQUIRED' ? <RotateCcw className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
-                                                            </button>
-                                                            {req.status === 'DRAFT' && (
+                                                    </td>
+                                                    <td className="px-5 py-4">
+                                                        <span className="text-gray-800 font-medium">{req.beneficiary_name}</span>
+                                                    </td>
+                                                    <td className="px-5 py-4">
+                                                        <div className="flex items-center gap-1.5 text-gray-800 font-medium">
+                                                            <DollarSign className="w-3.5 h-3.5 text-gray-400" />
+                                                            {formatAmount(req.amount, req.currency)}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-5 py-4">
+                                                        <span className="text-gray-600">{req.lg_type || '—'}</span>
+                                                    </td>
+                                                    <td className="px-5 py-4">
+                                                        <div className="flex items-center gap-1 text-xs text-gray-500">
+                                                            <Calendar className="w-3 h-3" />
+                                                            {formatDate(req.requested_issue_date)}
+                                                            <span className="text-gray-300 mx-0.5">→</span>
+                                                            {req.is_open_ended ? 'Open-Ended' : (req.expiry_type === 'PERIOD_FROM_ISSUANCE' ? `${req.validity_period_value} ${req.validity_period_unit || 'm'}` : formatDate(req.requested_expiry_date))}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-5 py-4 text-right">
+                                                        <div className="flex items-center justify-end gap-2">
+                                                            {(req.status === 'DRAFT' || req.status === 'REVISION_REQUIRED') ? (
+                                                                <>
+                                                                    <button
+                                                                        onClick={(e) => { e.stopPropagation(); navigate(`/public-issuance/form?token=${encodeURIComponent(token)}&editDraftId=${req.id}`); }}
+                                                                        className="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                                                                        title={req.status === 'REVISION_REQUIRED' ? 'Revise & Resubmit' : 'Edit Draft'}
+                                                                    >
+                                                                        {req.status === 'REVISION_REQUIRED' ? <RotateCcw className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
+                                                                    </button>
+                                                                    {req.status === 'DRAFT' && (
+                                                                        <button
+                                                                            onClick={(e) => handleDeleteDraft(e, req.id)}
+                                                                            className="p-1.5 text-red-400 hover:bg-red-50 rounded-lg transition-colors"
+                                                                            title="Delete Draft"
+                                                                        >
+                                                                            <Trash2 className="w-4 h-4" />
+                                                                        </button>
+                                                                    )}
+                                                                </>
+                                                            ) : (
                                                                 <button
-                                                                    onClick={(e) => handleDeleteDraft(e, req.id)}
-                                                                    className="p-1.5 text-red-400 hover:bg-red-50 rounded-lg transition-colors"
-                                                                    title="Delete Draft"
+                                                                    onClick={(e) => { e.stopPropagation(); openRequestDetail(req.id); }}
+                                                                    className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-lg transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                                                                    title="View Details"
                                                                 >
-                                                                    <Trash2 className="w-4 h-4" />
+                                                                    <Eye className="w-4 h-4" />
                                                                 </button>
                                                             )}
-                                                        </>
-                                                    ) : (
-                                                        <button
-                                                            onClick={(e) => { e.stopPropagation(); openRequestDetail(req.id); }}
-                                                            className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
-                                                            title="View Details"
-                                                        >
-                                                            <Eye className="w-4 h-4" />
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                     </div>
                 )}
-                </>
+            </>
                 )}
 
-                {/* =============== ISSUED LGs TAB =============== */}
-                {activeTab === 'lgs' && (
-                    <div className="space-y-6">
-                        {(() => {
-                            const filteredLgs = issuedLgs.filter(lg => {
-                                if (statusFilter !== 'ALL' && lg.status !== statusFilter) return false;
-                                if (search) {
-                                    const term = search.toLowerCase();
-                                    return (
-                                        (lg.lg_ref_number || '').toLowerCase().includes(term) ||
-                                        (lg.beneficiary_name || '').toLowerCase().includes(term) ||
-                                        (lg.bank_name || '').toLowerCase().includes(term)
-                                    );
-                                }
-                                return true;
-                            });
-                            return filteredLgs.length === 0 ? (
-                                <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center">
-                                    <ShieldCheck className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-                                    <h3 className="text-lg font-semibold text-gray-700 mb-1">
-                                        {issuedLgs.length === 0 ? 'No Issued LGs' : 'No LGs match your search'}
-                                    </h3>
-                                    <p className="text-sm text-gray-400">
-                                        {issuedLgs.length === 0 ? 'LGs linked to your requests will appear here once issued.' : 'Try adjusting your search or filter.'}
-                                    </p>
-                                </div>
-                            ) : (
-                                <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+            {/* =============== ISSUED LGs TAB =============== */}
+            {activeTab === 'lgs' && (
+                <div className="space-y-6">
+                    {(() => {
+                        const filteredLgs = issuedLgs.filter(lg => {
+                            if (statusFilter !== 'ALL' && lg.status !== statusFilter) return false;
+                            if (search) {
+                                const term = search.toLowerCase();
+                                return (
+                                    (lg.lg_ref_number || '').toLowerCase().includes(term) ||
+                                    (lg.beneficiary_name || '').toLowerCase().includes(term) ||
+                                    (lg.bank_name || '').toLowerCase().includes(term)
+                                );
+                            }
+                            return true;
+                        });
+                        return filteredLgs.length === 0 ? (
+                            <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center">
+                                <ShieldCheck className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+                                <h3 className="text-lg font-semibold text-gray-700 mb-1">
+                                    {issuedLgs.length === 0 ? 'No Issued LGs' : 'No LGs match your search'}
+                                </h3>
+                                <p className="text-sm text-gray-400">
+                                    {issuedLgs.length === 0 ? 'LGs linked to your requests will appear here once issued.' : 'Try adjusting your search or filter.'}
+                                </p>
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                                <div className="overflow-x-auto">
                                     <table className="w-full text-xs">
                                         <thead>
                                             <tr className="bg-gray-50 border-b border-gray-200 text-left">
@@ -634,13 +636,12 @@ export default function RequestorDashboard() {
                                                         <td className="px-4 py-3 text-gray-600 hidden md:table-cell">{lg.bank_name || '—'}</td>
                                                         <td className="px-4 py-3 text-gray-600 hidden sm:table-cell whitespace-nowrap">{formatDate(lg.expiry_date)}</td>
                                                         <td className="px-4 py-3">
-                                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
-                                                                lg.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' :
-                                                                lg.status === 'EXPIRED' ? 'bg-red-100 text-red-700' :
-                                                                lg.status === 'CANCELLED' ? 'bg-gray-100 text-gray-500' :
-                                                                lg.status === 'BANK_REJECTED' ? 'bg-red-100 text-red-600' :
-                                                                'bg-gray-100 text-gray-600'
-                                                            }`}>
+                                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${lg.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' :
+                                                                    lg.status === 'EXPIRED' ? 'bg-red-100 text-red-700' :
+                                                                        lg.status === 'CANCELLED' ? 'bg-gray-100 text-gray-500' :
+                                                                            lg.status === 'BANK_REJECTED' ? 'bg-red-100 text-red-600' :
+                                                                                'bg-gray-100 text-gray-600'
+                                                                }`}>
                                                                 {lg.status}
                                                             </span>
                                                         </td>
@@ -677,27 +678,29 @@ export default function RequestorDashboard() {
                                         </tbody>
                                     </table>
                                 </div>
-                            );
-                        })()}
-                    </div>
-                )}
+                            </div>
+                        );
+                    })()}
+                </div>
+            )}
 
-                {/* =============== INCOMING HANDOVERS TAB =============== */}
-                {activeTab === 'handovers' && incomingHandovers.length > 0 && (
-                    <div className="space-y-4">
-                        <div className="bg-amber-50 rounded-2xl border border-amber-200 p-6 flex items-start gap-4">
-                            <div className="p-3 bg-amber-100 text-amber-600 rounded-full mt-1">
-                                <AlertTriangle className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <h3 className="text-lg font-bold text-amber-800">Your colleagues have transferred LGs to you.</h3>
-                                <p className="text-amber-700 text-sm mt-1">
-                                    Please review and Accept the LGs below to take over the responsibility as the active Requestor.
-                                </p>
-                            </div>
+            {/* =============== INCOMING HANDOVERS TAB =============== */}
+            {activeTab === 'handovers' && incomingHandovers.length > 0 && (
+                <div className="space-y-4">
+                    <div className="bg-amber-50 rounded-2xl border border-amber-200 p-6 flex items-start gap-4">
+                        <div className="p-3 bg-amber-100 text-amber-600 rounded-full mt-1">
+                            <AlertTriangle className="w-6 h-6" />
                         </div>
+                        <div>
+                            <h3 className="text-lg font-bold text-amber-800">Your colleagues have transferred LGs to you.</h3>
+                            <p className="text-amber-700 text-sm mt-1">
+                                Please review and Accept the LGs below to take over the responsibility as the active Requestor.
+                            </p>
+                        </div>
+                    </div>
 
-                        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                        <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="bg-gray-50 border-b border-gray-200 text-left">
@@ -733,59 +736,61 @@ export default function RequestorDashboard() {
                             </table>
                         </div>
                     </div>
-                )}
+                </div>
+            )}
 
-                {/* =============== MY ACTIONS TAB =============== */}
-                {activeTab === 'actions' && (
-                    <div className="space-y-6">
-                        {(() => {
-                            const filteredActions = maintenanceActions.filter(a => {
-                                if (statusFilter !== 'ALL' && a.status !== statusFilter) return false;
-                                if (search) {
-                                    const term = search.toLowerCase();
-                                    return (
-                                        (a.action_type || '').toLowerCase().includes(term) ||
-                                        (a.lg_ref || '').toLowerCase().includes(term) ||
-                                        (a.lg_beneficiary || '').toLowerCase().includes(term)
-                                    );
-                                }
-                                return true;
-                            });
+            {/* =============== MY ACTIONS TAB =============== */}
+            {activeTab === 'actions' && (
+                <div className="space-y-6">
+                    {(() => {
+                        const filteredActions = maintenanceActions.filter(a => {
+                            if (statusFilter !== 'ALL' && a.status !== statusFilter) return false;
+                            if (search) {
+                                const term = search.toLowerCase();
+                                return (
+                                    (a.action_type || '').toLowerCase().includes(term) ||
+                                    (a.lg_ref || '').toLowerCase().includes(term) ||
+                                    (a.lg_beneficiary || '').toLowerCase().includes(term)
+                                );
+                            }
+                            return true;
+                        });
 
-                            const actionStatusBadge = (status) => {
-                                const cfg = {
-                                    'PENDING_APPROVAL': 'bg-amber-100 text-amber-700',
-                                    'APPROVED': 'bg-blue-100 text-blue-700',
-                                    'EXECUTED': 'bg-emerald-100 text-emerald-700',
-                                    'REJECTED': 'bg-red-100 text-red-700',
-                                    'CANCELLED': 'bg-gray-100 text-gray-500',
-                                }[status] || 'bg-gray-100 text-gray-600';
-                                return <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${cfg}`}>{status}</span>;
-                            };
+                        const actionStatusBadge = (status) => {
+                            const cfg = {
+                                'PENDING_APPROVAL': 'bg-amber-100 text-amber-700',
+                                'APPROVED': 'bg-blue-100 text-blue-700',
+                                'EXECUTED': 'bg-emerald-100 text-emerald-700',
+                                'REJECTED': 'bg-red-100 text-red-700',
+                                'CANCELLED': 'bg-gray-100 text-gray-500',
+                            }[status] || 'bg-gray-100 text-gray-600';
+                            return <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${cfg}`}>{status}</span>;
+                        };
 
-                            const instructionBadge = (iStatus) => {
-                                if (!iStatus) return null;
-                                const cfg = {
-                                    'Instruction Issued': 'bg-indigo-100 text-indigo-700',
-                                    'Instruction Delivered': 'bg-blue-100 text-blue-700',
-                                    'Confirmed by Bank': 'bg-emerald-100 text-emerald-700',
-                                    'Awaiting Confirmation': 'bg-amber-100 text-amber-700',
-                                }[iStatus] || 'bg-gray-100 text-gray-600';
-                                return <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${cfg}`}>{iStatus}</span>;
-                            };
+                        const instructionBadge = (iStatus) => {
+                            if (!iStatus) return null;
+                            const cfg = {
+                                'Instruction Issued': 'bg-indigo-100 text-indigo-700',
+                                'Instruction Delivered': 'bg-blue-100 text-blue-700',
+                                'Confirmed by Bank': 'bg-emerald-100 text-emerald-700',
+                                'Awaiting Confirmation': 'bg-amber-100 text-amber-700',
+                            }[iStatus] || 'bg-gray-100 text-gray-600';
+                            return <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${cfg}`}>{iStatus}</span>;
+                        };
 
-                            return filteredActions.length === 0 ? (
-                                <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center">
-                                    <Wrench className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-                                    <h3 className="text-lg font-semibold text-gray-700 mb-1">
-                                        {maintenanceActions.length === 0 ? 'No Maintenance Actions' : 'No actions match your filter'}
-                                    </h3>
-                                    <p className="text-sm text-gray-400">
-                                        {maintenanceActions.length === 0 ? 'When you request extensions, increases, or amendments they will appear here.' : 'Try adjusting your search or filter.'}
-                                    </p>
-                                </div>
-                            ) : (
-                                <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                        return filteredActions.length === 0 ? (
+                            <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center">
+                                <Wrench className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+                                <h3 className="text-lg font-semibold text-gray-700 mb-1">
+                                    {maintenanceActions.length === 0 ? 'No Maintenance Actions' : 'No actions match your filter'}
+                                </h3>
+                                <p className="text-sm text-gray-400">
+                                    {maintenanceActions.length === 0 ? 'When you request extensions, increases, or amendments they will appear here.' : 'Try adjusting your search or filter.'}
+                                </p>
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                                <div className="overflow-x-auto">
                                     <table className="w-full text-xs">
                                         <thead>
                                             <tr className="bg-gray-50 border-b border-gray-200 text-left">
@@ -801,13 +806,12 @@ export default function RequestorDashboard() {
                                             {filteredActions.map(a => (
                                                 <tr key={a.id} className="hover:bg-gray-50 transition-colors">
                                                     <td className="px-4 py-3">
-                                                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                                                            a.action_type === 'EXTEND' ? 'bg-blue-50 text-blue-700' :
-                                                            a.action_type === 'INCREASE_AMOUNT' ? 'bg-emerald-50 text-emerald-700' :
-                                                            a.action_type === 'CLOSE' ? 'bg-red-50 text-red-700' :
-                                                            a.action_type === 'AMENDMENT' ? 'bg-violet-50 text-violet-700' :
-                                                            'bg-gray-50 text-gray-700'
-                                                        }`}>
+                                                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${a.action_type === 'EXTEND' ? 'bg-blue-50 text-blue-700' :
+                                                                a.action_type === 'INCREASE_AMOUNT' ? 'bg-emerald-50 text-emerald-700' :
+                                                                    a.action_type === 'CLOSE' ? 'bg-red-50 text-red-700' :
+                                                                        a.action_type === 'AMENDMENT' ? 'bg-violet-50 text-violet-700' :
+                                                                            'bg-gray-50 text-gray-700'
+                                                            }`}>
                                                             {a.action_type === 'EXTEND' && <CalendarClock className="w-3 h-3" />}
                                                             {a.action_type === 'INCREASE_AMOUNT' && <TrendingUp className="w-3 h-3" />}
                                                             {a.action_type === 'CLOSE' && <XCircle className="w-3 h-3" />}
@@ -826,133 +830,138 @@ export default function RequestorDashboard() {
                                         </tbody>
                                     </table>
                                 </div>
-                            );
-                        })()}
-                    </div>
-                )}
-
-                {/* Footer */}
-                <div className="text-center mt-8 space-x-4">
-                    <a href="/portal/issuance" className="text-sm text-gray-400 hover:text-blue-600 transition-colors">← Back to Portal</a>
-                    <span className="text-gray-300">|</span>
-                    <a href="/login" className="text-sm text-gray-400 hover:text-blue-600 transition-colors">Login →</a>
-                </div>
-            </main>
-
-            {/* Read-only Request Detail Modal */}
-            {(viewingRequest || viewLoading) && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => { if (!viewLoading) setViewingRequest(null); }}>
-                    <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-                        {viewLoading ? (
-                            <div className="p-10 text-center">
-                                <Loader2 className="w-6 h-6 animate-spin text-blue-600 mx-auto mb-2" />
-                                <p className="text-sm text-gray-400">Loading request...</p>
                             </div>
-                        ) : viewingRequest && (
-                            <>
-                                <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
-                                    <div>
-                                        <h3 className="text-sm font-bold text-gray-900">{viewingRequest.serial_number}</h3>
-                                        <StatusBadge status={viewingRequest.status} />
-                                    </div>
-                                    <button onClick={() => setViewingRequest(null)} className="p-1 hover:bg-gray-100 rounded-lg"><X className="w-5 h-5 text-gray-400" /></button>
-                                </div>
-                                <div className="px-6 py-4 space-y-4">
-                                    {/* Key Details */}
-                                    <div className="grid grid-cols-2 gap-3 text-xs">
-                                        {viewingRequest.beneficiary_name && <div><span className="text-gray-400">Beneficiary</span><p className="font-semibold text-gray-800">{viewingRequest.beneficiary_name}</p></div>}
-                                        {viewingRequest.amount && <div><span className="text-gray-400">Amount</span><p className="font-semibold text-gray-800">{viewingRequest.currency?.iso_code} {parseFloat(viewingRequest.amount).toLocaleString(undefined, {minimumFractionDigits: 2})}</p></div>}
-                                        {viewingRequest.lg_type?.name && <div><span className="text-gray-400">LG Type</span><p className="font-semibold text-gray-800">{viewingRequest.lg_type.name}</p></div>}
-                                        {viewingRequest.lg_purpose && <div><span className="text-gray-400">Purpose</span><p className="font-semibold text-gray-800">{viewingRequest.lg_purpose}</p></div>}
-                                        <div><span className="text-gray-400">Validity / Expiry</span><p className="font-medium text-gray-700">{viewingRequest.is_open_ended ? 'Open-Ended' : (viewingRequest.expiry_type === 'PERIOD_FROM_ISSUANCE' ? `${viewingRequest.validity_period_value} ${viewingRequest.validity_period_unit} from issuance` : formatDate(viewingRequest.requested_expiry_date))}</p></div>
-                                        {viewingRequest.reference_type && <div><span className="text-gray-400">Reference</span><p className="font-medium text-gray-700">{viewingRequest.reference_type}: {viewingRequest.reference_number}</p></div>}
-                                        {viewingRequest.department && <div><span className="text-gray-400">Department</span><p className="font-medium text-gray-700">{viewingRequest.department}</p></div>}
-                                        {viewingRequest.lg_language && <div><span className="text-gray-400">LG Language</span><p className="font-medium text-gray-700">{viewingRequest.lg_language === 'EN' ? 'English' : 'Arabic'}</p></div>}
-                                    </div>
-
-                                    {/* Revision / Rejection Notes */}
-                                    {viewingRequest.revision_notes && (
-                                        <div className={`p-3 rounded-lg border text-xs ${viewingRequest.status === 'REJECTED' ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'}`}>
-                                            <span className={`font-bold uppercase tracking-wider ${viewingRequest.status === 'REJECTED' ? 'text-red-700' : 'text-amber-700'}`}>
-                                                {viewingRequest.status === 'REJECTED' ? '✕ Rejection Reason' : '⟵ Revision Notes'}
-                                            </span>
-                                            <p className="text-gray-700 mt-1">{viewingRequest.revision_notes}</p>
-                                        </div>
-                                    )}
-
-                                    {/* Activity Timeline */}
-                                    {viewingRequest.approval_chain_audit?.length > 0 && (
-                                        <div>
-                                            <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Activity Timeline</h4>
-                                            <div className="space-y-1.5">
-                                                {viewingRequest.approval_chain_audit.map((entry, idx) => {
-                                                    const config = {
-                                                        'SUBMITTED': { icon: Send, color: 'text-blue-600', bg: 'bg-blue-50', label: 'Submitted for approval' },
-                                                        'RESUBMITTED': { icon: RotateCcw, color: 'text-blue-600', bg: 'bg-blue-50', label: 'Resubmitted after revision' },
-                                                        'APPROVED': { icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', label: 'Approved' },
-                                                        'APPROVED_STEP': { icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', label: 'Approved (step)' },
-                                                        'FULLY_APPROVED': { icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', label: 'Fully approved' },
-                                                        'REJECTED': { icon: XCircle, color: 'text-red-600', bg: 'bg-red-50', label: 'Rejected' },
-                                                        'REVISION_REQUIRED': { icon: RotateCcw, color: 'text-amber-600', bg: 'bg-amber-50', label: 'Returned for revision' },
-                                                        'SKIPPED_STEP': { icon: ArrowRight, color: 'text-gray-400', bg: 'bg-gray-50', label: `Step ${entry.step_sequence || '?'} skipped` },
-                                                    }[entry.action] || { icon: Clock, color: 'text-gray-500', bg: 'bg-gray-50', label: entry.action };
-                                                    const Icon = config.icon;
-                                                    return (
-                                                        <div key={idx} className={`flex items-start gap-2 p-2 rounded-lg ${config.bg}`}>
-                                                            <Icon className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${config.color}`} />
-                                                            <div className="flex-1 min-w-0">
-                                                                <div className="flex items-center justify-between">
-                                                                    <span className="text-xs font-medium text-gray-800">{config.label}</span>
-                                                                    {entry.timestamp && <span className="text-[10px] text-gray-400">{entry.timestamp}</span>}
-                                                                </div>
-                                                                {(entry.user_name || entry.step) && (
-                                                                    <div className="flex items-center gap-2 mt-0.5">
-                                                                        {entry.user_name && <span className="text-[10px] text-gray-500">by {entry.user_name}</span>}
-                                                                        {entry.step && <span className="text-[10px] text-gray-400">· Step {entry.step}</span>}
-                                                                    </div>
-                                                                )}
-                                                                {(entry.notes || entry.reason) && (
-                                                                    <p className="text-[11px] text-gray-600 mt-0.5">"{entry.notes || entry.reason}"</p>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {viewingRequest.comments && (
-                                        <div className="text-xs"><span className="text-gray-400">Comments</span><p className="text-gray-700 mt-0.5">{viewingRequest.comments}</p></div>
-                                    )}
-                                </div>
-                            </>
-                        )}
-                    </div>
+                        );
+                    })()}
                 </div>
             )}
 
-            {/* Maintenance Action Modal */}
-            <MaintenanceActionModal
-                isOpen={!!activeAction}
-                actionType={activeAction?.type}
-                lg={activeAction?.lg}
-                onClose={() => setActiveAction(null)}
-                onSubmit={handleSubmitMaintenance}
-                submitting={submittingAction}
-            />
+            {/* Footer */}
+            <div className="text-center mt-8 space-x-4">
+                <a href="/portal/issuance" className="text-sm text-gray-400 hover:text-blue-600 transition-colors">← Back to Portal</a>
+                <span className="text-gray-300">|</span>
+                <a href="/login" className="text-sm text-gray-400 hover:text-blue-600 transition-colors">Login →</a>
+            </div>
+        </main>
 
-            {/* Change Requestor (Handover) Modal */}
-            {showHandoverModal && selectedLgForHandover && (
-                <ChangeRequestorModal
-                    lgRecords={[selectedLgForHandover]}
-                    onClose={() => { setShowHandoverModal(false); setSelectedLgForHandover(null); }}
-                    onSuccess={() => { setShowHandoverModal(false); setSelectedLgForHandover(null); fetchIssuedLgs(); }}
-                    isGracePeriod={false}
-                    isPublicPortal={true}
-                    publicToken={token}
-                />
-            )}
-        </div>
+            {/* Read-only Request Detail Modal */ }
+    {
+        (viewingRequest || viewLoading) && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => { if (!viewLoading) setViewingRequest(null); }}>
+                <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+                    {viewLoading ? (
+                        <div className="p-10 text-center">
+                            <Loader2 className="w-6 h-6 animate-spin text-blue-600 mx-auto mb-2" />
+                            <p className="text-sm text-gray-400">Loading request...</p>
+                        </div>
+                    ) : viewingRequest && (
+                        <>
+                            <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
+                                <div>
+                                    <h3 className="text-sm font-bold text-gray-900">{viewingRequest.serial_number}</h3>
+                                    <StatusBadge status={viewingRequest.status} />
+                                </div>
+                                <button onClick={() => setViewingRequest(null)} className="p-1 hover:bg-gray-100 rounded-lg"><X className="w-5 h-5 text-gray-400" /></button>
+                            </div>
+                            <div className="px-6 py-4 space-y-4">
+                                {/* Key Details */}
+                                <div className="grid grid-cols-2 gap-3 text-xs">
+                                    {viewingRequest.beneficiary_name && <div><span className="text-gray-400">Beneficiary</span><p className="font-semibold text-gray-800">{viewingRequest.beneficiary_name}</p></div>}
+                                    {viewingRequest.amount && <div><span className="text-gray-400">Amount</span><p className="font-semibold text-gray-800">{viewingRequest.currency?.iso_code} {parseFloat(viewingRequest.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</p></div>}
+                                    {viewingRequest.lg_type?.name && <div><span className="text-gray-400">LG Type</span><p className="font-semibold text-gray-800">{viewingRequest.lg_type.name}</p></div>}
+                                    {viewingRequest.lg_purpose && <div><span className="text-gray-400">Purpose</span><p className="font-semibold text-gray-800">{viewingRequest.lg_purpose}</p></div>}
+                                    <div><span className="text-gray-400">Validity / Expiry</span><p className="font-medium text-gray-700">{viewingRequest.is_open_ended ? 'Open-Ended' : (viewingRequest.expiry_type === 'PERIOD_FROM_ISSUANCE' ? `${viewingRequest.validity_period_value} ${viewingRequest.validity_period_unit} from issuance` : formatDate(viewingRequest.requested_expiry_date))}</p></div>
+                                    {viewingRequest.reference_type && <div><span className="text-gray-400">Reference</span><p className="font-medium text-gray-700">{viewingRequest.reference_type}: {viewingRequest.reference_number}</p></div>}
+                                    {viewingRequest.department && <div><span className="text-gray-400">Department</span><p className="font-medium text-gray-700">{viewingRequest.department}</p></div>}
+                                    {viewingRequest.lg_language && <div><span className="text-gray-400">LG Language</span><p className="font-medium text-gray-700">{viewingRequest.lg_language === 'EN' ? 'English' : 'Arabic'}</p></div>}
+                                </div>
+
+                                {/* Revision / Rejection Notes */}
+                                {viewingRequest.revision_notes && (
+                                    <div className={`p-3 rounded-lg border text-xs ${viewingRequest.status === 'REJECTED' ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'}`}>
+                                        <span className={`font-bold uppercase tracking-wider ${viewingRequest.status === 'REJECTED' ? 'text-red-700' : 'text-amber-700'}`}>
+                                            {viewingRequest.status === 'REJECTED' ? '✕ Rejection Reason' : '⟵ Revision Notes'}
+                                        </span>
+                                        <p className="text-gray-700 mt-1">{viewingRequest.revision_notes}</p>
+                                    </div>
+                                )}
+
+                                {/* Activity Timeline */}
+                                {viewingRequest.approval_chain_audit?.length > 0 && (
+                                    <div>
+                                        <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Activity Timeline</h4>
+                                        <div className="space-y-1.5">
+                                            {viewingRequest.approval_chain_audit.map((entry, idx) => {
+                                                const config = {
+                                                    'SUBMITTED': { icon: Send, color: 'text-blue-600', bg: 'bg-blue-50', label: 'Submitted for approval' },
+                                                    'RESUBMITTED': { icon: RotateCcw, color: 'text-blue-600', bg: 'bg-blue-50', label: 'Resubmitted after revision' },
+                                                    'APPROVED': { icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', label: 'Approved' },
+                                                    'APPROVED_STEP': { icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', label: 'Approved (step)' },
+                                                    'FULLY_APPROVED': { icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', label: 'Fully approved' },
+                                                    'REJECTED': { icon: XCircle, color: 'text-red-600', bg: 'bg-red-50', label: 'Rejected' },
+                                                    'REVISION_REQUIRED': { icon: RotateCcw, color: 'text-amber-600', bg: 'bg-amber-50', label: 'Returned for revision' },
+                                                    'SKIPPED_STEP': { icon: ArrowRight, color: 'text-gray-400', bg: 'bg-gray-50', label: `Step ${entry.step_sequence || '?'} skipped` },
+                                                }[entry.action] || { icon: Clock, color: 'text-gray-500', bg: 'bg-gray-50', label: entry.action };
+                                                const Icon = config.icon;
+                                                return (
+                                                    <div key={idx} className={`flex items-start gap-2 p-2 rounded-lg ${config.bg}`}>
+                                                        <Icon className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${config.color}`} />
+                                                        <div className="flex-1 min-w-0">
+                                                            <div className="flex items-center justify-between">
+                                                                <span className="text-xs font-medium text-gray-800">{config.label}</span>
+                                                                {entry.timestamp && <span className="text-[10px] text-gray-400">{entry.timestamp}</span>}
+                                                            </div>
+                                                            {(entry.user_name || entry.step) && (
+                                                                <div className="flex items-center gap-2 mt-0.5">
+                                                                    {entry.user_name && <span className="text-[10px] text-gray-500">by {entry.user_name}</span>}
+                                                                    {entry.step && <span className="text-[10px] text-gray-400">· Step {entry.step}</span>}
+                                                                </div>
+                                                            )}
+                                                            {(entry.notes || entry.reason) && (
+                                                                <p className="text-[11px] text-gray-600 mt-0.5">"{entry.notes || entry.reason}"</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {viewingRequest.comments && (
+                                    <div className="text-xs"><span className="text-gray-400">Comments</span><p className="text-gray-700 mt-0.5">{viewingRequest.comments}</p></div>
+                                )}
+                            </div>
+                        </>
+                    )}
+                </div>
+            </div>
+        )
+    }
+
+    {/* Maintenance Action Modal */ }
+    <MaintenanceActionModal
+        isOpen={!!activeAction}
+        actionType={activeAction?.type}
+        lg={activeAction?.lg}
+        onClose={() => setActiveAction(null)}
+        onSubmit={handleSubmitMaintenance}
+        submitting={submittingAction}
+    />
+
+    {/* Change Requestor (Handover) Modal */ }
+    {
+        showHandoverModal && selectedLgForHandover && (
+            <ChangeRequestorModal
+                lgRecords={[selectedLgForHandover]}
+                onClose={() => { setShowHandoverModal(false); setSelectedLgForHandover(null); }}
+                onSuccess={() => { setShowHandoverModal(false); setSelectedLgForHandover(null); fetchIssuedLgs(); }}
+                isGracePeriod={false}
+                isPublicPortal={true}
+                publicToken={token}
+            />
+        )
+    }
+        </div >
     );
 }

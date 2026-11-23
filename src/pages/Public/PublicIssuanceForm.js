@@ -358,7 +358,7 @@ export default function IssuanceRequestForm() {
                             trialActive = Boolean(tStatus && tStatus.trial_mode === true);
                             if (probeKey) sessionStorage.setItem(probeKey, trialActive ? 'true' : 'false');
                         }
-                    } catch {}
+                    } catch { }
                 }
 
                 if (trialActive) {
@@ -592,7 +592,7 @@ export default function IssuanceRequestForm() {
         if (docType === 'SPECIAL_WORDING' && formData.requires_special_wording) return true;
         // Third Party is ONLY visible when the toggle is ON
         if (docType === 'THIRD_PARTY' && !formData.is_third_party) return false;
-        
+
         if (!config?.document_config?.[docType]) return true; // default visible
         return config.document_config[docType].is_visible !== false;
     };
@@ -606,7 +606,7 @@ export default function IssuanceRequestForm() {
             if (!config?.document_config?.[docType]) return false;
             return config.document_config[docType].is_mandatory === true;
         }
-        
+
         if (!config?.document_config?.[docType]) return false;
         return config.document_config[docType].is_mandatory === true;
     };
@@ -670,12 +670,12 @@ export default function IssuanceRequestForm() {
         const amount = formData.amount;
         const lgTypeId = formData.lg_type_id;
         const expDate = formData.requested_expiry_date;
-        
+
         if ((!refType || !refNum || refNum.length < 1) && !benName && !amount && !lgTypeId && !expDate) {
             setDuplicateRefWarning(null);
             return;
         }
-        
+
         const timer = setTimeout(async () => {
             try {
                 let data;
@@ -684,8 +684,8 @@ export default function IssuanceRequestForm() {
                     reference_number: refNum || null,
                     beneficiary_name: benName || null,
                     amount: amount ? parseFloat(amount) : null,
-                    currency: formData.currency_id 
-                        ? (currencies.find(c => c.id === parseInt(formData.currency_id))?.iso_code || formData.currency_id) 
+                    currency: formData.currency_id
+                        ? (currencies.find(c => c.id === parseInt(formData.currency_id))?.iso_code || formData.currency_id)
                         : null,
                     lg_type_id: lgTypeId ? parseInt(lgTypeId) : null,
                     requested_expiry_date: expDate || null,
@@ -698,7 +698,7 @@ export default function IssuanceRequestForm() {
                 } else {
                     data = await apiRequest('/issuance/pre-submit-similarity', 'POST', payload);
                 }
-                
+
                 if (data && data.found && data.matches?.length > 0) {
                     setDuplicateRefWarning(data.matches);
                     // Auto-recall: fill blank reference fields from most recent match that is an exact ref match
@@ -1539,13 +1539,11 @@ export default function IssuanceRequestForm() {
             <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
                 <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-slate-200">
                     {/* Header */}
-                    <div className={`px-6 py-4 border-b flex items-center justify-between gap-4 ${
-                        hasWordingRisks ? 'bg-rose-50/90 border-rose-200' : mismatches > 0 ? 'bg-amber-50/80 border-amber-200' : 'bg-emerald-50/80 border-emerald-200'
-                    }`}>
+                    <div className={`px-4 sm:px-6 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${hasWordingRisks ? 'bg-rose-50/90 border-rose-200' : mismatches > 0 ? 'bg-amber-50/80 border-amber-200' : 'bg-emerald-50/80 border-emerald-200'
+                        }`}>
                         <div className="flex items-center gap-3">
-                            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                                hasWordingRisks ? 'bg-rose-100 text-rose-700' : mismatches > 0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
-                            }`}>
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${hasWordingRisks ? 'bg-rose-100 text-rose-700' : mismatches > 0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
+                                }`}>
                                 {hasAnyAlert ? <AlertTriangle className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
                             </div>
                             <div>
@@ -1556,8 +1554,8 @@ export default function IssuanceRequestForm() {
                                     {hasWordingRisks
                                         ? `${wordingRiskScan.findings?.length || 0} risky guarantee clause(s) flagged for review${mismatches > 0 ? ` · plus ${mismatches} field mismatch(es)` : ''}.`
                                         : mismatches > 0
-                                        ? `${mismatches} mismatch${mismatches !== 1 ? 'es' : ''} detected between your request and the attached reference document.`
-                                        : 'All verified request fields match the reference document.'}
+                                            ? `${mismatches} mismatch${mismatches !== 1 ? 'es' : ''} detected between your request and the attached reference document.`
+                                            : 'All verified request fields match the reference document.'}
                                 </p>
                             </div>
                         </div>
@@ -1670,15 +1668,14 @@ export default function IssuanceRequestForm() {
                                 return (
                                     <div
                                         key={idx}
-                                        className={`rounded-xl border p-3 transition ${
-                                            isApplied
+                                        className={`rounded-xl border p-3 transition ${isApplied
                                                 ? 'bg-emerald-50/70 border-emerald-300'
                                                 : isMismatch
-                                                ? 'bg-rose-50/60 border-rose-200'
-                                                : isMatch
-                                                ? 'bg-emerald-50/40 border-emerald-200'
-                                                : 'bg-slate-50 border-slate-200'
-                                        }`}
+                                                    ? 'bg-rose-50/60 border-rose-200'
+                                                    : isMatch
+                                                        ? 'bg-emerald-50/40 border-emerald-200'
+                                                        : 'bg-slate-50 border-slate-200'
+                                            }`}
                                     >
                                         <div className="flex items-center justify-between mb-1.5">
                                             <span className="text-xs font-bold text-slate-800">{item.label}</span>
@@ -1755,11 +1752,10 @@ export default function IssuanceRequestForm() {
                             type="button"
                             onClick={proceedAfterVerification}
                             disabled={submitting}
-                            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white transition shadow-sm ${
-                                !hasAnyAlert
+                            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white transition shadow-sm ${!hasAnyAlert
                                     ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'
                                     : 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20'
-                            }`}
+                                }`}
                         >
                             {submitting ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -1918,7 +1914,7 @@ export default function IssuanceRequestForm() {
                 {isVisible('reference_start_date') && renderField('reference_start_date', 'Start Date', 'date')}
                 {isVisible('reference_end_date') && renderField('reference_end_date', 'End Date', 'date', [], '', { min: formData.reference_start_date || '' })}
                 {projects.length > 0 && (
-                    <div className="col-span-2">
+                    <div className="md:col-span-2">
                         <label className="block text-sm font-semibold text-gray-700 mb-1">Linked Project / Contract</label>
                         <select
                             className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
@@ -2034,37 +2030,34 @@ export default function IssuanceRequestForm() {
                             Select date structure: fixed calendar date, period from issuance, or open-ended
                         </span>
                     </div>
-                    <div className="inline-flex rounded-lg bg-slate-200/70 p-1 border border-slate-300/60 self-start sm:self-auto">
+                    <div className="inline-flex flex-wrap rounded-lg bg-slate-200/70 p-1 border border-slate-300/60 self-start sm:self-auto gap-0.5">
                         <button
                             type="button"
                             onClick={() => setFormData(p => ({ ...p, expiry_type: 'FIXED_DATE', is_open_ended: false }))}
-                            className={`py-1.5 px-3 text-xs font-medium rounded-md transition-all ${
-                                formData.expiry_type === 'FIXED_DATE'
+                            className={`py-1.5 px-2.5 sm:px-3 text-xs font-medium rounded-md transition-all ${formData.expiry_type === 'FIXED_DATE'
                                     ? 'bg-white text-blue-700 shadow-sm font-semibold'
                                     : 'text-slate-600 hover:text-slate-900'
-                            }`}
+                                }`}
                         >
                             Specific Date
                         </button>
                         <button
                             type="button"
                             onClick={() => setFormData(p => ({ ...p, expiry_type: 'PERIOD_FROM_ISSUANCE', is_open_ended: false, validity_period_unit: p.validity_period_unit || 'MONTHS' }))}
-                            className={`py-1.5 px-3 text-xs font-medium rounded-md transition-all ${
-                                formData.expiry_type === 'PERIOD_FROM_ISSUANCE'
+                            className={`py-1.5 px-3 text-xs font-medium rounded-md transition-all ${formData.expiry_type === 'PERIOD_FROM_ISSUANCE'
                                     ? 'bg-white text-blue-700 shadow-sm font-semibold'
                                     : 'text-slate-600 hover:text-slate-900'
-                            }`}
+                                }`}
                         >
                             Period from Issuance
                         </button>
                         <button
                             type="button"
                             onClick={() => setFormData(p => ({ ...p, expiry_type: 'OPEN_ENDED', is_open_ended: true, requested_expiry_date: '' }))}
-                            className={`py-1.5 px-3 text-xs font-medium rounded-md transition-all ${
-                                formData.expiry_type === 'OPEN_ENDED'
+                            className={`py-1.5 px-3 text-xs font-medium rounded-md transition-all ${formData.expiry_type === 'OPEN_ENDED'
                                     ? 'bg-white text-blue-700 shadow-sm font-semibold'
                                     : 'text-slate-600 hover:text-slate-900'
-                            }`}
+                                }`}
                         >
                             Open-Ended
                         </button>
@@ -2073,7 +2066,7 @@ export default function IssuanceRequestForm() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
                     {renderField('requested_issue_date', 'Suggested Issue Date', 'date', [], '', { min: new Date().toISOString().split('T')[0] })}
-                    
+
                     {/* Mode 1: Specific Date */}
                     {formData.expiry_type === 'FIXED_DATE' && (
                         <div key="requested_expiry_date" className="space-y-1.5">
@@ -2138,11 +2131,10 @@ export default function IssuanceRequestForm() {
                                         key={preset.label}
                                         type="button"
                                         onClick={() => setFormData(p => ({ ...p, validity_period_value: preset.v, validity_period_unit: preset.u }))}
-                                        className={`px-2 py-0.5 text-[11px] rounded border transition-colors ${
-                                            String(formData.validity_period_value) === String(preset.v) && formData.validity_period_unit === preset.u
+                                        className={`px-2 py-0.5 text-[11px] rounded border transition-colors ${String(formData.validity_period_value) === String(preset.v) && formData.validity_period_unit === preset.u
                                                 ? 'bg-blue-100 border-blue-300 text-blue-800 font-semibold'
                                                 : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                                        }`}
+                                            }`}
                                     >
                                         {preset.label}
                                     </button>
@@ -2251,9 +2243,8 @@ export default function IssuanceRequestForm() {
                                             {s.beneficiary_country && <span className="text-slate-400 ml-2 text-xs">{s.beneficiary_country}</span>}
                                         </div>
                                         {s.similarity_score && (
-                                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                                                s.similarity_score >= 95 ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
-                                            }`}>{s.similarity_score}%</span>
+                                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${s.similarity_score >= 95 ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+                                                }`}>{s.similarity_score}%</span>
                                         )}
                                     </button>
                                 ))}
@@ -2300,19 +2291,19 @@ export default function IssuanceRequestForm() {
                         <div className="space-y-1.5">
                             <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Advising Bank Name</label>
                             <input type="text" value={formData.cross_border_details?.advising_bank_name || ''}
-                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, advising_bank_name: e.target.value }}))}
+                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, advising_bank_name: e.target.value } }))}
                                 className={inputClasses(false)} placeholder="Bank in beneficiary's country" />
                         </div>
                         <div className="space-y-1.5">
                             <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Advising Bank SWIFT</label>
                             <input type="text" value={formData.cross_border_details?.advising_bank_swift || ''}
-                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, advising_bank_swift: e.target.value }}))}
+                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, advising_bank_swift: e.target.value } }))}
                                 className={inputClasses(false)} placeholder="e.g. DEUTDEFF" />
                         </div>
                         <div className="space-y-1.5">
                             <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Governing Law Country</label>
                             <select value={formData.cross_border_details?.governing_law_country || ''}
-                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, governing_law_country: e.target.value }}))}
+                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, governing_law_country: e.target.value } }))}
                                 className={inputClasses(false)}>
                                 <option value="">— Select —</option>
                                 {COUNTRIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -2321,7 +2312,7 @@ export default function IssuanceRequestForm() {
                         <div className="space-y-1.5">
                             <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Delivery Channel</label>
                             <select value={formData.cross_border_details?.delivery_channel || ''}
-                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, delivery_channel: e.target.value }}))}
+                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, delivery_channel: e.target.value } }))}
                                 className={inputClasses(false)}>
                                 <option value="">— Select —</option>
                                 <option value="SWIFT_MT760">SWIFT MT760</option>
@@ -2332,19 +2323,19 @@ export default function IssuanceRequestForm() {
                         <div className="space-y-1.5">
                             <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Beneficiary Bank Name</label>
                             <input type="text" value={formData.cross_border_details?.beneficiary_bank_name || ''}
-                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, beneficiary_bank_name: e.target.value }}))}
+                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, beneficiary_bank_name: e.target.value } }))}
                                 className={inputClasses(false)} placeholder="For SWIFT routing" />
                         </div>
                         <div className="space-y-1.5">
                             <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Beneficiary Bank SWIFT</label>
                             <input type="text" value={formData.cross_border_details?.beneficiary_bank_swift || ''}
-                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, beneficiary_bank_swift: e.target.value }}))}
+                                onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, beneficiary_bank_swift: e.target.value } }))}
                                 className={inputClasses(false)} placeholder="e.g. BNPAFRPP" />
                         </div>
                         <div className="md:col-span-2">
                             <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
                                 <input type="checkbox" checked={formData.cross_border_details?.requires_counter_guarantee || false}
-                                    onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, requires_counter_guarantee: e.target.checked }}))}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, cross_border_details: { ...prev.cross_border_details, requires_counter_guarantee: e.target.checked } }))}
                                     className="rounded" />
                                 Requires Counter-Guarantee
                             </label>
@@ -2475,8 +2466,8 @@ export default function IssuanceRequestForm() {
                                 f.document_type === 'SPECIAL_WORDING'
                                     ? 'bg-purple-100 text-purple-800 border border-purple-200'
                                     : f.document_type === 'CONTRACT'
-                                    ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                                    : 'bg-slate-200 text-slate-700';
+                                        ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                                        : 'bg-slate-200 text-slate-700';
                             return (
                                 <div key={`exist-${i}`} className="flex items-center gap-3 bg-gray-50/80 p-2.5 rounded-lg border border-gray-200">
                                     <FileText className="w-4 h-4 text-slate-400 flex-shrink-0" />
@@ -2501,12 +2492,12 @@ export default function IssuanceRequestForm() {
                                 f.type === 'SPECIAL_WORDING'
                                     ? 'bg-purple-100 text-purple-800 border border-purple-200'
                                     : f.type === 'CONTRACT'
-                                    ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                                    : 'bg-slate-100 text-slate-600';
+                                        ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                                        : 'bg-slate-100 text-slate-600';
                             return (
-                                <div key={`${f.type}-${realIdx}`} className="flex items-center gap-3 bg-white p-2.5 rounded-lg border border-gray-200 shadow-2xs">
+                                <div key={`${f.type}-${realIdx}`} className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 bg-white p-2.5 rounded-lg border border-gray-200 shadow-2xs">
                                     <FileText className={`w-4 h-4 flex-shrink-0 ${f.type === 'SPECIAL_WORDING' ? 'text-purple-600' : 'text-blue-500'}`} />
-                                    <span className="text-sm text-slate-800 font-medium text-ellipsis overflow-hidden flex-1">{f.name}</span>
+                                    <span className="text-sm text-slate-800 font-medium truncate min-w-0 flex-1">{f.name}</span>
                                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${badgeCls}`}>
                                         {typeLabels[f.type] || f.type}
                                     </span>
@@ -2540,33 +2531,31 @@ export default function IssuanceRequestForm() {
                         )}
 
                         {!scanningWording && wordingRiskScan?.status === 'OK' && (
-                            <div className={`rounded-xl border p-4 space-y-3 ${
-                                wordingRiskScan.risk_level === 'RED'
+                            <div className={`rounded-xl border p-4 space-y-3 ${wordingRiskScan.risk_level === 'RED'
                                     ? 'bg-rose-50/80 border-rose-200'
                                     : wordingRiskScan.risk_level === 'AMBER'
-                                    ? 'bg-amber-50/80 border-amber-200'
-                                    : wordingRiskScan.risk_level === 'INVALID'
-                                    ? 'bg-slate-100 border-slate-300'
-                                    : 'bg-emerald-50/80 border-emerald-200'
-                            }`}>
+                                        ? 'bg-amber-50/80 border-amber-200'
+                                        : wordingRiskScan.risk_level === 'INVALID'
+                                            ? 'bg-slate-100 border-slate-300'
+                                            : 'bg-emerald-50/80 border-emerald-200'
+                                }`}>
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase text-white ${
-                                            wordingRiskScan.risk_level === 'RED'
+                                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase text-white ${wordingRiskScan.risk_level === 'RED'
                                                 ? 'bg-rose-600'
                                                 : wordingRiskScan.risk_level === 'AMBER'
-                                                ? 'bg-amber-500'
-                                                : wordingRiskScan.risk_level === 'INVALID'
-                                                ? 'bg-slate-700'
-                                                : 'bg-emerald-600'
-                                        }`}>
+                                                    ? 'bg-amber-500'
+                                                    : wordingRiskScan.risk_level === 'INVALID'
+                                                        ? 'bg-slate-700'
+                                                        : 'bg-emerald-600'
+                                            }`}>
                                             {wordingRiskScan.risk_level === 'RED'
                                                 ? 'High Risk Wording'
                                                 : wordingRiskScan.risk_level === 'AMBER'
-                                                ? 'Caution'
-                                                : wordingRiskScan.risk_level === 'INVALID'
-                                                ? 'Invalid Document'
-                                                : 'Low Risk'}
+                                                    ? 'Caution'
+                                                    : wordingRiskScan.risk_level === 'INVALID'
+                                                        ? 'Invalid Document'
+                                                        : 'Low Risk'}
                                         </span>
                                         <span className="text-xs font-extrabold text-slate-900">
                                             {wordingRiskScan.risk_label || `${wordingRiskScan.findings?.length || 0} Clause(s) Flagged for Review`}
@@ -2656,12 +2645,12 @@ export default function IssuanceRequestForm() {
                     <h2 className="text-2xl font-bold text-slate-900 mb-2">{t('pages.publicIssuanceForm.successTitle')}</h2>
                     <p className="text-slate-500 mb-8">{t('pages.publicIssuanceForm.successMessage')}</p>
                     <button onClick={() => {
-                            if (isPublic && token) {
-                                navigate(`/public-issuance/dashboard?token=${encodeURIComponent(token)}`);
-                            } else {
-                                navigate('/end-user/issuance/requests');
-                            }
-                        }}
+                        if (isPublic && token) {
+                            navigate(`/public-issuance/dashboard?token=${encodeURIComponent(token)}`);
+                        } else {
+                            navigate('/end-user/issuance/requests');
+                        }
+                    }}
                         className="w-full bg-slate-900 text-white font-semibold py-3.5 rounded-xl hover:bg-slate-800 transition shadow-lg">
                         {isPublic ? 'Return to Dashboard' : 'Return to Requests'}
                     </button>

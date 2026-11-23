@@ -274,18 +274,19 @@ function FreeTrialRegistration() {
         className="sticky top-0 z-40 border-b border-white/10 backdrop-blur-md"
         style={{ backgroundColor: 'rgba(15, 23, 42, 0.92)' }}
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
           <Link to="/" className="flex items-center hover:opacity-95 transition-opacity shrink-0">
-            <GrowLogo size="md" />
+            <GrowLogo size="md" compactMobile />
           </Link>
 
-          <nav className="flex items-center gap-4 sm:gap-6 whitespace-nowrap shrink-0">
+          <nav className="flex items-center gap-2.5 sm:gap-6 whitespace-nowrap shrink-0">
             <Link
               to="/demo"
               className="inline-flex items-center text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors"
             >
-              <Play className="w-3.5 h-3.5 mr-1.5 text-blue-400 fill-current" />
-              Interactive Preview
+              <Play className="w-3.5 h-3.5 mr-1 sm:mr-1.5 text-blue-400 fill-current shrink-0" />
+              <span className="hidden xs:inline">Interactive Preview</span>
+              <span className="xs:hidden">Live Demo</span>
             </Link>
             <Link
               to="/know-more"
@@ -302,7 +303,7 @@ function FreeTrialRegistration() {
             <span className="hidden sm:inline-block h-4 w-px bg-white/15" aria-hidden="true" />
             <Link
               to="/login"
-              className="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-white/[0.07] border border-white/15 hover:bg-white/[0.14] transition-colors"
+              className="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-white/[0.07] border border-white/15 hover:bg-white/[0.14] transition-colors"
             >
               Sign In
             </Link>
@@ -311,17 +312,17 @@ function FreeTrialRegistration() {
       </header>
 
       {/* UNIFIED FULL-WIDTH CANVAS */}
-      <main className="flex-1 flex items-center py-6 sm:py-8 lg:py-6">
-        <div className="max-w-7xl w-full mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <main className="flex-1 flex items-start lg:items-center py-5 sm:py-8 lg:py-6">
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
           {/* LEFT 5 COLUMNS: Calm, Credible Value Pitch */}
-          <div className="lg:col-span-5 space-y-5">
+          <div className="lg:col-span-5 space-y-5 min-w-0">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mb-3.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                14-Day Free Trial · Timer Starts on 1st Login
+              <div className="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mb-3.5 max-w-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                <span>14-Day Free Trial · Starts on 1st Login</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl xl:text-[40px] font-extrabold text-white tracking-tight leading-[1.12]">
+              <h1 className="text-2xl xs:text-3xl sm:text-4xl xl:text-[40px] font-extrabold text-white tracking-tight leading-[1.14]">
                 Start With Your #1 Need —{' '}
                 <span className="text-blue-400">Sample Data or Your Files.</span>
               </h1>
@@ -356,7 +357,7 @@ function FreeTrialRegistration() {
               })}
             </div>
 
-            <div className="pt-2 grid grid-cols-3 gap-2 text-xs">
+            <div className="pt-2 grid grid-cols-1 xs:grid-cols-3 gap-2 text-xs">
               <div className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07]">
                 <div className="font-bold text-blue-400">1. Pick #1 Need</div>
                 <div className="text-[11px] text-slate-400">60-sec signup</div>
@@ -373,7 +374,7 @@ function FreeTrialRegistration() {
           </div>
 
           {/* RIGHT 7 COLUMNS: Registration Card */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 min-w-0">
             {submittedState ? (
               <div className="bg-white text-slate-900 rounded-3xl border border-white/20 shadow-2xl p-8 sm:p-10 text-center">
                 <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-4">
@@ -418,7 +419,7 @@ function FreeTrialRegistration() {
                 </div>
               </div>
             ) : (
-              <div className="bg-white text-slate-900 rounded-3xl border border-white/20 shadow-2xl p-6 sm:p-7 lg:p-8">
+              <div className="bg-white text-slate-900 rounded-3xl border border-white/20 shadow-2xl p-4 xs:p-6 sm:p-7 lg:p-8">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
                   <div>
                     <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -509,9 +510,9 @@ function FreeTrialRegistration() {
 
                   {/* Structure + Optional CR */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-2 px-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <div className="flex items-center gap-2.5 flex-wrap">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[11.5px] font-semibold text-slate-600">Structure:</span>
-                      <div className="inline-flex rounded-lg bg-slate-200/70 p-0.5">
+                      <div className="inline-flex flex-wrap rounded-lg bg-slate-200/70 p-0.5">
                         {[
                           { val: 'One', icon: Building2, label: 'Single Company' },
                           { val: 'Multiple', icon: Layers, label: 'Holding / Group' },
@@ -525,13 +526,13 @@ function FreeTrialRegistration() {
                               onClick={() =>
                                 setFormData((p) => ({ ...p, entities_count: opt.val }))
                               }
-                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
                                 selected
                                   ? 'bg-white text-blue-700 shadow-xs'
                                   : 'text-slate-600 hover:text-slate-900'
                               }`}
                             >
-                              <OIcon className="w-3.5 h-3.5" />
+                              <OIcon className="w-3.5 h-3.5 shrink-0" />
                               <span>{opt.label}</span>
                             </button>
                           );
@@ -541,11 +542,11 @@ function FreeTrialRegistration() {
 
                     <label
                       htmlFor="commercial_register_document"
-                      className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-slate-500 hover:text-blue-600 cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-slate-500 hover:text-blue-600 cursor-pointer transition-colors min-w-0"
                       title="Optional — only required later when moving to live production"
                     >
                       <Upload className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate max-w-[210px]">
+                      <span className="truncate max-w-[230px]">
                         {formData.commercial_register_document
                           ? formData.commercial_register_document.name
                           : 'Attach CR (Optional for go-live)'}
@@ -563,11 +564,11 @@ function FreeTrialRegistration() {
 
                   {/* Single-Select #1 Priority Picker (Unlocks All 4 in Background) */}
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                       <span className="text-[11.5px] font-bold text-slate-800">
                         What is your #1 priority right now? <span className="text-rose-500">*</span>
                       </span>
-                      <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[10.5px] sm:text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                         We start here · Other 3 modules included free
                       </span>
                     </div>
@@ -599,14 +600,14 @@ function FreeTrialRegistration() {
                               {selected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1.5">
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
                                 <div className="flex items-center gap-1.5 min-w-0">
                                   <MIcon
                                     className={`w-3.5 h-3.5 shrink-0 ${
                                       selected ? 'text-blue-600' : 'text-slate-400'
                                     }`}
                                   />
-                                  <span className="text-xs font-bold text-slate-900 truncate">
+                                  <span className="text-xs font-bold text-slate-900 leading-snug">
                                     {mod.title}
                                   </span>
                                 </div>
@@ -650,7 +651,7 @@ function FreeTrialRegistration() {
                           checked={formData.accepted_terms}
                           onChange={handleChange}
                           required
-                          className="h-4 w-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500"
+                          className="h-4 w-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500 shrink-0"
                         />
                         <span className="text-xs text-slate-600">
                           I agree to the{' '}
@@ -679,7 +680,7 @@ function FreeTrialRegistration() {
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className="inline-flex items-center justify-center px-6 py-3 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg shadow-blue-600/25 transition-all disabled:opacity-60 whitespace-nowrap cursor-pointer shrink-0"
+                      className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg shadow-blue-600/25 transition-all disabled:opacity-60 whitespace-nowrap cursor-pointer shrink-0"
                     >
                       {isSaving ? (
                         <>

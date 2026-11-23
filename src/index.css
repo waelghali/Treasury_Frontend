@@ -3,8 +3,26 @@
 @tailwind utilities;
 
 /* Custom global styles to match the theme */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   font-family: 'Inter', sans-serif;
+}
+
+/* Dynamic viewport height helpers so mobile browser address/bottom bars never clip fixed shells */
+.h-screen-safe {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.min-h-screen-safe {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Align financial figures, dates, and live countdown digits vertically without jitter */

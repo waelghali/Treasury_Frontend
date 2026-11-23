@@ -99,25 +99,25 @@ function ForcePasswordChangePage({ onPasswordChangeSuccess }) {
   const inputCls = "block w-full px-4 py-3 bg-white border border-slate-200 text-slate-900 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder-slate-400";
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ fontFamily: "'Inter', 'Segoe UI', sans-serif", backgroundColor: '#1e2a4a' }}>
+    <div className="min-h-screen relative overflow-hidden flex items-center justify-center px-4 py-8" style={{ fontFamily: "'Inter', 'Segoe UI', sans-serif", backgroundColor: '#1e2a4a' }}>
       <Helmet>
         <title>Change Password — Grow LG Management Platform</title>
       </Helmet>
 
       {/* Decorative circles */}
-      <div className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-[0.04] bg-white -mr-48 -mt-48" />
-      <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full opacity-[0.04] bg-white -ml-36 -mb-36" />
+      <div className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-[0.04] bg-white -mr-48 -mt-48 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full opacity-[0.04] bg-white -ml-36 -mb-36 pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
         {/* Logo */}
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center justify-center mb-6 hover:opacity-95 transition-opacity">
+        <div className="text-center mb-6 sm:mb-8">
+          <Link to="/" className="inline-flex items-center justify-center mb-2 sm:mb-4 hover:opacity-95 transition-opacity">
             <GrowLogo size="md" />
           </Link>
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-2xl p-8 space-y-6">
+        <div className="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
           <div className="text-center">
             <div className="mx-auto w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center mb-4">
               <Lock className="w-5 h-5 text-amber-600" />

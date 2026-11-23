@@ -599,7 +599,7 @@ function EndUserLayout({ onLogout, userEmail, userName, activeMenuItem, customer
   );
 
   return (
-    <div className="relative flex flex-col md:flex-row h-screen bg-[#f8fafc] overflow-hidden" style={{ fontFamily: "'Inter', 'Segoe UI', sans-serif" }}>
+    <div className="relative flex flex-col md:flex-row h-screen-safe bg-[#f8fafc] overflow-hidden" style={{ fontFamily: "'Inter', 'Segoe UI', sans-serif" }}>
       {/* MOBILE TOPBAR (Visible only on screens < md) */}
       <header className="md:hidden flex items-center justify-between px-4 py-3 bg-[#1e2a4a] text-white border-b border-white/10 relative z-20 flex-shrink-0 shadow-md">
         <div className="flex items-center space-x-3">

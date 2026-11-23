@@ -269,13 +269,13 @@ function LandingPage() {
         className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 backdrop-blur-md"
         style={{ backgroundColor: 'rgba(15, 23, 42, 0.94)' }}
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-6">
           <Link
             to="/"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center hover:opacity-95 transition-opacity shrink-0"
           >
-            <GrowLogo size="md" />
+            <GrowLogo size="md" compactMobile />
           </Link>
 
           {/* Calm Center Links — Strictly Single-Line */}
@@ -352,26 +352,34 @@ function LandingPage() {
             </button>
           </div>
 
-          {/* Mobile Controls */}
-          <div className="flex md:hidden items-center gap-2 whitespace-nowrap shrink-0">
+          {/* Mobile Controls — Fits all portrait phones down to 320px without clipping */}
+          <div className="flex md:hidden items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0">
             <Link
-              to="/portal/issuance"
-              className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 bg-white/[0.07] border border-white/15 rounded-lg"
+              to="/free-trial-register"
+              onClick={() =>
+                trackPublicEvent('cta_click', {
+                  page: 'landing',
+                  path: '/',
+                  metadata: { target: 'navbar_free_trial_mobile' },
+                })
+              }
+              className="px-2.5 py-1.5 text-[11px] font-semibold text-white bg-white/[0.08] border border-white/15 rounded-lg"
             >
-              Issuance Portal
+              Free Trial
             </Link>
             <button
               type="button"
               onClick={scrollToMeetingForm}
-              className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg"
+              className="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white bg-blue-600 rounded-lg"
             >
               Book Demo
             </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1.5 rounded-lg text-slate-300 hover:text-white"
+              className="p-1.5 rounded-lg text-slate-200 hover:text-white hover:bg-white/10"
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? (
                 <X className="w-6 h-6" />
@@ -391,7 +399,7 @@ function LandingPage() {
 
         {/* Clean Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#0f172a] px-5 py-4 space-y-2.5">
+          <div className="md:hidden border-t border-white/10 bg-[#0f172a] px-4 py-4 space-y-2 max-h-[calc(100dvh-64px)] overflow-y-auto">
             <Link
               to="/demo"
               onClick={() => setMobileMenuOpen(false)}
@@ -419,9 +427,10 @@ function LandingPage() {
                 setMobileMenuOpen(false);
                 setExpertChatOpen(true);
               }}
-              className="w-full text-left py-2 text-sm font-medium text-slate-200"
+              className="w-full text-left py-2 text-sm font-medium text-slate-200 flex items-center gap-1.5"
             >
-              Ask Grow AI
+              <Sparkles className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+              <span>Ask Grow AI</span>
             </button>
             <Link
               to="/portal/issuance"
@@ -430,7 +439,7 @@ function LandingPage() {
             >
               Department Issuance Portal
             </Link>
-            <div className="pt-2.5 border-t border-white/10 flex items-center justify-between">
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
@@ -441,9 +450,9 @@ function LandingPage() {
               <Link
                 to="/free-trial-register"
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-sm font-medium text-blue-400"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-600"
               >
-                Free Trial
+                Start Free Trial
               </Link>
             </div>
           </div>
@@ -455,18 +464,18 @@ function LandingPage() {
         <div className="flex-1 min-w-0">
           {/* ═══════ SECTION 1: FOCUSED HERO + FULL-SIZE INTERACTIVE PRODUCT STAGE ═══════ */}
           <section
-            className="relative overflow-hidden pt-28 sm:pt-36 pb-20 lg:pb-28"
+            className="relative overflow-hidden pt-24 sm:pt-36 pb-16 sm:pb-20 lg:pb-28"
             style={{
               background:
                 'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(37, 99, 235, 0.28), transparent), #0f172a',
             }}
           >
-            <div className="max-w-6xl mx-auto px-5 sm:px-6 text-center">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-400 mb-4">
                 Corporate Treasury Platform
               </p>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-extrabold text-white tracking-tight leading-[1.08] max-w-4xl mx-auto">
+              <h1 className="text-3xl xs:text-4xl sm:text-5xl lg:text-[58px] font-extrabold text-white tracking-tight leading-[1.1] max-w-4xl mx-auto">
                 Every Guarantee, Bank Quote &amp; Statement.{' '}
                 <span className="text-blue-400">Under Total Control.</span>
               </h1>

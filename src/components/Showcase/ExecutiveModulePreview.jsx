@@ -24,7 +24,7 @@ export default function ExecutiveModulePreview({
 }) {
   if (moduleId === 'custody') {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl shadow-slate-950/20 p-6 sm:p-8 text-slate-900 text-left">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl shadow-slate-950/20 p-4 sm:p-8 text-slate-900 text-left">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
@@ -118,7 +118,7 @@ export default function ExecutiveModulePreview({
 
   if (moduleId === 'issuance') {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl shadow-slate-950/20 p-6 sm:p-8 text-slate-900 text-left">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl shadow-slate-950/20 p-4 sm:p-8 text-slate-900 text-left">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
@@ -204,7 +204,7 @@ export default function ExecutiveModulePreview({
 
   if (moduleId === 'quotations') {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl shadow-slate-950/20 p-6 sm:p-8 text-slate-900 text-left">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl shadow-slate-950/20 p-4 sm:p-8 text-slate-900 text-left">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>

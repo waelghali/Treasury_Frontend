@@ -214,6 +214,7 @@ export default function LGOwnerManagementPage() {
 
             {/* Table */}
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="bg-slate-50 border-b border-slate-200">
@@ -289,6 +290,7 @@ export default function LGOwnerManagementPage() {
                         ))}
                     </tbody>
                 </table>
+                </div>
             </div>
 
             {/* Summary */}

@@ -220,20 +220,20 @@ export default function PublicBankHandshakePage() {
     return (
         <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#070d1e] text-slate-100 flex flex-col justify-between selection:bg-emerald-500 selection:text-white font-sans antialiased">
             {/* Top Bar */}
-            <header className="border-b border-slate-800/80 bg-[#0b132b]/80 backdrop-blur-md px-6 py-2.5 sticky top-0 z-50 shrink-0">
-                <div className="max-w-6xl mx-auto flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <header className="border-b border-slate-800/80 bg-[#0b132b]/80 backdrop-blur-md px-4 sm:px-6 py-2.5 sticky top-0 z-50 shrink-0">
+                <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
                             <Landmark className="w-4 h-4 text-slate-950 font-bold" />
                         </div>
-                        <div>
-                            <h1 className="font-extrabold text-sm tracking-tight text-white flex items-center gap-2">
-                                Grow Treasury Platform
+                        <div className="min-w-0">
+                            <h1 className="font-extrabold text-xs sm:text-sm tracking-tight text-white flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                <span>Grow Treasury Platform</span>
                                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                                     Counterparty Verification
                                 </span>
                             </h1>
-                            <p className="text-[11px] text-slate-400">Institutional Treasury &amp; Trading Access Confirmation</p>
+                            <p className="text-[11px] text-slate-400 truncate">Institutional Treasury &amp; Trading Access Confirmation</p>
                         </div>
                     </div>
                     {data?.customer_name && (

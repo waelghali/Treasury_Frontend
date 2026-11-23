@@ -162,23 +162,23 @@ export default function VerifyInstructionPage() {
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between">
       {/* Top Brand Header */}
       <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
-            <div className="h-9 w-9 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center">
+        <div className="max-w-2xl mx-auto px-4 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 hover:opacity-90 transition-opacity min-w-0">
+            <div className="h-9 w-9 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
               <ShieldCheck className="h-5 w-5 text-amber-400" />
             </div>
-            <div>
-              <div className="text-sm font-bold tracking-wide text-white uppercase">
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-bold tracking-wide text-white uppercase truncate">
                 Grow Business Development
               </div>
-              <div className="text-xs text-slate-400">
-                Corporate Banking Instruction Authenticity Portal
+              <div className="text-[11px] sm:text-xs text-slate-400 truncate">
+                Instruction Authenticity Portal
               </div>
             </div>
           </Link>
           <Link
             to="/"
-            className="text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1"
+            className="text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1 shrink-0 whitespace-nowrap"
           >
             Visit Website <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -268,8 +268,8 @@ export default function VerifyInstructionPage() {
                 </div>
 
                 {isV2 ? (
-                  <div className="grid grid-cols-12 gap-3">
-                    <div className="col-span-5">
+                  <div className="grid grid-cols-1 xs:grid-cols-12 gap-3 items-end">
+                    <div className="xs:col-span-5">
                       <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
                         1. Last 2 of LG # <span className="text-slate-500 font-normal">(Top Body)</span>
                       </label>
@@ -284,7 +284,7 @@ export default function VerifyInstructionPage() {
                         className="w-full text-center font-mono text-2xl font-bold tracking-[0.2em] py-3.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 disabled:opacity-50 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20"
                       />
                     </div>
-                    <div className="col-span-7">
+                    <div className="xs:col-span-7">
                       <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
                         2. 4-Digit Code <span className="text-slate-500 font-normal">(Footer)</span>
                       </label>

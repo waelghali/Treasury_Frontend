@@ -127,9 +127,9 @@ function SubscriptionPlanList({ onLogout }) {
   return (
     <div className="flex flex-col h-full space-y-3 overflow-y-auto">
       {/* Compact Header */}
-      <div className="flex-shrink-0 flex items-center justify-between bg-white dark:bg-slate-800 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
+      <div className="flex-shrink-0 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-800 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 bg-purple-600 text-white rounded-lg">
+          <div className="p-2 bg-purple-600 text-white rounded-lg shrink-0">
             <Briefcase className="w-4 h-4" />
           </div>
           <div>
@@ -142,7 +142,7 @@ function SubscriptionPlanList({ onLogout }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={exportToCSV}
             disabled={filteredPlans.length === 0}
@@ -204,13 +204,13 @@ function SubscriptionPlanList({ onLogout }) {
       </div>
 
       {/* Main Plans Table (Viewport-Fit Container with Sticky Header) */}
-      <div className="flex-1 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 shadow-xs overflow-hidden flex flex-col min-h-0">
+      <div className="flex-1 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 shadow-xs overflow-hidden flex flex-col min-h-[320px]">
         {filteredPlans.length === 0 ? (
           <div className="p-8 text-center text-slate-400 space-y-1">
             <p className="text-xs font-bold text-slate-600">No subscription plans found.</p>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="sticky top-0 bg-slate-50 z-10 shadow-2xs">
                 <tr className="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400">

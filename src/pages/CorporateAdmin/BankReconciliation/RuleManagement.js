@@ -468,55 +468,55 @@ const RuleManagement = () => {
     return (
         <div className="space-y-6">
             {/* Top Navigation / Tabs */}
-            <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4 pb-2 border-b border-gray-200">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Intelligence & Classification Center</h1>
-                    <p className="text-gray-500 mt-1">Multi-layered smart classification: Built-in banking detectors, concept learning, and custom rules.</p>
+            <div className="flex flex-col xl:flex-row justify-between xl:items-end gap-4 pb-2 border-b border-gray-200">
+                <div className="min-w-0">
+                    <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Intelligence & Classification Center</h1>
+                    <p className="text-sm text-gray-500 mt-1">Multi-layered smart classification: Built-in banking detectors, concept learning, and custom rules.</p>
                 </div>
-                <div className="flex items-center space-x-2 bg-gray-100 p-1 rounded-xl">
+                <div className="flex items-center gap-1.5 bg-gray-100 p-1 rounded-xl w-full xl:w-auto overflow-x-auto max-w-full">
                     <button
                         onClick={() => setActiveTab('rules')}
-                        className={`flex items-center px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                        className={`flex items-center shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
                             activeTab === 'rules' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
                         }`}
                     >
-                        <Settings2 className="w-3.5 h-3.5 mr-1.5" />
+                        <Settings2 className="w-3.5 h-3.5 mr-1.5 shrink-0" />
                         Custom Rules ({rules.length})
                     </button>
                     <button
                         onClick={() => setActiveTab('counterparties')}
-                        className={`flex items-center px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                        className={`flex items-center shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
                             activeTab === 'counterparties' ? 'bg-white text-purple-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
                         }`}
                     >
-                        <Users className="w-3.5 h-3.5 mr-1.5" />
+                        <Users className="w-3.5 h-3.5 mr-1.5 shrink-0" />
                         Counterparty Registry ({counterparties.length})
                     </button>
                     <button
                         onClick={() => setActiveTab('collaborative')}
-                        className={`flex items-center px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                        className={`flex items-center shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
                             activeTab === 'collaborative' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
                         }`}
                     >
-                        <Sparkles className="w-3.5 h-3.5 mr-1.5 text-indigo-500" />
+                        <Sparkles className="w-3.5 h-3.5 mr-1.5 text-indigo-500 shrink-0" />
                         Collaborative Brain ({collabStats?.promoted_patterns || 0})
                     </button>
                     <button
                         onClick={() => setActiveTab('taxonomy')}
-                        className={`flex items-center px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                        className={`flex items-center shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
                             activeTab === 'taxonomy' ? 'bg-white text-teal-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'
                         }`}
                     >
-                        <Layers className="w-3.5 h-3.5 mr-1.5 text-teal-600" />
+                        <Layers className="w-3.5 h-3.5 mr-1.5 text-teal-600 shrink-0" />
                         Taxonomy ({taxonomy.length})
                     </button>
                     <button
                         onClick={() => setActiveTab('builtins')}
-                        className={`flex items-center px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                        className={`flex items-center shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
                             activeTab === 'builtins' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
                         }`}
                     >
-                        <Zap className="w-3.5 h-3.5 mr-1.5" />
+                        <Zap className="w-3.5 h-3.5 mr-1.5 shrink-0" />
                         Built-in Classifiers ({BUILTIN_CLASSIFIERS_DATA.length})
                     </button>
                 </div>
@@ -690,9 +690,9 @@ const RuleManagement = () => {
             {activeTab === 'counterparties' && (
                 <div className="space-y-4">
                     {/* Controls Bar */}
-                    <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
-                        <div className="flex items-center space-x-3 flex-1">
-                            <div className="relative flex-1 max-w-md">
+                    <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 min-w-[220px]">
+                            <div className="relative flex-1 sm:max-w-md">
                                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                                 <input
                                     type="text"
@@ -715,20 +715,20 @@ const RuleManagement = () => {
                             </select>
                         </div>
 
-                        <div className="flex items-center space-x-2">
+                        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                             <button
                                 onClick={handleDiscoverCounterparties}
                                 disabled={isDiscovering}
-                                className="flex items-center px-4 py-2 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-xs font-bold hover:bg-purple-100 transition-all shadow-xs"
+                                className="flex items-center px-3.5 py-2 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-xs font-bold hover:bg-purple-100 transition-all shadow-xs"
                             >
-                                <Sparkles className={`w-3.5 h-3.5 mr-1.5 ${isDiscovering ? 'animate-spin' : ''}`} />
+                                <Sparkles className={`w-3.5 h-3.5 mr-1.5 shrink-0 ${isDiscovering ? 'animate-spin' : ''}`} />
                                 {isDiscovering ? 'Scanning Statements...' : 'Auto-Discover from History'}
                             </button>
                             <button
                                 onClick={() => setShowCpModal(true)}
                                 className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg text-xs font-bold hover:bg-purple-700 transition-all shadow-md shadow-purple-500/20"
                             >
-                                <Plus className="w-3.5 h-3.5 mr-1.5" />
+                                <Plus className="w-3.5 h-3.5 mr-1.5 shrink-0" />
                                 Add Counterparty
                             </button>
                         </div>
@@ -1005,8 +1005,8 @@ const RuleManagement = () => {
                 <div className="space-y-4">
                     {/* Toolbar */}
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
-                        <div className="flex items-center space-x-3 w-full sm:w-auto">
-                            <div className="relative flex-1 sm:w-80">
+                        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                            <div className="relative flex-1 min-w-[200px] sm:w-80">
                                 <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                                 <input
                                     type="text"
@@ -1020,7 +1020,7 @@ const RuleManagement = () => {
                                 {filteredTaxonomy.length} Classes • {totalSubclassesCount} Subclasses
                             </span>
                         </div>
-                        <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:justify-end">
                             <button
                                 onClick={openCreateClassModal}
                                 className="flex items-center px-3.5 py-2 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg text-xs font-bold transition-all shadow-xs"
@@ -1234,7 +1234,7 @@ const RuleManagement = () => {
                                 </div>
                             )}
 
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Name (English) *</label>
                                     <input
@@ -1259,7 +1259,7 @@ const RuleManagement = () => {
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">System Code (Auto if empty)</label>
                                     <input
@@ -1355,7 +1355,7 @@ const RuleManagement = () => {
                                     />
                                 </div>
                             </div>
-                            <div className="grid grid-cols-2 gap-4 pb-4 border-b border-gray-50">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-gray-50">
                                 <div>
                                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Assign to GL Account</label>
                                     <input
@@ -1399,7 +1399,7 @@ const RuleManagement = () => {
                                                 <div className="h-px flex-1 bg-gray-100"></div>
                                             </div>
                                         )}
-                                        <div className="flex items-center gap-2 p-3 bg-gray-50 border border-gray-100 rounded-xl relative">
+                                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 p-3 bg-gray-50 border border-gray-100 rounded-xl relative">
                                             <select
                                                 value={cond.field}
                                                 onChange={(e) => {
@@ -1407,7 +1407,7 @@ const RuleManagement = () => {
                                                     newConds[idx].field = e.target.value;
                                                     setConditions(newConds);
                                                 }}
-                                                className="flex-1 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                                                className="w-full sm:flex-1 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none"
                                             >
                                                 {TRANSACTION_FIELDS.map(f => (
                                                     <option key={f.value} value={f.value}>{f.label}</option>
@@ -1420,7 +1420,7 @@ const RuleManagement = () => {
                                                     newConds[idx].operator = e.target.value;
                                                     setConditions(newConds);
                                                 }}
-                                                className="w-32 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                                                className="w-full xs:w-32 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none"
                                             >
                                                 <option value="contains">Contains</option>
                                                 <option value="equals">Equals</option>

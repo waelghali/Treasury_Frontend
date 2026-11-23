@@ -219,7 +219,7 @@ const UserFeedbackDashboard = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Segmented View Switcher */}
-          <div className="inline-flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+          <div className="inline-flex flex-wrap items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700 max-w-full">
             <button
               type="button"
               onClick={() => handleSwitchTab('in_app_feedback')}
@@ -285,7 +285,7 @@ const UserFeedbackDashboard = () => {
           )}
 
           {/* Compact KPI Tiles */}
-      <div className="flex-shrink-0 grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <div className="flex-shrink-0 grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-6 gap-2">
         <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total</span>
           <span className="text-lg font-black text-slate-900 dark:text-white block">{stats.total}</span>
@@ -325,7 +325,7 @@ const UserFeedbackDashboard = () => {
           />
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -353,7 +353,7 @@ const UserFeedbackDashboard = () => {
       </div>
 
       {/* Main Table (Viewport-Fit Container with Sticky Header) */}
-      <div className="flex-1 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden flex flex-col min-h-0">
+      <div className="flex-1 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden flex flex-col min-h-[320px]">
         {loading ? (
           <div className="p-8 text-center text-slate-400">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto text-indigo-600 mb-1" />
@@ -364,7 +364,7 @@ const UserFeedbackDashboard = () => {
             <p className="text-xs font-bold text-slate-600">No feedback items match your criteria.</p>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 z-10 shadow-2xs">
                 <tr className="border-b border-slate-100 dark:border-slate-700 text-[10px] font-bold uppercase tracking-wider text-slate-400">

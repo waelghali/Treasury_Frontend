@@ -699,7 +699,7 @@ export default function InteractivePlatformShowcase({
     } else if (storyAudioRef.current) {
       storyAudioRef.current.playbackRate = speechRateRef.current;
       storyAudioRef.current.muted = storyMutedRef.current;
-      storyAudioRef.current.play().catch(() => {});
+      storyAudioRef.current.play().catch(() => { });
       setStoryPlaying(true);
     } else {
       playStoryChapter(cur.storyId, cur.chapterIdx, langRef.current, speechRateRef.current);
@@ -829,14 +829,14 @@ export default function InteractivePlatformShowcase({
       const ar = targetLang === 'ar';
       const cleanedText = ar
         ? rawText
-            .replace(/ج\.م/g, 'جنيه مصري')
-            .replace(/\bPDF\b/gi, 'بي دي إف')
-            .replace(/\bQR\b/gi, 'كيو آر')
-            .replace(/\bERP\b/gi, 'إي آر بي')
+          .replace(/ج\.م/g, 'جنيه مصري')
+          .replace(/\bPDF\b/gi, 'بي دي إف')
+          .replace(/\bQR\b/gi, 'كيو آر')
+          .replace(/\bERP\b/gi, 'إي آر بي')
         : rawText
-            .replace(/\bWORM-audited\b/gi, 'tamper-proof')
-            .replace(/\bCFOs\b/g, 'Chief Financial Officers')
-            .replace(/\bLGs\b/g, 'Letters of Guarantee');
+          .replace(/\bWORM-audited\b/gi, 'tamper-proof')
+          .replace(/\bCFOs\b/g, 'Chief Financial Officers')
+          .replace(/\bLGs\b/g, 'Letters of Guarantee');
 
       const utter = new SpeechSynthesisUtterance(cleanedText);
       utter.lang = ar ? 'ar-EG' : 'en-US';
@@ -1549,15 +1549,13 @@ export default function InteractivePlatformShowcase({
       ref={rootRef}
       dir={dir}
       style={{ fontFamily }}
-      className={`w-full ${
-        isFullScreen
-          ? `fixed inset-0 z-50 h-screen w-screen overflow-hidden flex flex-col ${
-              view === 'stage' ? 'bg-[#0b1120]' : 'bg-slate-50'
-            }`
+      className={`w-full ${isFullScreen
+          ? `fixed inset-0 z-50 h-screen w-screen overflow-hidden flex flex-col ${view === 'stage' ? 'bg-[#0b1120]' : 'bg-slate-50'
+          }`
           : embedded
-          ? 'py-6 bg-slate-50 rounded-3xl border border-slate-200/80'
-          : 'min-h-[calc(100vh-44px)] bg-slate-50'
-      }`}
+            ? 'py-6 bg-slate-50 rounded-3xl border border-slate-200/80'
+            : 'min-h-[calc(100vh-44px)] bg-slate-50'
+        }`}
     >
       {/* ═══════ DOCKED SIDE-PUSH FLEX SHELL (SQUEEZES PAGE CLEANLY ON DESKTOP) ═══════ */}
       <div
@@ -1568,134 +1566,242 @@ export default function InteractivePlatformShowcase({
         }
       >
         <div
-          className={`flex-1 min-w-0 transition-all duration-200 ${
-            isFullScreen ? 'flex flex-col h-full overflow-hidden' : ''
-          }`}
+          className={`flex-1 min-w-0 transition-all duration-200 ${isFullScreen ? 'flex flex-col h-full overflow-hidden' : ''
+            }`}
         >
-      {/* ═══════ UNIFIED EXECUTIVE HERO & STAGE TOP BAR ═══════ */}
-      <div className="bg-gradient-to-r from-[#11192e] via-[#1b2848] to-[#0f172a] text-white border-b border-slate-800 shrink-0">
-        <div
-          className={`${
-            isFullScreen && view === 'stage'
-              ? 'w-full px-3 h-9 flex items-center'
-              : `max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-7 ${
-                  view === 'stage' ? 'py-2' : 'py-4 lg:py-5'
-                }`
-          }`}
-        >
-          {view === 'tree' ? (
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 w-full">
-              <div className="max-w-4xl">
-                <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-400/25">
-                    <Sparkles className="w-3 h-3 text-amber-300" />
-                    {isAr
-                      ? 'تجربة تفاعلية لصنّاع القرار · شاشات فعلية'
-                      : 'Executive Product Experience · Real System Screens'}
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
-                    {isAr ? 'بدون تسجيل مسبق' : 'Ungated · Instant Access'}
-                  </span>
-                </div>
-                <h1 className="text-xl sm:text-2xl lg:text-[25px] font-extrabold tracking-tight text-white leading-snug">
-                  {isAr
-                    ? 'تحكم شامل بالخزانة — القيمة في دقيقة، والتفاصيل عند الطلب'
-                    : 'Corporate Treasury Control — Value in 65s, Depth on Demand'}
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-                  {isAr
-                    ? 'شاهد عرض المنصة أو قصة أي وحدة صوتياً، ثم جرّب المسارات خطوة بخطوة.'
-                    : 'Watch the 65s overview or any voiced module story, then try step-by-step workflows.'}
-                </p>
-              </div>
-
-              {/* Hero Right Controls: 65s Platform Overview CTA + Language Switcher */}
-              <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center shrink-0">
-                <button
-                  type="button"
-                  onMouseEnter={() => preloadStoryShots('platform_intro')}
-                  onClick={() => openStory('platform_intro', 0, true)}
-                  className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-600/30 border border-blue-400/40 transition-all cursor-pointer group"
-                >
-                  <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <Play className="w-3 h-3 fill-current text-white" />
-                  </span>
-                  <div className="flex flex-col text-start leading-tight">
-                    <span>
-                      {isAr ? 'شاهد عرض المنصة الكامل' : 'Watch Platform Overview'}
-                    </span>
-                    <span className="text-[10px] font-semibold text-blue-200">
-                      {isAr ? '٦٥ ثانية · ٤ وحدات بالصوت والصورة' : '65 sec · All 4 Modules with Voice'}
-                    </span>
+          {/* ═══════ UNIFIED EXECUTIVE HERO & STAGE TOP BAR ═══════ */}
+          <div className="bg-gradient-to-r from-[#11192e] via-[#1b2848] to-[#0f172a] text-white border-b border-slate-800 shrink-0">
+            <div
+              className={`${isFullScreen && view === 'stage'
+                  ? 'w-full px-3 h-9 flex items-center'
+                  : `max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-7 ${view === 'stage' ? 'py-2' : 'py-4 lg:py-5'
+                  }`
+                }`}
+            >
+              {view === 'tree' ? (
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 w-full">
+                  <div className="max-w-4xl">
+                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-400/25">
+                        <Sparkles className="w-3 h-3 text-amber-300" />
+                        {isAr
+                          ? 'تجربة تفاعلية لصنّاع القرار · شاشات فعلية'
+                          : 'Executive Product Experience · Real System Screens'}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+                        {isAr ? 'بدون تسجيل مسبق' : 'Ungated · Instant Access'}
+                      </span>
+                    </div>
+                    <h1 className="text-xl sm:text-2xl lg:text-[25px] font-extrabold tracking-tight text-white leading-snug">
+                      {isAr
+                        ? 'تحكم شامل بالخزانة — القيمة في دقيقة، والتفاصيل عند الطلب'
+                        : 'Corporate Treasury Control — Value in 65s, Depth on Demand'}
+                    </h1>
+                    <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                      {isAr
+                        ? 'شاهد عرض المنصة أو قصة أي وحدة صوتياً، ثم جرّب المسارات خطوة بخطوة.'
+                        : 'Watch the 65s overview or any voiced module story, then try step-by-step workflows.'}
+                    </p>
                   </div>
-                </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleExpertOpenChange(!expertChatOpen)}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition-all cursor-pointer ${
-                    expertChatOpen
-                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-400 shadow-md shadow-emerald-950/30'
-                      : 'bg-slate-900/90 hover:bg-slate-800 text-white border-slate-600/90 hover:border-blue-400/60'
-                  }`}
-                >
-                  <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span>
-                    {expertChatOpen
-                      ? isAr
-                        ? 'إخفاء خبير Grow الذكي'
-                        : 'Hide Grow AI'
-                      : isAr
-                      ? 'اسأل خبير Grow الذكي'
-                      : 'Ask Grow AI'}
-                  </span>
-                </button>
+                  {/* Hero Right Controls: 65s Platform Overview CTA + Language Switcher */}
+                  <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center shrink-0">
+                    <button
+                      type="button"
+                      onMouseEnter={() => preloadStoryShots('platform_intro')}
+                      onClick={() => openStory('platform_intro', 0, true)}
+                      className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-600/30 border border-blue-400/40 transition-all cursor-pointer group"
+                    >
+                      <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Play className="w-3 h-3 fill-current text-white" />
+                      </span>
+                      <div className="flex flex-col text-start leading-tight">
+                        <span>
+                          {isAr ? 'شاهد عرض المنصة الكامل' : 'Watch Platform Overview'}
+                        </span>
+                        <span className="text-[10px] font-semibold text-blue-200">
+                          {isAr ? '٦٥ ثانية · ٤ وحدات بالصوت والصورة' : '65 sec · All 4 Modules with Voice'}
+                        </span>
+                      </div>
+                    </button>
 
-                {/* Language Switcher */}
-                <div className="inline-flex items-center rounded-xl bg-slate-900/90 p-1 border border-slate-700">
-                  <button
-                    type="button"
-                    onClick={() => setLang('en')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      !isAr ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    English
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLang('ar')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      isAr ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
-                    }`}
-                    style={{ fontFamily: "'Cairo', sans-serif" }}
-                  >
-                    العربية
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExpertOpenChange(!expertChatOpen)}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition-all cursor-pointer ${expertChatOpen
+                          ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-400 shadow-md shadow-emerald-950/30'
+                          : 'bg-slate-900/90 hover:bg-slate-800 text-white border-slate-600/90 hover:border-blue-400/60'
+                        }`}
+                    >
+                      <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+                      <span>
+                        {expertChatOpen
+                          ? isAr
+                            ? 'إخفاء خبير Grow الذكي'
+                            : 'Hide Grow AI'
+                          : isAr
+                            ? 'اسأل خبير Grow الذكي'
+                            : 'Ask Grow AI'}
+                      </span>
+                    </button>
+
+                    {/* Language Switcher */}
+                    <div className="inline-flex items-center rounded-xl bg-slate-900/90 p-1 border border-slate-700">
+                      <button
+                        type="button"
+                        onClick={() => setLang('en')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${!isAr ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
+                          }`}
+                      >
+                        English
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLang('ar')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${isAr ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
+                          }`}
+                        style={{ fontFamily: "'Cairo', sans-serif" }}
+                      >
+                        العربية
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          ) : (
-            /* Clean Stage Toolbar: 1-Tap Module Switcher + Sub-Tours + AI & Lang */
-            <div className="flex flex-col gap-2 w-full">
-              <div className="flex items-center justify-between gap-2 w-full">
-                <div className="flex items-center gap-2 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      stopVoice();
-                      setView('tree');
-                      setSideTab('guide');
-                    }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all shrink-0 cursor-pointer"
-                  >
-                    <Layers className="w-3.5 h-3.5 text-blue-300" />
-                    <span>{isAr ? 'كل الجولات (١٥)' : 'All 15 Tours'}</span>
-                  </button>
+              ) : (
+                /* Clean Stage Toolbar: 1-Tap Module Switcher + Sub-Tours + AI & Lang */
+                <div className="flex flex-col gap-2 w-full">
+                  <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          stopVoice();
+                          setView('tree');
+                          setSideTab('guide');
+                        }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all shrink-0 cursor-pointer"
+                      >
+                        <Layers className="w-3.5 h-3.5 text-blue-300" />
+                        <span>{isAr ? 'كل الجولات (١٥)' : 'All 15 Tours'}</span>
+                      </button>
 
-                  {/* 1-Tap 4-Module Switcher (Desktop Inline) */}
+                      {/* 1-Tap 4-Module Switcher (Desktop Inline) */}
+                      {!isFullScreen && (
+                        <div className="hidden lg:inline-flex items-center gap-1 p-0.5 rounded-lg bg-slate-950/70 border border-white/10 shrink-0">
+                          {['reconciliation', 'custody', 'issuance', 'quotations'].map((mId) => {
+                            const flag = MODULE_FLAGSHIP_TOURS[mId];
+                            const isActiveMod = activeStageModule?.id === mId;
+                            return (
+                              <button
+                                key={mId}
+                                type="button"
+                                onMouseEnter={() => preloadBranchFirstShot(flag.branchId)}
+                                onClick={() => openBranchById(mId, flag.branchId, flag.stepIdx)}
+                                className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${isActiveMod
+                                    ? 'bg-blue-600 text-white shadow-sm'
+                                    : 'text-slate-300 hover:text-white hover:bg-white/10'
+                                  }`}
+                              >
+                                {isAr ? flag.shortAr : flag.shortEn}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      {isFullScreen && (
+                        <button
+                          type="button"
+                          onClick={() => setHideNotesInFullScreen((v) => !v)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-white/10 text-slate-200 border border-white/15 hover:bg-white/20 transition-all"
+                        >
+                          {hideNotesInFullScreen ? (
+                            <PanelLeftOpen className="w-3.5 h-3.5" />
+                          ) : (
+                            <PanelLeftClose className="w-3.5 h-3.5" />
+                          )}
+                          <span className="hidden sm:inline">
+                            {hideNotesInFullScreen
+                              ? isAr
+                                ? 'إظهار الشرح'
+                                : 'Show Notes'
+                              : isAr
+                                ? 'إخفاء الشرح'
+                                : 'Hide Notes'}
+                          </span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={toggleFullScreen}
+                        className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-bold border transition-all ${isFullScreen
+                            ? 'bg-amber-500 text-slate-950 border-amber-400 hover:bg-amber-400'
+                            : 'bg-blue-600/90 text-white border-blue-400/40 hover:bg-blue-500 shadow-xs'
+                          }`}
+                      >
+                        {isFullScreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                        <span>
+                          {isFullScreen
+                            ? isAr
+                              ? 'إنهاء ملء الشاشة'
+                              : 'Exit Full Screen'
+                            : isAr
+                              ? 'ملء الشاشة'
+                              : 'Full Screen'}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleExpertOpenChange(!expertChatOpen)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${expertChatOpen
+                            ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                            : 'bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border-emerald-400/35'
+                          }`}
+                        title={isAr ? 'اسأل خبير Grow الذكي' : 'Ask Grow AI Product Expert'}
+                      >
+                        <Sparkles className={`w-3 h-3 ${expertChatOpen ? 'text-slate-950' : 'text-amber-300'}`} />
+                        <span>{isAr ? 'اسأل الذكي' : 'Ask AI'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setCurrentStepIdx(0)}
+                        className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+                        title={isAr ? 'إعادة من الخطوة الأولى' : 'Restart tour'}
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+
+                      {/* Language Switcher */}
+                      <div className="inline-flex items-center rounded-lg bg-slate-900/90 p-0.5 border border-slate-700">
+                        <button
+                          type="button"
+                          onClick={() => setLang('en')}
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-bold transition-all ${!isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
+                            }`}
+                        >
+                          EN
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLang('ar')}
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-bold transition-all ${isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
+                            }`}
+                          style={{ fontFamily: "'Cairo', sans-serif" }}
+                        >
+                          عربي
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Mobile & Tablet 1-Tap Module Switcher Row */}
                   {!isFullScreen && (
-                    <div className="hidden lg:inline-flex items-center gap-1 p-0.5 rounded-lg bg-slate-950/70 border border-white/10 shrink-0">
+                    <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto pb-0.5">
                       {['reconciliation', 'custody', 'issuance', 'quotations'].map((mId) => {
                         const flag = MODULE_FLAGSHIP_TOURS[mId];
                         const isActiveMod = activeStageModule?.id === mId;
@@ -1703,13 +1809,11 @@ export default function InteractivePlatformShowcase({
                           <button
                             key={mId}
                             type="button"
-                            onMouseEnter={() => preloadBranchFirstShot(flag.branchId)}
                             onClick={() => openBranchById(mId, flag.branchId, flag.stepIdx)}
-                            className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                              isActiveMod
+                            className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${isActiveMod
                                 ? 'bg-blue-600 text-white shadow-sm'
-                                : 'text-slate-300 hover:text-white hover:bg-white/10'
-                            }`}
+                                : 'bg-white/10 text-slate-300 hover:text-white'
+                              }`}
                           >
                             {isAr ? flag.shortAr : flag.shortEn}
                           </button>
@@ -1718,1055 +1822,960 @@ export default function InteractivePlatformShowcase({
                     </div>
                   )}
                 </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                {isFullScreen && (
-                  <button
-                    type="button"
-                    onClick={() => setHideNotesInFullScreen((v) => !v)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-white/10 text-slate-200 border border-white/15 hover:bg-white/20 transition-all"
-                  >
-                    {hideNotesInFullScreen ? (
-                      <PanelLeftOpen className="w-3.5 h-3.5" />
-                    ) : (
-                      <PanelLeftClose className="w-3.5 h-3.5" />
-                    )}
-                    <span>
-                      {hideNotesInFullScreen
-                        ? isAr
-                          ? 'إظهار الشرح'
-                          : 'Show Notes'
-                        : isAr
-                        ? 'إخفاء الشرح'
-                        : 'Hide Notes'}
-                    </span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={toggleFullScreen}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-bold border transition-all ${
-                    isFullScreen
-                      ? 'bg-amber-500 text-slate-950 border-amber-400 hover:bg-amber-400'
-                      : 'bg-blue-600/90 text-white border-blue-400/40 hover:bg-blue-500 shadow-xs'
-                  }`}
-                >
-                  {isFullScreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                  <span>
-                    {isFullScreen
-                      ? isAr
-                        ? 'إنهاء ملء الشاشة'
-                        : 'Exit Full Screen'
-                      : isAr
-                      ? 'ملء الشاشة'
-                      : 'Full Screen'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleExpertOpenChange(!expertChatOpen)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
-                    expertChatOpen
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                      : 'bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border-emerald-400/35'
-                  }`}
-                  title={isAr ? 'اسأل خبير Grow الذكي' : 'Ask Grow AI Product Expert'}
-                >
-                  <Sparkles className={`w-3 h-3 ${expertChatOpen ? 'text-slate-950' : 'text-amber-300'}`} />
-                  <span>{isAr ? 'اسأل الذكي' : 'Ask AI'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setCurrentStepIdx(0)}
-                  className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
-                  title={isAr ? 'إعادة من الخطوة الأولى' : 'Restart tour'}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Language Switcher */}
-                <div className="inline-flex items-center rounded-lg bg-slate-900/90 p-0.5 border border-slate-700">
-                  <button
-                    type="button"
-                    onClick={() => setLang('en')}
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold transition-all ${
-                      !isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    EN
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLang('ar')}
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold transition-all ${
-                      isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
-                    }`}
-                    style={{ fontFamily: "'Cairo', sans-serif" }}
-                  >
-                    عربي
-                  </button>
-                </div>
-              </div>
-              </div>
-
-              {/* Mobile & Tablet 1-Tap Module Switcher Row */}
-              {!isFullScreen && (
-                <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto pb-0.5">
-                  {['reconciliation', 'custody', 'issuance', 'quotations'].map((mId) => {
-                    const flag = MODULE_FLAGSHIP_TOURS[mId];
-                    const isActiveMod = activeStageModule?.id === mId;
-                    return (
-                      <button
-                        key={mId}
-                        type="button"
-                        onClick={() => openBranchById(mId, flag.branchId, flag.stepIdx)}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
-                          isActiveMod
-                            ? 'bg-blue-600 text-white shadow-sm'
-                            : 'bg-white/10 text-slate-300 hover:text-white'
-                        }`}
-                      >
-                        {isAr ? flag.shortAr : flag.shortEn}
-                      </button>
-                    );
-                  })}
-                </div>
               )}
             </div>
-          )}
-        </div>
-      </div>
+          </div>
 
-      {/* ═══════ VIEW 1: CALM PROGRESSIVE-DISCLOSURE 4-MODULE SHOWROOM ═══════ */}
-      {view === 'tree' && (
-        <div
-          className={`max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-7 py-5 lg:py-6 w-full space-y-5 ${
-            isFullScreen ? 'flex-1 overflow-y-auto' : ''
-          }`}
-        >
-          {/* Compact Cross-Platform Governance & Security Foundation Strip */}
-          <div className="w-full text-center">
-            <div className="inline-flex flex-wrap items-center justify-center gap-2.5 bg-white rounded-2xl px-4 py-2 shadow-2xs border border-slate-200/90">
-              <button
-                type="button"
-                onClick={() => openFoundationBrief('governance', false)}
-                className="flex items-center gap-2 group text-start cursor-pointer"
-                title={
-                  isAr
-                    ? 'استعرض أساسيات الحوكمة والأمان وإدارة المجموعات'
-                    : 'Explore Platform Governance, Security & Enterprise Foundation'
-                }
+          {/* ═══════ VIEW 1: CALM PROGRESSIVE-DISCLOSURE 4-MODULE SHOWROOM ═══════ */}
+          {view === 'tree' && (
+            <div
+              className={`max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-7 py-5 lg:py-6 w-full space-y-5 ${isFullScreen ? 'flex-1 overflow-y-auto' : ''
+                }`}
+            >
+              {/* Compact Cross-Platform Governance & Security Foundation Strip */}
+              <div className="w-full text-center">
+                <div className="inline-flex flex-wrap items-center justify-center gap-2.5 bg-white rounded-2xl px-4 py-2 shadow-2xs border border-slate-200/90">
+                  <button
+                    type="button"
+                    onClick={() => openFoundationBrief('governance', false)}
+                    className="flex items-center gap-2 group text-start cursor-pointer"
+                    title={
+                      isAr
+                        ? 'استعرض أساسيات الحوكمة والأمان وإدارة المجموعات'
+                        : 'Explore Platform Governance, Security & Enterprise Foundation'
+                    }
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-[#1e2a4a] group-hover:bg-blue-700 transition-colors text-white flex items-center justify-center font-extrabold text-xs shrink-0">
+                      G
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-blue-700 transition-colors leading-tight">
+                        {isAr ? 'أساسيات الحوكمة والأمان المشتركة' : 'Enterprise Governance & Security Foundation'}
+                      </span>
+                      <span className="text-[10px] text-blue-600 font-semibold leading-tight">
+                        {isAr ? 'تعمل تلقائياً عبر الوحدات الأربع ←' : 'Built into all 4 modules · Click any pillar →'}
+                      </span>
+                    </div>
+                  </button>
+
+                  <span className="hidden md:inline text-slate-300">|</span>
+
+                  <div className="flex flex-wrap justify-center gap-1.5">
+                    {PLATFORM_FOUNDATION_PILLARS.map((p) => {
+                      const PillarIcon = FOUNDATION_ICONS[p.iconKey] || Shield;
+                      return (
+                        <div
+                          key={p.id}
+                          className="inline-flex items-center rounded-full text-[11px] font-bold bg-slate-100/90 hover:bg-blue-50 text-slate-700 hover:text-blue-800 border border-slate-200/90 hover:border-blue-300 transition-all shadow-2xs overflow-hidden"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => openFoundationBrief(p.id, false)}
+                            className="inline-flex items-center gap-1.5 ps-2.5 pe-1.5 py-1 cursor-pointer"
+                          >
+                            <PillarIcon className="w-3 h-3 text-blue-600 shrink-0" />
+                            <span>{isAr ? p.shortAr : p.shortEn}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openFoundationBrief(p.id, true)}
+                            className="pe-2.5 ps-1 py-1 text-slate-400 hover:text-blue-700 cursor-pointer transition-colors"
+                            title={isAr ? 'استمع للشرح مباشرة' : 'Listen directly'}
+                          >
+                            <Volume2 className="w-3 h-3 shrink-0" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* 4 Equal-Height Visual Module Cards (With Real Screen Previews & 1-Click Live Launch!) */}
+              <div
+                className={`grid grid-cols-1 md:grid-cols-2 ${expertChatOpen ? '2xl:grid-cols-4' : 'lg:grid-cols-4'
+                  } gap-4 lg:gap-5 items-stretch`}
               >
-                <div className="w-7 h-7 rounded-lg bg-[#1e2a4a] group-hover:bg-blue-700 transition-colors text-white flex items-center justify-center font-extrabold text-xs shrink-0">
-                  G
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-blue-700 transition-colors leading-tight">
-                    {isAr ? 'أساسيات الحوكمة والأمان المشتركة' : 'Enterprise Governance & Security Foundation'}
-                  </span>
-                  <span className="text-[10px] text-blue-600 font-semibold leading-tight">
-                    {isAr ? 'تعمل تلقائياً عبر الوحدات الأربع ←' : 'Built into all 4 modules · Click any pillar →'}
-                  </span>
-                </div>
-              </button>
+                {PLATFORM_MODULES.map((mod) => {
+                  const IconComp = MODULE_ICONS[mod.id] || Layers;
+                  const style = ACCENT_STYLES[mod.accent] || ACCENT_STYLES.blue;
+                  const moduleTopicCount = mod.branches.length;
+                  const isExpanded = expandedModuleId === mod.id;
+                  const bullets = (isAr ? mod.cardBulletsAr : mod.cardBulletsEn) || [];
+                  const flagTour = MODULE_FLAGSHIP_TOURS[mod.id] || {
+                    branchId: mod.branches[0]?.id,
+                    stepIdx: 0,
+                  };
+                  const thumbSrc = MODULE_THUMBNAILS[mod.id];
 
-              <span className="hidden md:inline text-slate-300">|</span>
-
-              <div className="flex flex-wrap justify-center gap-1.5">
-                {PLATFORM_FOUNDATION_PILLARS.map((p) => {
-                  const PillarIcon = FOUNDATION_ICONS[p.iconKey] || Shield;
                   return (
                     <div
-                      key={p.id}
-                      className="inline-flex items-center rounded-full text-[11px] font-bold bg-slate-100/90 hover:bg-blue-50 text-slate-700 hover:text-blue-800 border border-slate-200/90 hover:border-blue-300 transition-all shadow-2xs overflow-hidden"
+                      key={mod.id}
+                      className={`relative bg-white rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col h-full ${isExpanded
+                          ? style.activeTrunk
+                          : `${style.trunkBorder} shadow-sm hover:shadow-md`
+                        }`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => openFoundationBrief(p.id, false)}
-                        className="inline-flex items-center gap-1.5 ps-2.5 pe-1.5 py-1 cursor-pointer"
-                      >
-                        <PillarIcon className="w-3 h-3 text-blue-600 shrink-0" />
-                        <span>{isAr ? p.shortAr : p.shortEn}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openFoundationBrief(p.id, true)}
-                        className="pe-2.5 ps-1 py-1 text-slate-400 hover:text-blue-700 cursor-pointer transition-colors"
-                        title={isAr ? 'استمع للشرح مباشرة' : 'Listen directly'}
-                      >
-                        <Volume2 className="w-3 h-3 shrink-0" />
-                      </button>
+                      {/* Real Product Screen Preview Header */}
+                      {thumbSrc && (
+                        <button
+                          type="button"
+                          onMouseEnter={() => preloadBranchFirstShot(flagTour.branchId)}
+                          onClick={() => openBranchById(mod.id, flagTour.branchId, flagTour.stepIdx)}
+                          className="relative w-full h-36 bg-slate-900 overflow-hidden border-b border-slate-100 group cursor-pointer text-start shrink-0"
+                        >
+                          <img
+                            src={thumbSrc}
+                            alt={mod.titleEn}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
+                          />
+                          <div className="absolute inset-0 bg-slate-950/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white shadow-lg">
+                              <MousePointerClick className="w-3.5 h-3.5" />
+                              <span>{isAr ? 'جرّب الشاشة الآن' : 'Try Live Screen'}</span>
+                            </span>
+                          </div>
+                        </button>
+                      )}
+
+                      <div className="p-4 sm:p-5 flex flex-col flex-1">
+                        {/* Top Meta Row */}
+                        <div className="flex items-center justify-between gap-2 mb-2.5">
+                          <span className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${style.pill}`}>
+                            {isAr ? mod.badgeAr : mod.badgeEn}
+                          </span>
+                          <div className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-sm shrink-0 ${style.iconBg}`}>
+                            <IconComp className="w-4 h-4" />
+                          </div>
+                        </div>
+
+                        <h2 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                          {isAr ? mod.titleAr : mod.titleEn}
+                        </h2>
+                        <p className={`text-xs font-bold mt-0.5 ${style.iconText}`}>
+                          {isAr ? mod.subtitleAr : mod.subtitleEn}
+                        </p>
+
+                        <div className="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
+                          {bullets.map((bText, i) => (
+                            <div key={i} className="flex items-start gap-2 text-xs font-semibold text-slate-700 leading-snug">
+                              <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${style.iconText}`} />
+                              <span>{bText}</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Pinned Bottom Action Stack: 1-Click Live Screen Primary + Story / All Tours */}
+                        <div className="mt-auto pt-4 space-y-2">
+                          <button
+                            type="button"
+                            onMouseEnter={() => preloadBranchFirstShot(flagTour.branchId)}
+                            onClick={() => openBranchById(mod.id, flagTour.branchId, flagTour.stepIdx)}
+                            className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer ${style.liveBtn}`}
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <MousePointerClick className="w-3.5 h-3.5 shrink-0" />
+                              <span>
+                                {isAr ? 'جرّب الشاشة التفاعلية' : 'Try Interactive Screen'}
+                              </span>
+                            </span>
+                            {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+                          </button>
+
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <button
+                              type="button"
+                              onMouseEnter={() => preloadStoryShots(mod.id)}
+                              onClick={() => openStory(mod.id, 0, true)}
+                              className={`flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${style.secondaryBtn}`}
+                            >
+                              <Volume2 className="w-3 h-3 shrink-0" />
+                              <span>{isAr ? 'ملخص ٧٥ ث' : '75s Audio'}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => toggleExpandModuleWorkflows(mod.id)}
+                              className={`flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${isExpanded ? style.activeSecondaryBtn : style.secondaryBtn
+                                }`}
+                            >
+                              <span>
+                                {isAr
+                                  ? `كل الجولات (${toArNum(moduleTopicCount)})`
+                                  : `All ${moduleTopicCount} Tours`}
+                              </span>
+                              {isExpanded ? (
+                                <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                              ) : (
+                                <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}
               </div>
-            </div>
-          </div>
 
-          {/* 4 Equal-Height Visual Module Cards (With Real Screen Previews & 1-Click Live Launch!) */}
-          <div
-            className={`grid grid-cols-1 md:grid-cols-2 ${
-              expertChatOpen ? '2xl:grid-cols-4' : 'lg:grid-cols-4'
-            } gap-4 lg:gap-5 items-stretch`}
-          >
-            {PLATFORM_MODULES.map((mod) => {
-              const IconComp = MODULE_ICONS[mod.id] || Layers;
-              const style = ACCENT_STYLES[mod.accent] || ACCENT_STYLES.blue;
-              const moduleTopicCount = mod.branches.length;
-              const isExpanded = expandedModuleId === mod.id;
-              const bullets = (isAr ? mod.cardBulletsAr : mod.cardBulletsEn) || [];
-              const flagTour = MODULE_FLAGSHIP_TOURS[mod.id] || {
-                branchId: mod.branches[0]?.id,
-                stepIdx: 0,
-              };
-              const thumbSrc = MODULE_THUMBNAILS[mod.id];
+              {/* ── PROGRESSIVE-DISCLOSURE HANDS-ON WORKFLOWS TRAY (Revealed On Demand!) ── */}
+              {expandedModuleObj && (() => {
+                const trayStyle = ACCENT_STYLES[expandedModuleObj.accent] || ACCENT_STYLES.blue;
+                const TrayIcon = MODULE_ICONS[expandedModuleObj.id] || Layers;
+                const firstBranch = expandedModuleObj.branches[0];
+                const colsClass =
+                  expandedModuleObj.branches.length === 3
+                    ? 'grid-cols-1 md:grid-cols-3'
+                    : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
 
-              return (
-                <div
-                  key={mod.id}
-                  className={`relative bg-white rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col h-full ${
-                    isExpanded
-                      ? style.activeTrunk
-                      : `${style.trunkBorder} shadow-sm hover:shadow-md`
-                  }`}
-                >
-                  {/* Real Product Screen Preview Header */}
-                  {thumbSrc && (
-                    <button
-                      type="button"
-                      onMouseEnter={() => preloadBranchFirstShot(flagTour.branchId)}
-                      onClick={() => openBranchById(mod.id, flagTour.branchId, flagTour.stepIdx)}
-                      className="relative w-full h-36 bg-slate-900 overflow-hidden border-b border-slate-100 group cursor-pointer text-start shrink-0"
-                    >
-                      <img
-                        src={thumbSrc}
-                        alt={mod.titleEn}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
-                      />
-                      <div className="absolute inset-0 bg-slate-950/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white shadow-lg">
-                          <MousePointerClick className="w-3.5 h-3.5" />
-                          <span>{isAr ? 'جرّب الشاشة الآن' : 'Try Live Screen'}</span>
-                        </span>
-                      </div>
-                    </button>
-                  )}
-
-                  <div className="p-4 sm:p-5 flex flex-col flex-1">
-                    {/* Top Meta Row */}
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <span className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${style.pill}`}>
-                        {isAr ? mod.badgeAr : mod.badgeEn}
-                      </span>
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-sm shrink-0 ${style.iconBg}`}>
-                        <IconComp className="w-4 h-4" />
-                      </div>
-                    </div>
-
-                    <h2 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
-                      {isAr ? mod.titleAr : mod.titleEn}
-                    </h2>
-                    <p className={`text-xs font-bold mt-0.5 ${style.iconText}`}>
-                      {isAr ? mod.subtitleAr : mod.subtitleEn}
-                    </p>
-
-                    <div className="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
-                      {bullets.map((bText, i) => (
-                        <div key={i} className="flex items-start gap-2 text-xs font-semibold text-slate-700 leading-snug">
-                          <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${style.iconText}`} />
-                          <span>{bText}</span>
+                return (
+                  <div
+                    ref={workflowTrayRef}
+                    className={`rounded-2xl border p-4 sm:p-5 shadow-md transition-all ${trayStyle.trayBg}`}
+                  >
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 mb-4 border-b border-slate-200/80">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0 ${trayStyle.iconBg}`}>
+                          <TrayIcon className="w-4 h-4" />
                         </div>
-                      ))}
-                    </div>
-
-                    {/* Pinned Bottom Action Stack: 1-Click Live Screen Primary + Story / All Tours */}
-                    <div className="mt-auto pt-4 space-y-2">
-                      <button
-                        type="button"
-                        onMouseEnter={() => preloadBranchFirstShot(flagTour.branchId)}
-                        onClick={() => openBranchById(mod.id, flagTour.branchId, flagTour.stepIdx)}
-                        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer ${style.liveBtn}`}
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <MousePointerClick className="w-3.5 h-3.5 shrink-0" />
-                          <span>
-                            {isAr ? 'جرّب الشاشة التفاعلية' : 'Try Interactive Screen'}
-                          </span>
-                        </span>
-                        {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-                      </button>
-
-                      <div className="grid grid-cols-2 gap-1.5">
-                        <button
-                          type="button"
-                          onMouseEnter={() => preloadStoryShots(mod.id)}
-                          onClick={() => openStory(mod.id, 0, true)}
-                          className={`flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${style.secondaryBtn}`}
-                        >
-                          <Volume2 className="w-3 h-3 shrink-0" />
-                          <span>{isAr ? 'ملخص ٧٥ ث' : '75s Audio'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => toggleExpandModuleWorkflows(mod.id)}
-                          className={`flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
-                            isExpanded ? style.activeSecondaryBtn : style.secondaryBtn
-                          }`}
-                        >
-                          <span>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border ${trayStyle.pill}`}>
+                              {isAr ? expandedModuleObj.badgeAr : expandedModuleObj.badgeEn}
+                            </span>
+                            <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
+                              {isAr
+                                ? `المسارات التفاعلية خطوة بخطوة · ${expandedModuleObj.titleAr}`
+                                : `Hands-On Interactive Workflows · ${expandedModuleObj.titleEn}`}
+                            </h3>
+                          </div>
+                          <p className="text-xs text-slate-600 mt-0.5">
                             {isAr
-                              ? `كل الجولات (${toArNum(moduleTopicCount)})`
-                              : `All ${moduleTopicCount} Tours`}
-                          </span>
-                          {isExpanded ? (
-                            <ChevronUp className="w-3.5 h-3.5 shrink-0" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-                          )}
+                              ? 'اضغط على أي مسار لتجربة شاشات النظام الفعلية والمستندات البنكية والشرح الصوتي.'
+                              : 'Select any workflow below to click through real system captures, sample bank PDFs, and guided audio.'}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Quick Module Switcher Pills + Full Guided Tour + Close */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="inline-flex flex-wrap items-center gap-1 bg-white/90 p-1 rounded-xl border border-slate-200/90">
+                          {PLATFORM_MODULES.map((m, idx) => {
+                            const active = m.id === expandedModuleObj.id;
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => setExpandedModuleId(m.id)}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${active
+                                    ? 'bg-slate-900 text-white shadow-2xs'
+                                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                                  }`}
+                              >
+                                {isAr ? `٠${toArNum(idx + 1)}` : `0${idx + 1}`} · {isAr ? m.titleAr : m.titleEn}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {firstBranch && (
+                          <button
+                            type="button"
+                            onClick={() => openBranch(firstBranch, expandedModuleObj)}
+                            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all ${trayStyle.liveBtn}`}
+                          >
+                            <Play className="w-3 h-3 fill-current" />
+                            <span>
+                              {isAr ? 'تشغيل كافة مسارات الوحدة بالتتابع' : 'Run Full Module Tour'}
+                            </span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => setExpandedModuleId(null)}
+                          className="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200 cursor-pointer"
+                          title={isAr ? 'إغلاق المسارات' : 'Close workflows'}
+                        >
+                          <X className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
 
-          {/* ── PROGRESSIVE-DISCLOSURE HANDS-ON WORKFLOWS TRAY (Revealed On Demand!) ── */}
-          {expandedModuleObj && (() => {
-            const trayStyle = ACCENT_STYLES[expandedModuleObj.accent] || ACCENT_STYLES.blue;
-            const TrayIcon = MODULE_ICONS[expandedModuleObj.id] || Layers;
-            const firstBranch = expandedModuleObj.branches[0];
-            const colsClass =
-              expandedModuleObj.branches.length === 3
-                ? 'grid-cols-1 md:grid-cols-3'
-                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
-
-            return (
-              <div
-                ref={workflowTrayRef}
-                className={`rounded-2xl border p-4 sm:p-5 shadow-md transition-all ${trayStyle.trayBg}`}
-              >
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 mb-4 border-b border-slate-200/80">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0 ${trayStyle.iconBg}`}>
-                      <TrayIcon className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className={`text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border ${trayStyle.pill}`}>
-                          {isAr ? expandedModuleObj.badgeAr : expandedModuleObj.badgeEn}
-                        </span>
-                        <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
-                          {isAr
-                            ? `المسارات التفاعلية خطوة بخطوة · ${expandedModuleObj.titleAr}`
-                            : `Hands-On Interactive Workflows · ${expandedModuleObj.titleEn}`}
-                        </h3>
-                      </div>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        {isAr
-                          ? 'اضغط على أي مسار لتجربة شاشات النظام الفعلية والمستندات البنكية والشرح الصوتي.'
-                          : 'Select any workflow below to click through real system captures, sample bank PDFs, and guided audio.'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Quick Module Switcher Pills + Full Guided Tour + Close */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex flex-wrap items-center gap-1 bg-white/90 p-1 rounded-xl border border-slate-200/90">
-                      {PLATFORM_MODULES.map((m, idx) => {
-                        const active = m.id === expandedModuleObj.id;
+                    {/* Horizontal Workflow Cards */}
+                    <div className={`grid ${colsClass} gap-3.5`}>
+                      {expandedModuleObj.branches.map((branch) => {
+                        const isLive = branch.status === 'live';
                         return (
                           <button
-                            key={m.id}
+                            key={branch.id}
                             type="button"
-                            onClick={() => setExpandedModuleId(m.id)}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
-                              active
-                                ? 'bg-slate-900 text-white shadow-2xs'
-                                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                            }`}
+                            onMouseEnter={() => preloadBranchFirstShot(branch.id)}
+                            onClick={() => openBranch(branch, expandedModuleObj)}
+                            className={`text-start rounded-xl p-3.5 border transition-all duration-150 cursor-pointer group flex flex-col justify-between h-full ${isLive
+                                ? trayStyle.liveCard
+                                : 'bg-white border-slate-200/90 hover:border-slate-300'
+                              }`}
                           >
-                            {isAr ? `٠${toArNum(idx + 1)}` : `0${idx + 1}`} · {isAr ? m.titleAr : m.titleEn}
+                            <div>
+                              <div className="flex items-center justify-between gap-2 mb-2">
+                                <span
+                                  className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md transition-colors ${isLive ? trayStyle.codeBadge : 'bg-slate-100 text-slate-500'
+                                    }`}
+                                >
+                                  {branch.code}
+                                </span>
+                                <span className="text-[11px] font-medium text-slate-500">
+                                  {isAr
+                                    ? branch.durationAr.replace(' خطوات تفاعلية', ' خطوات')
+                                    : branch.durationEn.replace(' Interactive Steps', ' Steps')}
+                                </span>
+                              </div>
+
+                              <h4 className={`text-xs sm:text-sm font-extrabold text-slate-900 ${trayStyle.hoverTitle} transition-colors leading-snug`}>
+                                {isAr ? branch.titleAr : branch.titleEn}
+                              </h4>
+
+                              <p className="text-[11.5px] text-slate-600 mt-1.5 leading-relaxed">
+                                {isAr ? branch.descAr : branch.descEn}
+                              </p>
+                            </div>
+
+                            <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold">
+                              <span className={trayStyle.iconText}>
+                                {isAr ? 'ابدأ التجربة التفاعلية' : 'Try Interactive Workflow'}
+                              </span>
+                              {isAr ? (
+                                <ArrowLeft className={`w-3.5 h-3.5 ${trayStyle.iconText} group-hover:-translate-x-0.5 transition-transform`} />
+                              ) : (
+                                <ArrowRight className={`w-3.5 h-3.5 ${trayStyle.iconText} group-hover:translate-x-0.5 transition-transform`} />
+                              )}
+                            </div>
                           </button>
                         );
                       })}
                     </div>
-
-                    {firstBranch && (
-                      <button
-                        type="button"
-                        onClick={() => openBranch(firstBranch, expandedModuleObj)}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all ${trayStyle.liveBtn}`}
-                      >
-                        <Play className="w-3 h-3 fill-current" />
-                        <span>
-                          {isAr ? 'تشغيل كافة مسارات الوحدة بالتتابع' : 'Run Full Module Tour'}
-                        </span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setExpandedModuleId(null)}
-                      className="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200 cursor-pointer"
-                      title={isAr ? 'إغلاق المسارات' : 'Close workflows'}
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
                   </div>
-                </div>
+                );
+              })()}
 
-                {/* Horizontal Workflow Cards */}
-                <div className={`grid ${colsClass} gap-3.5`}>
-                  {expandedModuleObj.branches.map((branch) => {
-                    const isLive = branch.status === 'live';
-                    return (
-                      <button
-                        key={branch.id}
-                        type="button"
-                        onMouseEnter={() => preloadBranchFirstShot(branch.id)}
-                        onClick={() => openBranch(branch, expandedModuleObj)}
-                        className={`text-start rounded-xl p-3.5 border transition-all duration-150 cursor-pointer group flex flex-col justify-between h-full ${
-                          isLive
-                            ? trayStyle.liveCard
-                            : 'bg-white border-slate-200/90 hover:border-slate-300'
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 mb-2">
-                            <span
-                              className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md transition-colors ${
-                                isLive ? trayStyle.codeBadge : 'bg-slate-100 text-slate-500'
-                              }`}
+              {/* Subtle Executive Conversion Footer Strip */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs">
+                <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="font-semibold">
+                    {isAr
+                      ? 'هل ترغب في رؤية المنصة على نماذج خطابات الضمان وكشوف البنوك الخاصة بشركتكم؟'
+                      : 'Want to see Grow running on your own guarantee templates, bank facilities, or statement formats?'}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleExpertOpenChange(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                    <span>{isAr ? 'لديك سيناريو خاص؟ اسأل Grow الذكي' : 'Specific scenario? Ask Grow AI'}</span>
+                  </button>
+                  <Link
+                    to={`/free-trial-register${expandedModuleId ? `?module=${expandedModuleId}` : ''}`}
+                    onClick={() =>
+                      trackPublicEvent('cta_click', {
+                        page: 'demo',
+                        path: '/demo',
+                        lang,
+                        metadata: { target: 'free_trial_click', source: 'demo_tree_footer', module_id: expandedModuleId || '' },
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition-colors"
+                  >
+                    <span>{isAr ? 'ابدأ تجربة مجانية بملفاتك' : 'Start Guided Free Trial'}</span>
+                    {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => openInlineBookModal('demo_tree_footer')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer"
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>{isAr ? 'احجز جلسة تنفيذية (٢٠ دقيقة)' : 'Book a 20-Min Walkthrough'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ═══════ VIEW 2: SIDE-BY-SIDE INTERACTIVE STAGE (SCREEN-FIRST ON MOBILE!) ═══════ */}
+          {view === 'stage' && activeNarrative && (
+            <div
+              dir={isFullScreen ? 'ltr' : dir}
+              className={
+                isFullScreen
+                  ? `flex-1 min-h-0 w-full relative flex items-center ${showSidePanel ? 'justify-end' : 'justify-center'
+                  } overflow-hidden bg-[#0b1120]`
+                  : 'max-w-[1840px] mx-auto px-3 sm:px-6 lg:px-7 py-2.5 w-full'
+              }
+            >
+              <div
+                className={
+                  isFullScreen
+                    ? 'contents'
+                    : 'flex flex-col-reverse lg:flex-row items-stretch lg:justify-center gap-4'
+                }
+              >
+                {/* ── SIDE-BY-SIDE GUIDE (NORMAL) OR FLOATING GLASS OVERLAY (FULL SCREEN) ── */}
+                {showSidePanel && (
+                  <aside
+                    dir={dir}
+                    style={{ fontFamily }}
+                    className={
+                      isFullScreen
+                        ? 'absolute top-2.5 bottom-2.5 left-2.5 w-[335px] max-w-[92vw] z-30 flex flex-col bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden'
+                        : 'w-full lg:w-[375px] xl:w-[410px] 2xl:w-[435px] shrink-0 flex flex-col bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden lg:max-h-[calc(100vh-98px)]'
+                    }
+                  >
+                    {/* Side Panel Top Tabs: Step Guide vs. Real Bank LG PDF */}
+                    <div className="flex items-center gap-1 bg-slate-100/90 p-1 border-b border-slate-200 shrink-0">
+                      <div className="grid grid-cols-2 flex-1 gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setSideTab('guide')}
+                          className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-extrabold transition-all ${sideTab === 'guide'
+                              ? 'bg-white text-slate-900 shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                          <BookOpen className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                          <span className="truncate">
+                            {isAr
+                              ? `شرح (${activeNarrative.step}/${totalSteps})`
+                              : `Guide (${activeNarrative.step}/${totalSteps})`}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setSideTab('pdf')}
+                          className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-extrabold transition-all relative ${sideTab === 'pdf'
+                              ? 'bg-amber-500 text-white shadow-xs'
+                              : 'text-amber-900 hover:bg-amber-100/60'
+                            }`}
+                        >
+                          <FileText className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">
+                            {isAr
+                              ? activeDocument?.tabLabelAr || 'أصل المستند'
+                              : activeDocument?.tabLabelEn || 'Bank PDF'}
+                          </span>
+                          {activeNarrative.suggestDocPreview && sideTab !== 'pdf' && (
+                            <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping shrink-0" />
+                          )}
+                        </button>
+                      </div>
+
+                      {isFullScreen && (
+                        <button
+                          type="button"
+                          onClick={() => setHideNotesInFullScreen(true)}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/80 transition-colors shrink-0"
+                          title={isAr ? 'إخفاء الشرح' : 'Hide Notes'}
+                        >
+                          <PanelLeftClose className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {sideTab === 'guide' ? (
+                      <>
+                        {/* ── TEXT-TO-VOICE READER BAR (Persistent Across Steps & Module Tours) ── */}
+                        <div className="px-3.5 py-2 bg-gradient-to-r from-slate-900 to-[#1e2a4a] text-white flex items-center justify-between gap-2 shrink-0">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={togglePlayPauseVoice}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${(voiceChannel === 'step' && speechState === 'playing') ||
+                                  stepAutoNextCountdown ||
+                                  autoRead
+                                  ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-xs'
+                                  : 'bg-blue-600 hover:bg-blue-500 text-white shadow-xs'
+                                }`}
                             >
-                              {branch.code}
+                              {(voiceChannel === 'step' && speechState === 'playing') || stepAutoNextCountdown ? (
+                                <>
+                                  <Pause className="w-3.5 h-3.5 fill-current" />
+                                  <span>
+                                    {stepAutoNextCountdown
+                                      ? isAr
+                                        ? 'التالي تلقائياً…'
+                                        : 'Next in 1.5s…'
+                                      : isAr
+                                        ? 'إيقاف مؤقت'
+                                        : 'Pause Voice'}
+                                  </span>
+                                </>
+                              ) : (
+                                <>
+                                  <Volume2 className="w-3.5 h-3.5" />
+                                  <span>
+                                    {voiceChannel === 'step' && speechState === 'paused'
+                                      ? isAr
+                                        ? 'استكمال'
+                                        : 'Resume'
+                                      : autoRead
+                                        ? isAr
+                                          ? 'الصوت مفعّل'
+                                          : 'Voice On'
+                                        : isAr
+                                          ? 'استمع للشرح'
+                                          : 'Read Notes'}
+                                  </span>
+                                </>
+                              )}
+                            </button>
+
+                            {(autoRead ||
+                              (voiceChannel === 'step' && speechState !== 'idle') ||
+                              stepAutoNextCountdown) && (
+                                <button
+                                  type="button"
+                                  onClick={turnOffStepVoice}
+                                  className="p-1.5 rounded-lg bg-white/10 hover:bg-rose-500/30 text-slate-200 hover:text-white transition-colors"
+                                  title={
+                                    isAr
+                                      ? 'إيقاف القراءة الصوتية التلقائية'
+                                      : 'Turn off voice reader'
+                                  }
+                                >
+                                  <VolumeX className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={cycleSpeechRate}
+                              className="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/10 hover:bg-white/20 text-slate-200"
+                              title={isAr ? 'سرعة القراءة الصوتية' : 'Voice playback speed'}
+                            >
+                              {speechRate}x
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = !stepAutoAdvance;
+                                stepAutoAdvanceRef.current = next;
+                                setStepAutoAdvance(next);
+                                if (!next) {
+                                  clearStepAutoTimer();
+                                }
+                              }}
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border transition-all ${stepAutoAdvance
+                                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                                  : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/15'
+                                }`}
+                              title={
+                                isAr
+                                  ? 'الانتقال التلقائي للخطوة والجولة التالية بعد انتهاء القراءة الصوتية'
+                                  : 'Automatically advance through steps and module tours (1.1 → 1.2 → …) when voice finishes'
+                              }
+                            >
+                              <Play className="w-2.5 h-2.5 fill-current" />
+                              <span>{isAr ? 'انتقال تلقائي' : 'Auto-Next'}</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* ── CURRENT STEP STORY & GUIDE NOTES ── */}
+                        <div className="px-4 py-3 flex-1 overflow-y-auto space-y-2.5">
+                          {/* Calm Sub-Workflow Switcher (Shows All Module Workflows Cleanly Inside Panel) */}
+                          {moduleLiveBranches.length > 1 && (
+                            <div className="pb-2 border-b border-slate-100 flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold text-slate-500 truncate">
+                                {isAr ? activeBranchObj?.titleAr : activeBranchObj?.titleEn}
+                              </span>
+                              <div className="inline-flex items-center gap-1 shrink-0">
+                                {moduleLiveBranches.map((b) => {
+                                  const isCurrent = b.id === activeBranchId;
+                                  return (
+                                    <button
+                                      key={b.id}
+                                      type="button"
+                                      onClick={() => openBranch(b, activeStageModule)}
+                                      title={isAr ? b.titleAr : b.titleEn}
+                                      className={`px-2 py-0.5 rounded-md text-[11px] font-extrabold border transition-all cursor-pointer ${isCurrent
+                                          ? 'bg-slate-900 text-white border-slate-900'
+                                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-400'
+                                        }`}
+                                    >
+                                      {b.code}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${activeStageStyle.pill}`}>
+                              <Users className={`w-3 h-3 ${activeStageStyle.iconText}`} />
+                              {isAr ? activeNarrative.roleAr : activeNarrative.roleEn}
                             </span>
-                            <span className="text-[11px] font-medium text-slate-500">
+                            <span className="text-[11px] font-bold text-slate-400">
                               {isAr
-                                ? branch.durationAr.replace(' خطوات تفاعلية', ' خطوات')
-                                : branch.durationEn.replace(' Interactive Steps', ' Steps')}
+                                ? `خطوة ${activeNarrative.step} / ${totalSteps}`
+                                : `Step ${activeNarrative.step} / ${totalSteps}`}
                             </span>
                           </div>
 
-                          <h4 className={`text-xs sm:text-sm font-extrabold text-slate-900 ${trayStyle.hoverTitle} transition-colors leading-snug`}>
-                            {isAr ? branch.titleAr : branch.titleEn}
-                          </h4>
+                          <h3 className="text-[15px] sm:text-base font-extrabold text-slate-900 leading-snug">
+                            {isAr ? activeNarrative.headlineAr : activeNarrative.headlineEn}
+                          </h3>
 
-                          <p className="text-[11.5px] text-slate-600 mt-1.5 leading-relaxed">
-                            {isAr ? branch.descAr : branch.descEn}
+                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            {isAr ? activeNarrative.guideAr : activeNarrative.guideEn}
                           </p>
-                        </div>
 
-                        <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold">
-                          <span className={trayStyle.iconText}>
-                            {isAr ? 'ابدأ التجربة التفاعلية' : 'Try Interactive Workflow'}
-                          </span>
-                          {isAr ? (
-                            <ArrowLeft className={`w-3.5 h-3.5 ${trayStyle.iconText} group-hover:-translate-x-0.5 transition-transform`} />
-                          ) : (
-                            <ArrowRight className={`w-3.5 h-3.5 ${trayStyle.iconText} group-hover:translate-x-0.5 transition-transform`} />
+                          <div className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold ${activeStageStyle.actionBox}`}>
+                            <MousePointerClick className={`w-3.5 h-3.5 ${activeStageStyle.iconText} shrink-0 animate-bounce`} />
+                            <span>
+                              {isAr ? activeNarrative.actionLabelAr : activeNarrative.actionLabelEn}
+                            </span>
+                          </div>
+
+                          {/* Peak-Interest Inline Conversion Prompt on Final Step */}
+                          {currentStepIdx === totalSteps - 1 && (
+                            <div className="rounded-xl bg-slate-900 text-white p-3 flex items-center justify-between gap-2.5 shadow-sm">
+                              <span className="text-xs font-semibold leading-snug">
+                                {isAr
+                                  ? 'هل تود تجربتها على كشوف ونماذج شركتك؟'
+                                  : 'See this run on your own bank formats?'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => openInlineBookModal('stage_final_step')}
+                                className="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white shrink-0 cursor-pointer"
+                              >
+                                {isAr ? 'احجز ٢٠ د' : 'Book 20-Min Demo'}
+                              </button>
+                            </div>
                           )}
                         </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })()}
 
-          {/* Subtle Executive Conversion Footer Strip */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs">
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-              <span className="font-semibold">
-                {isAr
-                  ? 'هل ترغب في رؤية المنصة على نماذج خطابات الضمان وكشوف البنوك الخاصة بشركتكم؟'
-                  : 'Want to see Grow running on your own guarantee templates, bank facilities, or statement formats?'}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleExpertOpenChange(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                <span>{isAr ? 'لديك سيناريو خاص؟ اسأل Grow الذكي' : 'Specific scenario? Ask Grow AI'}</span>
-              </button>
-              <Link
-                to={`/free-trial-register${expandedModuleId ? `?module=${expandedModuleId}` : ''}`}
-                onClick={() =>
-                  trackPublicEvent('cta_click', {
-                    page: 'demo',
-                    path: '/demo',
-                    lang,
-                    metadata: { target: 'free_trial_click', source: 'demo_tree_footer', module_id: expandedModuleId || '' },
-                  })
-                }
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition-colors"
-              >
-                <span>{isAr ? 'ابدأ تجربة مجانية بملفاتك' : 'Start Guided Free Trial'}</span>
-                {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-              </Link>
-              <button
-                type="button"
-                onClick={() => openInlineBookModal('demo_tree_footer')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors cursor-pointer"
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>{isAr ? 'احجز جلسة تنفيذية (٢٠ دقيقة)' : 'Book a 20-Min Walkthrough'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ═══════ VIEW 2: SIDE-BY-SIDE INTERACTIVE STAGE (SCREEN-FIRST ON MOBILE!) ═══════ */}
-      {view === 'stage' && activeNarrative && (
-        <div
-          dir={isFullScreen ? 'ltr' : dir}
-          className={
-            isFullScreen
-              ? `flex-1 min-h-0 w-full relative flex items-center ${
-                  showSidePanel ? 'justify-end' : 'justify-center'
-                } overflow-hidden bg-[#0b1120]`
-              : 'max-w-[1840px] mx-auto px-3 sm:px-6 lg:px-7 py-2.5 w-full'
-          }
-        >
-          <div
-            className={
-              isFullScreen
-                ? 'contents'
-                : 'flex flex-col-reverse lg:flex-row items-stretch lg:justify-center gap-4'
-            }
-          >
-            {/* ── SIDE-BY-SIDE GUIDE (NORMAL) OR FLOATING GLASS OVERLAY (FULL SCREEN) ── */}
-            {showSidePanel && (
-              <aside
-                dir={dir}
-                style={{ fontFamily }}
-                className={
-                  isFullScreen
-                    ? 'absolute top-2.5 bottom-2.5 left-2.5 w-[335px] max-w-[92vw] z-30 flex flex-col bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden'
-                    : 'w-full lg:w-[375px] xl:w-[410px] 2xl:w-[435px] shrink-0 flex flex-col bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden lg:max-h-[calc(100vh-98px)]'
-                }
-              >
-                {/* Side Panel Top Tabs: Step Guide vs. Real Bank LG PDF */}
-                <div className="flex items-center gap-1 bg-slate-100/90 p-1 border-b border-slate-200 shrink-0">
-                  <div className="grid grid-cols-2 flex-1 gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setSideTab('guide')}
-                      className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-extrabold transition-all ${
-                        sideTab === 'guide'
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                      <span className="truncate">
-                        {isAr
-                          ? `شرح (${activeNarrative.step}/${totalSteps})`
-                          : `Guide (${activeNarrative.step}/${totalSteps})`}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSideTab('pdf')}
-                      className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-extrabold transition-all relative ${
-                        sideTab === 'pdf'
-                          ? 'bg-amber-500 text-white shadow-xs'
-                          : 'text-amber-900 hover:bg-amber-100/60'
-                      }`}
-                    >
-                      <FileText className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">
-                        {isAr
-                          ? activeDocument?.tabLabelAr || 'أصل المستند'
-                          : activeDocument?.tabLabelEn || 'Bank PDF'}
-                      </span>
-                      {activeNarrative.suggestDocPreview && sideTab !== 'pdf' && (
-                        <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping shrink-0" />
-                      )}
-                    </button>
-                  </div>
-
-                  {isFullScreen && (
-                    <button
-                      type="button"
-                      onClick={() => setHideNotesInFullScreen(true)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/80 transition-colors shrink-0"
-                      title={isAr ? 'إخفاء الشرح' : 'Hide Notes'}
-                    >
-                      <PanelLeftClose className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                {sideTab === 'guide' ? (
-                  <>
-                    {/* ── TEXT-TO-VOICE READER BAR (Persistent Across Steps & Module Tours) ── */}
-                    <div className="px-3.5 py-2 bg-gradient-to-r from-slate-900 to-[#1e2a4a] text-white flex items-center justify-between gap-2 shrink-0">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={togglePlayPauseVoice}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                            (voiceChannel === 'step' && speechState === 'playing') ||
-                            stepAutoNextCountdown ||
-                            autoRead
-                              ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-xs'
-                              : 'bg-blue-600 hover:bg-blue-500 text-white shadow-xs'
-                          }`}
-                        >
-                          {(voiceChannel === 'step' && speechState === 'playing') || stepAutoNextCountdown ? (
-                            <>
-                              <Pause className="w-3.5 h-3.5 fill-current" />
+                        {/* ── PINNED FOOTER: BACK / NEXT + 1-ROW STEP PROGRESS BAR ── */}
+                        <div className="px-3.5 py-2.5 bg-slate-50 border-t border-slate-200/90 space-y-2 shrink-0">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={handlePrevStep}
+                              disabled={currentStepIdx === 0}
+                              className="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                            >
+                              {isAr ? 'السابق' : 'Back'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleNextStep}
+                              className={`flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-extrabold shadow-xs transition-all ${activeStageStyle.liveBtn}`}
+                            >
                               <span>
-                                {stepAutoNextCountdown
-                                  ? isAr
-                                    ? 'التالي تلقائياً…'
-                                    : 'Next in 1.5s…'
+                                {currentStepIdx === totalSteps - 1
+                                  ? nextLiveBranch
+                                    ? isAr
+                                      ? `الجولة التالية (${nextLiveBranch.code})`
+                                      : `Next Tour (${nextLiveBranch.code})`
+                                    : isAr
+                                      ? 'العودة لكافة الوحدات'
+                                      : 'Back to All Modules'
                                   : isAr
-                                  ? 'إيقاف مؤقت'
-                                  : 'Pause Voice'}
+                                    ? 'الخطوة التالية'
+                                    : 'Next Step'}
                               </span>
-                            </>
-                          ) : (
-                            <>
-                              <Volume2 className="w-3.5 h-3.5" />
-                              <span>
-                                {voiceChannel === 'step' && speechState === 'paused'
-                                  ? isAr
-                                    ? 'استكمال'
-                                    : 'Resume'
-                                  : autoRead
-                                  ? isAr
-                                    ? 'الصوت مفعّل'
-                                    : 'Voice On'
-                                  : isAr
-                                  ? 'استمع للشرح'
-                                  : 'Read Notes'}
-                              </span>
-                            </>
-                          )}
-                        </button>
+                              {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
 
-                        {(autoRead ||
-                          (voiceChannel === 'step' && speechState !== 'idle') ||
-                          stepAutoNextCountdown) && (
-                          <button
-                            type="button"
-                            onClick={turnOffStepVoice}
-                            className="p-1.5 rounded-lg bg-white/10 hover:bg-rose-500/30 text-slate-200 hover:text-white transition-colors"
-                            title={
-                              isAr
-                                ? 'إيقاف القراءة الصوتية التلقائية'
-                                : 'Turn off voice reader'
-                            }
+                          <div
+                            className="grid gap-1"
+                            style={{
+                              gridTemplateColumns: `repeat(${Math.max(1, totalSteps)}, minmax(0, 1fr))`,
+                            }}
                           >
-                            <VolumeX className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={cycleSpeechRate}
-                          className="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/10 hover:bg-white/20 text-slate-200"
-                          title={isAr ? 'سرعة القراءة الصوتية' : 'Voice playback speed'}
-                        >
-                          {speechRate}x
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = !stepAutoAdvance;
-                            stepAutoAdvanceRef.current = next;
-                            setStepAutoAdvance(next);
-                            if (!next) {
-                              clearStepAutoTimer();
-                            }
-                          }}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border transition-all ${
-                            stepAutoAdvance
-                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-                              : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/15'
-                          }`}
-                          title={
-                            isAr
-                              ? 'الانتقال التلقائي للخطوة والجولة التالية بعد انتهاء القراءة الصوتية'
-                              : 'Automatically advance through steps and module tours (1.1 → 1.2 → …) when voice finishes'
-                          }
-                        >
-                          <Play className="w-2.5 h-2.5 fill-current" />
-                          <span>{isAr ? 'انتقال تلقائي' : 'Auto-Next'}</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* ── CURRENT STEP STORY & GUIDE NOTES ── */}
-                    <div className="px-4 py-3 flex-1 overflow-y-auto space-y-2.5">
-                      {/* Calm Sub-Workflow Switcher (Shows All Module Workflows Cleanly Inside Panel) */}
-                      {moduleLiveBranches.length > 1 && (
-                        <div className="pb-2 border-b border-slate-100 flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold text-slate-500 truncate">
-                            {isAr ? activeBranchObj?.titleAr : activeBranchObj?.titleEn}
-                          </span>
-                          <div className="inline-flex items-center gap-1 shrink-0">
-                            {moduleLiveBranches.map((b) => {
-                              const isCurrent = b.id === activeBranchId;
+                            {stepsNarrative.map((item, idx) => {
+                              const isActive = idx === currentStepIdx;
+                              const isDone = idx < currentStepIdx;
+                              const label = isAr ? item.shortTabAr : item.shortTabEn;
                               return (
                                 <button
-                                  key={b.id}
+                                  key={item.step}
                                   type="button"
-                                  onClick={() => openBranch(b, activeStageModule)}
-                                  title={isAr ? b.titleAr : b.titleEn}
-                                  className={`px-2 py-0.5 rounded-md text-[11px] font-extrabold border transition-all cursor-pointer ${
-                                    isCurrent
-                                      ? 'bg-slate-900 text-white border-slate-900'
-                                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-400'
-                                  }`}
+                                  onClick={() => setCurrentStepIdx(idx)}
+                                  title={label}
+                                  className={`h-7 rounded-lg text-[11px] font-extrabold border flex items-center justify-center gap-0.5 transition-all ${isActive
+                                      ? 'bg-[#1e2a4a] text-white border-[#1e2a4a] shadow-xs scale-[1.03]'
+                                      : isDone
+                                        ? activeStageStyle.doneStep
+                                        : 'bg-white text-slate-500 border-slate-200 hover:text-slate-800 hover:border-slate-300'
+                                    }`}
                                 >
-                                  {b.code}
+                                  {isDone ? <CheckCircle2 className={`w-3 h-3 ${activeStageStyle.iconText}`} /> : item.step}
                                 </button>
                               );
                             })}
                           </div>
                         </div>
-                      )}
+                      </>
+                    ) : (
+                      /* ── TAB 2: REAL CORPORATE / BANK PDF PREVIEW SIDE-BY-SIDE ── */
+                      <div className="flex-1 flex flex-col overflow-hidden">
+                        <div className="px-3.5 py-2 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 shrink-0">
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 truncate">
+                              {isAr
+                                ? activeDocument?.badgeAr || 'نموذج المستند البنكي للتجربة'
+                                : activeDocument?.badgeEn || 'Sample Bank Document'}
+                            </p>
+                            <p className="text-xs font-bold text-slate-900 truncate">
+                              {isAr
+                                ? activeDocument?.titleAr ||
+                                activeDocument?.titleEn ||
+                                'FNCB Performance LG · EGP 4,500,000'
+                                : activeDocument?.titleEn || 'FNCB Performance LG · EGP 4,500,000'}
+                            </p>
+                          </div>
+                          <a
+                            href={activeDocument?.pdfUrl || '/demo/docs/FNCB_Performance_LG_8840.pdf'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 shrink-0"
+                          >
+                            <span>{isAr ? 'فتح PDF' : 'Full PDF'}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${activeStageStyle.pill}`}>
-                          <Users className={`w-3 h-3 ${activeStageStyle.iconText}`} />
-                          {isAr ? activeNarrative.roleAr : activeNarrative.roleEn}
-                        </span>
-                        <span className="text-[11px] font-bold text-slate-400">
-                          {isAr
-                            ? `خطوة ${activeNarrative.step} / ${totalSteps}`
-                            : `Step ${activeNarrative.step} / ${totalSteps}`}
-                        </span>
-                      </div>
+                        <div className="p-2.5 bg-slate-100 flex-1 overflow-y-auto">
+                          <img
+                            src={
+                              activeDocument?.previewImageUrl ||
+                              '/demo/docs/FNCB_Performance_LG_8840_preview.png'
+                            }
+                            alt={activeDocument?.titleEn || 'Sample Corporate Banking Document'}
+                            className="w-full rounded-lg shadow-xs border border-slate-300 bg-white"
+                          />
+                        </div>
 
-                      <h3 className="text-[15px] sm:text-base font-extrabold text-slate-900 leading-snug">
-                        {isAr ? activeNarrative.headlineAr : activeNarrative.headlineEn}
-                      </h3>
-
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        {isAr ? activeNarrative.guideAr : activeNarrative.guideEn}
-                      </p>
-
-                      <div className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold ${activeStageStyle.actionBox}`}>
-                        <MousePointerClick className={`w-3.5 h-3.5 ${activeStageStyle.iconText} shrink-0 animate-bounce`} />
-                        <span>
-                          {isAr ? activeNarrative.actionLabelAr : activeNarrative.actionLabelEn}
-                        </span>
-                      </div>
-
-                      {/* Peak-Interest Inline Conversion Prompt on Final Step */}
-                      {currentStepIdx === totalSteps - 1 && (
-                        <div className="rounded-xl bg-slate-900 text-white p-3 flex items-center justify-between gap-2.5 shadow-sm">
-                          <span className="text-xs font-semibold leading-snug">
-                            {isAr
-                              ? 'هل تود تجربتها على كشوف ونماذج شركتك؟'
-                              : 'See this run on your own bank formats?'}
-                          </span>
+                        <div className="p-2.5 bg-white border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
                           <button
                             type="button"
-                            onClick={() => openInlineBookModal('stage_final_step')}
-                            className="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white shrink-0 cursor-pointer"
+                            onClick={() => setSideTab('guide')}
+                            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800"
                           >
-                            {isAr ? 'احجز ٢٠ د' : 'Book 20-Min Demo'}
+                            {isAr ? '← العودة للشرح' : '← Back to Notes'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleNextStep}
+                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white"
+                          >
+                            <span>{isAr ? 'الخطوة التالية' : 'Next Step'}</span>
+                            {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
                           </button>
                         </div>
+                      </div>
+                    )}
+                  </aside>
+                )}
+
+                {/* ── INTERACTIVE REAL SYSTEM SCREEN ── */}
+                <div
+                  className={
+                    isFullScreen
+                      ? 'h-full flex items-center justify-center'
+                      : 'flex-1 min-w-0 flex flex-col items-center justify-start'
+                  }
+                >
+                  <div
+                    dir="ltr"
+                    className={
+                      isFullScreen
+                        ? 'flex items-center justify-center'
+                        : 'w-full lg:w-[min(100%,calc((100vh-142px)*1.6))] bg-slate-900 rounded-2xl p-1.5 shadow-2xl border border-slate-800'
+                    }
+                  >
+                    {!isFullScreen && (
+                      <div className="flex items-center justify-between px-3 py-1.5 bg-slate-900 text-slate-300 text-xs">
+                        <div className="flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-rose-500/90" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/90" />
+                        </div>
+
+                        <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-800/90 text-slate-300 text-[11px] font-mono border border-slate-700/80 max-w-md truncate">
+                          <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
+                          <span className="truncate">
+                            {activeCapture?.url ||
+                              STEP_URLS[activeNarrative.step] ||
+                              'app.growbusinessdevelopment.com'}
+                          </span>
+                        </div>
+
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                          Real System Capture
+                        </span>
+                      </div>
+                    )}
+
+                    <div
+                      onClick={triggerScreenOutsideClick}
+                      className={`relative overflow-hidden bg-slate-100 select-none cursor-pointer ${isFullScreen ? 'shadow-2xl' : 'w-full rounded-xl'
+                        }`}
+                      style={
+                        isFullScreen
+                          ? {
+                            aspectRatio: '1440 / 900',
+                            height: 'min(calc(100vh - 37px), calc(100vw * 900 / 1440))',
+                          }
+                          : { aspectRatio: '1440 / 900' }
+                      }
+                    >
+                      {!isImageDecoded && (
+                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-slate-100/95">
+                          <div className="w-7 h-7 rounded-full border-2 border-slate-300 border-t-blue-600 animate-spin" />
+                          <span className="text-[11px] font-semibold text-slate-500">
+                            {isAr ? 'جاري تحميل شاشة النظام…' : 'Loading system screen…'}
+                          </span>
+                        </div>
                       )}
+
+                      {activeCapture?.image && (
+                        <img
+                          ref={stageImgRef}
+                          key={activeCapture.image}
+                          src={activeCapture.image}
+                          alt={activeNarrative.headlineEn}
+                          onLoad={(e) => finalizeShotReveal(e.currentTarget, activeCapture.image)}
+                          className={`w-full h-full object-contain block transition-opacity duration-150 ${isImageDecoded ? 'opacity-100' : 'opacity-0'
+                            }`}
+                          draggable={false}
+                        />
+                      )}
+
+                      {/* Interactive Hotspot Button — Strictly Hidden Until Screenshot Finishes Decoding */}
+                      <button
+                        key={`${activeBranchId}-${currentStepIdx}-${currentShotSrc}`}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleNextStep();
+                        }}
+                        style={{
+                          left: `${Math.max(0.5, hotspot.xPct - 0.6)}%`,
+                          top: `${Math.max(0.5, hotspot.yPct - 0.8)}%`,
+                          width: `${Math.min(98, hotspot.wPct + 1.2)}%`,
+                          height: `${Math.min(98, hotspot.hPct + 1.6)}%`,
+                        }}
+                        className={`absolute z-20 rounded-xl border-2 border-blue-500 bg-blue-500/10 hover:bg-blue-500/20 focus:outline-none group ${!isHotspotVisible
+                            ? 'opacity-0 scale-95 pointer-events-none'
+                            : nudgeHotspot
+                              ? 'transition-[opacity,transform,box-shadow] duration-200 opacity-100 ring-8 ring-amber-400/70 scale-105'
+                              : 'transition-[opacity,transform,box-shadow] duration-200 opacity-100 scale-100 ring-4 ring-blue-500/30 shadow-[0_0_25px_rgba(37,99,235,0.45)]'
+                          }`}
+                        aria-label={isAr ? activeNarrative.actionLabelAr : activeNarrative.actionLabelEn}
+                      >
+                        <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-85" />
+                          <span className="relative inline-flex rounded-full h-4 w-4 bg-blue-600 border-2 border-white" />
+                        </span>
+
+                        <div
+                          dir={dir}
+                          style={{ fontFamily }}
+                          className={`absolute ${placeTooltipAbove ? 'bottom-full mb-2' : 'top-full mt-2'
+                            } ${placeTooltipRightAligned
+                              ? 'right-0'
+                              : placeTooltipLeftAligned
+                                ? 'left-0'
+                                : 'left-1/2 -translate-x-1/2'
+                            } max-w-[82vw] sm:max-w-none whitespace-normal sm:whitespace-nowrap text-center sm:text-start px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#162038] text-white text-[11px] sm:text-xs font-bold shadow-xl border border-blue-400/50 flex items-center gap-1.5 pointer-events-none group-hover:scale-105 transition-transform`}
+                        >
+                          <MousePointerClick className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                          <span>{isAr ? activeNarrative.actionLabelAr : activeNarrative.actionLabelEn}</span>
+                        </div>
+                      </button>
                     </div>
 
-                    {/* ── PINNED FOOTER: BACK / NEXT + 1-ROW STEP PROGRESS BAR ── */}
-                    <div className="px-3.5 py-2.5 bg-slate-50 border-t border-slate-200/90 space-y-2 shrink-0">
-                      <div className="flex items-center gap-2">
+                    {/* Compact Mobile Step Bar Right Under Screen (Zero Scrolling Needed on Phones!) */}
+                    {!isFullScreen && (
+                      <div
+                        dir={dir}
+                        style={{ fontFamily }}
+                        className="flex lg:hidden items-center justify-between gap-2 px-2.5 pt-2 pb-1 text-white"
+                      >
                         <button
                           type="button"
                           onClick={handlePrevStep}
                           disabled={currentStepIdx === 0}
-                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 cursor-pointer"
                         >
                           {isAr ? 'السابق' : 'Back'}
                         </button>
+                        <span className="text-xs font-semibold text-slate-300 truncate text-center">
+                          {isAr
+                            ? `خطوة ${activeNarrative.step} من ${totalSteps}`
+                            : `Step ${activeNarrative.step} of ${totalSteps} · Tap blue highlight`}
+                        </span>
                         <button
                           type="button"
                           onClick={handleNextStep}
-                          className={`flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-extrabold shadow-xs transition-all ${activeStageStyle.liveBtn}`}
+                          className="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
                         >
-                          <span>
-                            {currentStepIdx === totalSteps - 1
-                              ? nextLiveBranch
-                                ? isAr
-                                  ? `الجولة التالية (${nextLiveBranch.code})`
-                                  : `Next Tour (${nextLiveBranch.code})`
-                                : isAr
-                                ? 'العودة لكافة الوحدات'
-                                : 'Back to All Modules'
-                              : isAr
-                              ? 'الخطوة التالية'
-                              : 'Next Step'}
-                          </span>
-                          {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+                          {isAr ? 'التالي' : 'Next'}
                         </button>
                       </div>
-
-                      <div
-                        className="grid gap-1"
-                        style={{
-                          gridTemplateColumns: `repeat(${Math.max(1, totalSteps)}, minmax(0, 1fr))`,
-                        }}
-                      >
-                        {stepsNarrative.map((item, idx) => {
-                          const isActive = idx === currentStepIdx;
-                          const isDone = idx < currentStepIdx;
-                          const label = isAr ? item.shortTabAr : item.shortTabEn;
-                          return (
-                            <button
-                              key={item.step}
-                              type="button"
-                              onClick={() => setCurrentStepIdx(idx)}
-                              title={label}
-                              className={`h-7 rounded-lg text-[11px] font-extrabold border flex items-center justify-center gap-0.5 transition-all ${
-                                isActive
-                                  ? 'bg-[#1e2a4a] text-white border-[#1e2a4a] shadow-xs scale-[1.03]'
-                                  : isDone
-                                  ? activeStageStyle.doneStep
-                                  : 'bg-white text-slate-500 border-slate-200 hover:text-slate-800 hover:border-slate-300'
-                              }`}
-                            >
-                              {isDone ? <CheckCircle2 className={`w-3 h-3 ${activeStageStyle.iconText}`} /> : item.step}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  /* ── TAB 2: REAL CORPORATE / BANK PDF PREVIEW SIDE-BY-SIDE ── */
-                  <div className="flex-1 flex flex-col overflow-hidden">
-                    <div className="px-3.5 py-2 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 shrink-0">
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 truncate">
-                          {isAr
-                            ? activeDocument?.badgeAr || 'نموذج المستند البنكي للتجربة'
-                            : activeDocument?.badgeEn || 'Sample Bank Document'}
-                        </p>
-                        <p className="text-xs font-bold text-slate-900 truncate">
-                          {isAr
-                            ? activeDocument?.titleAr ||
-                              activeDocument?.titleEn ||
-                              'FNCB Performance LG · EGP 4,500,000'
-                            : activeDocument?.titleEn || 'FNCB Performance LG · EGP 4,500,000'}
-                        </p>
-                      </div>
-                      <a
-                        href={activeDocument?.pdfUrl || '/demo/docs/FNCB_Performance_LG_8840.pdf'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 shrink-0"
-                      >
-                        <span>{isAr ? 'فتح PDF' : 'Full PDF'}</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-
-                    <div className="p-2.5 bg-slate-100 flex-1 overflow-y-auto">
-                      <img
-                        src={
-                          activeDocument?.previewImageUrl ||
-                          '/demo/docs/FNCB_Performance_LG_8840_preview.png'
-                        }
-                        alt={activeDocument?.titleEn || 'Sample Corporate Banking Document'}
-                        className="w-full rounded-lg shadow-xs border border-slate-300 bg-white"
-                      />
-                    </div>
-
-                    <div className="p-2.5 bg-white border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setSideTab('guide')}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800"
-                      >
-                        {isAr ? '← العودة للشرح' : '← Back to Notes'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleNextStep}
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white"
-                      >
-                        <span>{isAr ? 'الخطوة التالية' : 'Next Step'}</span>
-                        {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-                      </button>
-                    </div>
+                    )}
                   </div>
-                )}
-              </aside>
-            )}
-
-            {/* ── INTERACTIVE REAL SYSTEM SCREEN ── */}
-            <div
-              className={
-                isFullScreen
-                  ? 'h-full flex items-center justify-center'
-                  : 'flex-1 min-w-0 flex flex-col items-center justify-start'
-              }
-            >
-              <div
-                dir="ltr"
-                className={
-                  isFullScreen
-                    ? 'flex items-center justify-center'
-                    : 'w-full lg:w-[min(100%,calc((100vh-142px)*1.6))] bg-slate-900 rounded-2xl p-1.5 shadow-2xl border border-slate-800'
-                }
-              >
-                {!isFullScreen && (
-                  <div className="flex items-center justify-between px-3 py-1.5 bg-slate-900 text-slate-300 text-xs">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500/90" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/90" />
-                    </div>
-
-                    <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-800/90 text-slate-300 text-[11px] font-mono border border-slate-700/80 max-w-md truncate">
-                      <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
-                      <span className="truncate">
-                        {activeCapture?.url ||
-                          STEP_URLS[activeNarrative.step] ||
-                          'app.growbusinessdevelopment.com'}
-                      </span>
-                    </div>
-
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      Real System Capture
-                    </span>
-                  </div>
-                )}
-
-                <div
-                  onClick={triggerScreenOutsideClick}
-                  className={`relative overflow-hidden bg-slate-100 select-none cursor-pointer ${
-                    isFullScreen ? 'shadow-2xl' : 'w-full rounded-xl'
-                  }`}
-                  style={
-                    isFullScreen
-                      ? {
-                          aspectRatio: '1440 / 900',
-                          height: 'min(calc(100vh - 37px), calc(100vw * 900 / 1440))',
-                        }
-                      : { aspectRatio: '1440 / 900' }
-                  }
-                >
-                  {!isImageDecoded && (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-slate-100/95">
-                      <div className="w-7 h-7 rounded-full border-2 border-slate-300 border-t-blue-600 animate-spin" />
-                      <span className="text-[11px] font-semibold text-slate-500">
-                        {isAr ? 'جاري تحميل شاشة النظام…' : 'Loading system screen…'}
-                      </span>
-                    </div>
-                  )}
-
-                  {activeCapture?.image && (
-                    <img
-                      ref={stageImgRef}
-                      key={activeCapture.image}
-                      src={activeCapture.image}
-                      alt={activeNarrative.headlineEn}
-                      onLoad={(e) => finalizeShotReveal(e.currentTarget, activeCapture.image)}
-                      className={`w-full h-full object-contain block transition-opacity duration-150 ${
-                        isImageDecoded ? 'opacity-100' : 'opacity-0'
-                      }`}
-                      draggable={false}
-                    />
-                  )}
-
-                  {/* Interactive Hotspot Button — Strictly Hidden Until Screenshot Finishes Decoding */}
-                  <button
-                    key={`${activeBranchId}-${currentStepIdx}-${currentShotSrc}`}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleNextStep();
-                    }}
-                    style={{
-                      left: `${Math.max(0.5, hotspot.xPct - 0.6)}%`,
-                      top: `${Math.max(0.5, hotspot.yPct - 0.8)}%`,
-                      width: `${Math.min(98, hotspot.wPct + 1.2)}%`,
-                      height: `${Math.min(98, hotspot.hPct + 1.6)}%`,
-                    }}
-                    className={`absolute z-20 rounded-xl border-2 border-blue-500 bg-blue-500/10 hover:bg-blue-500/20 focus:outline-none group ${
-                      !isHotspotVisible
-                        ? 'opacity-0 scale-95 pointer-events-none'
-                        : nudgeHotspot
-                        ? 'transition-[opacity,transform,box-shadow] duration-200 opacity-100 ring-8 ring-amber-400/70 scale-105'
-                        : 'transition-[opacity,transform,box-shadow] duration-200 opacity-100 scale-100 ring-4 ring-blue-500/30 shadow-[0_0_25px_rgba(37,99,235,0.45)]'
-                    }`}
-                    aria-label={isAr ? activeNarrative.actionLabelAr : activeNarrative.actionLabelEn}
-                  >
-                    <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-85" />
-                      <span className="relative inline-flex rounded-full h-4 w-4 bg-blue-600 border-2 border-white" />
-                    </span>
-
-                    <div
-                      dir={dir}
-                      style={{ fontFamily }}
-                      className={`absolute ${
-                        placeTooltipAbove ? 'bottom-full mb-2' : 'top-full mt-2'
-                      } ${
-                        placeTooltipRightAligned
-                          ? 'right-0'
-                          : placeTooltipLeftAligned
-                          ? 'left-0'
-                          : 'left-1/2 -translate-x-1/2'
-                      } whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#162038] text-white text-xs font-bold shadow-xl border border-blue-400/50 flex items-center gap-1.5 pointer-events-none group-hover:scale-105 transition-transform`}
-                    >
-                      <MousePointerClick className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                      <span>{isAr ? activeNarrative.actionLabelAr : activeNarrative.actionLabelEn}</span>
-                    </div>
-                  </button>
                 </div>
 
-                {/* Compact Mobile Step Bar Right Under Screen (Zero Scrolling Needed on Phones!) */}
-                {!isFullScreen && (
+                {isFullScreen && !showSidePanel && (
                   <div
                     dir={dir}
                     style={{ fontFamily }}
-                    className="flex lg:hidden items-center justify-between gap-2 px-2.5 pt-2 pb-1 text-white"
+                    className="absolute bottom-3 left-3 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur-md text-white border border-slate-700/80 shadow-2xl text-xs"
                   >
+                    <button
+                      type="button"
+                      onClick={() => setHideNotesInFullScreen(false)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-100 font-bold"
+                    >
+                      <PanelLeftOpen className="w-3.5 h-3.5 text-blue-400" />
+                      <span>{isAr ? 'الشرح' : 'Notes'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={togglePlayPauseVoice}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-300 font-bold"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>{speechState === 'playing' ? (isAr ? 'إيقاف' : 'Pause') : (isAr ? 'صوت' : 'Voice')}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={handlePrevStep}
                       disabled={currentStepIdx === 0}
-                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 cursor-pointer"
+                      className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 font-bold"
                     >
-                      {isAr ? 'السابق' : 'Back'}
+                      {isAr ? 'السابق' : 'Prev'}
                     </button>
-                    <span className="text-xs font-semibold text-slate-300 truncate text-center">
-                      {isAr
-                        ? `خطوة ${activeNarrative.step} من ${totalSteps}`
-                        : `Step ${activeNarrative.step} of ${totalSteps} · Tap blue highlight`}
-                    </span>
                     <button
                       type="button"
                       onClick={handleNextStep}
-                      className="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold"
                     >
                       {isAr ? 'التالي' : 'Next'}
                     </button>
@@ -2774,49 +2783,7 @@ export default function InteractivePlatformShowcase({
                 )}
               </div>
             </div>
-
-            {isFullScreen && !showSidePanel && (
-              <div
-                dir={dir}
-                style={{ fontFamily }}
-                className="absolute bottom-3 left-3 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur-md text-white border border-slate-700/80 shadow-2xl text-xs"
-              >
-                <button
-                  type="button"
-                  onClick={() => setHideNotesInFullScreen(false)}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-100 font-bold"
-                >
-                  <PanelLeftOpen className="w-3.5 h-3.5 text-blue-400" />
-                  <span>{isAr ? 'الشرح' : 'Notes'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={togglePlayPauseVoice}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-300 font-bold"
-                >
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>{speechState === 'playing' ? (isAr ? 'إيقاف' : 'Pause') : (isAr ? 'صوت' : 'Voice')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePrevStep}
-                  disabled={currentStepIdx === 0}
-                  className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 font-bold"
-                >
-                  {isAr ? 'السابق' : 'Prev'}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextStep}
-                  className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold"
-                >
-                  {isAr ? 'التالي' : 'Next'}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+          )}
         </div>
 
         {/* ═══════ DOCKED SIDE-PUSH GROW AI PANEL (ZERO OVERLAP, SQUEEZES PAGE CLEANLY) ═══════ */}
@@ -2828,17 +2795,17 @@ export default function InteractivePlatformShowcase({
             storyModal
               ? `demo:story:${storyModal.storyId}`
               : view === 'stage'
-              ? `demo:tour:${activeBranchId}:step-${activeNarrative?.step || 1}`
-              : expandedModuleId
-              ? `demo:module:${expandedModuleId}`
-              : 'demo:showroom'
+                ? `demo:tour:${activeBranchId}:step-${activeNarrative?.step || 1}`
+                : expandedModuleId
+                  ? `demo:module:${expandedModuleId}`
+                  : 'demo:showroom'
           }
           activeModuleId={
             storyModal && storyModal.storyId !== 'platform_intro'
               ? storyModal.storyId
               : view === 'stage'
-              ? activeStageModule?.id || null
-              : expandedModuleId || null
+                ? activeStageModule?.id || null
+                : expandedModuleId || null
           }
           isOpen={expertChatOpen}
           onOpenChange={handleExpertOpenChange}
@@ -2854,8 +2821,8 @@ export default function InteractivePlatformShowcase({
             isFullScreen
               ? 'lg:top-0 lg:h-screen'
               : embedded
-              ? 'lg:top-4 lg:h-[740px]'
-              : 'lg:top-[44px] lg:h-[calc(100vh-44px)]'
+                ? 'lg:top-4 lg:h-[740px]'
+                : 'lg:top-[44px] lg:h-[calc(100vh-44px)]'
           }
         />
       </div>
@@ -2869,9 +2836,9 @@ export default function InteractivePlatformShowcase({
             : null;
         const nextModuleObj = storyModuleObj
           ? PLATFORM_MODULES[
-              (PLATFORM_MODULES.findIndex((m) => m.id === storyModuleObj.id) + 1) %
-                PLATFORM_MODULES.length
-            ]
+          (PLATFORM_MODULES.findIndex((m) => m.id === storyModuleObj.id) + 1) %
+          PLATFORM_MODULES.length
+          ]
           : PLATFORM_MODULES[0];
 
         return (
@@ -2898,11 +2865,10 @@ export default function InteractivePlatformShowcase({
                         type="button"
                         onMouseEnter={() => preloadStoryShots(sId)}
                         onClick={() => openStory(sId, 0, true)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
-                          isCurrent
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${isCurrent
                             ? 'bg-white text-slate-950 shadow-xs'
                             : 'text-slate-300 hover:text-white hover:bg-white/10'
-                        }`}
+                          }`}
                       >
                         {isAr ? sObj.navLabelAr : sObj.navLabelEn}
                       </button>
@@ -2915,11 +2881,10 @@ export default function InteractivePlatformShowcase({
                   <button
                     type="button"
                     onClick={openStoryHandoff}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
-                      storyModal.phase === 'handoff'
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${storyModal.phase === 'handoff'
                         ? 'bg-emerald-500 text-slate-950 border-emerald-400'
                         : 'bg-white/10 hover:bg-white/20 text-slate-200 border-white/15'
-                    }`}
+                      }`}
                   >
                     <Layers className="w-3 h-3" />
                     <span>{isAr ? 'المسارات التفاعلية' : 'Hands-On Workflows'}</span>
@@ -2939,11 +2904,10 @@ export default function InteractivePlatformShowcase({
                   <button
                     type="button"
                     onClick={toggleStoryMute}
-                    className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                      storyMuted
+                    className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${storyMuted
                         ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                         : 'bg-white/10 hover:bg-white/20 text-slate-200 border-white/10'
-                    }`}
+                      }`}
                     title={storyMuted ? (isAr ? 'تشغيل الصوت' : 'Unmute') : (isAr ? 'كتم الصوت' : 'Mute')}
                   >
                     {storyMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
@@ -2960,9 +2924,8 @@ export default function InteractivePlatformShowcase({
                           playStoryChapter(storyModal.storyId, storyModal.chapterIdx, 'en', speechRate);
                         }
                       }}
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer ${
-                        !isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
-                      }`}
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer ${!isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
+                        }`}
                     >
                       EN
                     </button>
@@ -2975,9 +2938,8 @@ export default function InteractivePlatformShowcase({
                           playStoryChapter(storyModal.storyId, storyModal.chapterIdx, 'ar', speechRate);
                         }
                       }}
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer ${
-                        isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
-                      }`}
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer ${isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
+                        }`}
                       style={{ fontFamily: "'Cairo', sans-serif" }}
                     >
                       عربي
@@ -3011,13 +2973,12 @@ export default function InteractivePlatformShowcase({
                         key={ch.chapter}
                         type="button"
                         onClick={() => jumpStoryChapter(idx)}
-                        className={`group text-start rounded-xl px-3 py-2 border transition-all cursor-pointer ${
-                          isCurrent
+                        className={`group text-start rounded-xl px-3 py-2 border transition-all cursor-pointer ${isCurrent
                             ? 'bg-white/10 border-white/30 shadow-xs'
                             : isDone
-                            ? 'bg-white/[0.04] border-white/10 hover:bg-white/10'
-                            : 'bg-white/[0.02] border-white/5 hover:bg-white/10 opacity-75 hover:opacity-100'
-                        }`}
+                              ? 'bg-white/[0.04] border-white/10 hover:bg-white/10'
+                              : 'bg-white/[0.02] border-white/5 hover:bg-white/10 opacity-75 hover:opacity-100'
+                          }`}
                       >
                         <div className="flex items-center justify-between gap-1.5 mb-1.5">
                           <span className="text-[11px] font-extrabold text-white truncate">
@@ -3031,9 +2992,8 @@ export default function InteractivePlatformShowcase({
                         </div>
                         <div className="h-1 w-full rounded-full bg-white/15 overflow-hidden">
                           <div
-                            className={`h-full rounded-full transition-[width] duration-100 ${
-                              isDone ? 'bg-emerald-400' : stStyle.storyBarFill
-                            }`}
+                            className={`h-full rounded-full transition-[width] duration-100 ${isDone ? 'bg-emerald-400' : stStyle.storyBarFill
+                              }`}
                             style={{ width: `${fillPct}%` }}
                           />
                         </div>
@@ -3075,11 +3035,10 @@ export default function InteractivePlatformShowcase({
                         <button
                           type="button"
                           onClick={toggleStoryPlayPause}
-                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-                            storyPlaying
+                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${storyPlaying
                               ? 'bg-emerald-500 hover:bg-emerald-600 text-slate-950'
                               : 'bg-blue-600 hover:bg-blue-500 text-white'
-                          }`}
+                            }`}
                         >
                           {storyPlaying ? (
                             <>
@@ -3111,8 +3070,8 @@ export default function InteractivePlatformShowcase({
                                 ? 'المشهد التالي'
                                 : 'Next Chapter'
                               : isAr
-                              ? 'استكشف المسارات التفاعلية'
-                              : 'Explore Workflows'}
+                                ? 'استكشف المسارات التفاعلية'
+                                : 'Explore Workflows'}
                           </span>
                           {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
                         </button>
@@ -3192,9 +3151,8 @@ export default function InteractivePlatformShowcase({
                             transform: storyPlaying ? 'scale(1.04)' : 'scale(1.0)',
                             transition: 'transform 16s ease-out, opacity 180ms ease-out',
                           }}
-                          className={`w-full h-full object-contain block ${
-                            storyDecodedSrc === activeStoryChapter.image ? 'opacity-100' : 'opacity-0'
-                          }`}
+                          className={`w-full h-full object-contain block ${storyDecodedSrc === activeStoryChapter.image ? 'opacity-100' : 'opacity-0'
+                            }`}
                           draggable={false}
                         />
 
@@ -3553,9 +3511,8 @@ export default function InteractivePlatformShowcase({
                             if (target) playBriefVoice(target, 'en', speechRate);
                           }
                         }}
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                          !isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
-                        }`}
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${!isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
+                          }`}
                       >
                         EN
                       </button>
@@ -3572,9 +3529,8 @@ export default function InteractivePlatformShowcase({
                             if (target) playBriefVoice(target, 'ar', speechRate);
                           }
                         }}
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                          isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
-                        }`}
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${isAr ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
+                          }`}
                         style={{ fontFamily: "'Cairo', sans-serif" }}
                       >
                         عربي
@@ -3600,11 +3556,10 @@ export default function InteractivePlatformShowcase({
                         key={p.id}
                         type="button"
                         onClick={() => openFoundationBrief(p.id, isBriefVoiceActive)}
-                        className={`px-3 py-2 rounded-xl text-xs font-bold border text-start whitespace-normal leading-snug h-full flex items-center justify-between gap-1.5 transition-all cursor-pointer ${
-                          active
+                        className={`px-3 py-2 rounded-xl text-xs font-bold border text-start whitespace-normal leading-snug h-full flex items-center justify-between gap-1.5 transition-all cursor-pointer ${active
                             ? 'bg-white text-slate-900 border-white shadow-xs'
                             : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/15 hover:text-white'
-                        }`}
+                          }`}
                       >
                         <span>{isAr ? p.shortAr : p.shortEn}</span>
                         {active && isBriefVoiceActive && (
@@ -3622,11 +3577,10 @@ export default function InteractivePlatformShowcase({
                   <button
                     type="button"
                     onClick={toggleBriefVoice}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-                      isBriefVoiceActive
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${isBriefVoiceActive
                         ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-xs'
                         : 'bg-blue-600 hover:bg-blue-500 text-white shadow-xs'
-                    }`}
+                      }`}
                   >
                     {isBriefVoiceActive ? (
                       <>
@@ -3637,8 +3591,8 @@ export default function InteractivePlatformShowcase({
                               ? 'جاري الانتقال للتالي…'
                               : 'Moving to next…'
                             : isAr
-                            ? 'إيقاف مؤقت'
-                            : 'Pause Audio'}
+                              ? 'إيقاف مؤقت'
+                              : 'Pause Audio'}
                         </span>
                       </>
                     ) : (
@@ -3650,8 +3604,8 @@ export default function InteractivePlatformShowcase({
                               ? 'استكمال الاستماع'
                               : 'Resume Audio'
                             : isAr
-                            ? 'استمع للشرح الصوتي'
-                            : 'Listen to Foundation Brief'}
+                              ? 'استمع للشرح الصوتي'
+                              : 'Listen to Foundation Brief'}
                         </span>
                       </>
                     )}
@@ -3681,11 +3635,10 @@ export default function InteractivePlatformShowcase({
                       setBriefAutoAdvance(next);
                       if (!next) clearBriefAutoTimer();
                     }}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${
-                      briefAutoAdvance
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${briefAutoAdvance
                         ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
                         : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/15'
-                    }`}
+                      }`}
                   >
                     <Play className="w-3 h-3 fill-current" />
                     <span>{isAr ? 'انتقال تلقائي' : 'Auto-Advance'}</span>
@@ -3905,8 +3858,8 @@ export default function InteractivePlatformShowcase({
                           ? 'جاري الإرسال…'
                           : 'Sending…'
                         : isAr
-                        ? 'تأكيد طلب الجلسة التنفيذية'
-                        : 'Request My 20-Min Walkthrough'}
+                          ? 'تأكيد طلب الجلسة التنفيذية'
+                          : 'Request My 20-Min Walkthrough'}
                     </span>
                     {isAr ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                   </button>
