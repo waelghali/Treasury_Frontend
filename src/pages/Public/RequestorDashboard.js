@@ -568,9 +568,8 @@ export default function RequestorDashboard() {
                                     </table>
                                 </div>
                             </div>
-                    </div>
-                )}
-            </>
+                        )}
+                    </>
                 )}
 
             {/* =============== ISSUED LGs TAB =============== */}
@@ -949,19 +948,17 @@ export default function RequestorDashboard() {
         submitting={submittingAction}
     />
 
-    {/* Change Requestor (Handover) Modal */ }
-    {
-        showHandoverModal && selectedLgForHandover && (
-            <ChangeRequestorModal
-                lgRecords={[selectedLgForHandover]}
-                onClose={() => { setShowHandoverModal(false); setSelectedLgForHandover(null); }}
-                onSuccess={() => { setShowHandoverModal(false); setSelectedLgForHandover(null); fetchIssuedLgs(); }}
-                isGracePeriod={false}
-                isPublicPortal={true}
-                publicToken={token}
-            />
-        )
-    }
-        </div >
+    {/* Change Requestor (Handover) Modal */}
+    {showHandoverModal && selectedLgForHandover && (
+        <ChangeRequestorModal
+            lgRecords={[selectedLgForHandover]}
+            onClose={() => { setShowHandoverModal(false); setSelectedLgForHandover(null); }}
+            onSuccess={() => { setShowHandoverModal(false); setSelectedLgForHandover(null); fetchIssuedLgs(); }}
+            isGracePeriod={false}
+            isPublicPortal={true}
+            publicToken={token}
+        />
+    )}
+        </div>
     );
 }
