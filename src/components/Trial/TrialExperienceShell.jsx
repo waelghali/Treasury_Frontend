@@ -227,10 +227,10 @@ export default function TrialExperienceShell({
     <div className="mb-4 space-y-2.5">
       {/* 1. UNIFIED SINGLE TRIAL BAR */}
       <div className="rounded-2xl border border-slate-700/70 bg-gradient-to-r from-[#0b1324] via-[#152347] to-[#0b1324] shadow-sm overflow-hidden">
-        <div className="px-4 sm:px-5 py-2.5 text-white flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
-          {/* Left: Trial Home + Step Badge + Contextual Guidance */}
-          <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-2.5 min-w-0 flex-1">
-            <div className="flex items-center gap-2 shrink-0">
+        <div className="px-4 sm:px-5 py-2.5 text-white space-y-2">
+          {/* Row 1: Navigation + Step Badge + Trust Signal (Left) | Under the Hood + Feedback (Right) */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={onGoToTrialHome}
@@ -246,123 +246,129 @@ export default function TrialExperienceShell({
                   {salesContext.stepBadge}
                 </span>
               )}
+
+              <span className="hidden md:inline-flex items-center gap-1 text-[11px] text-slate-300 font-medium ml-1">
+                <span>🔒 Encrypted Sandbox · Safe to test</span>
+              </span>
             </div>
 
-            <p className="text-xs sm:text-[13px] font-medium text-slate-100 leading-snug flex-1 min-w-[220px]">
-              {effectiveInstruction}
-            </p>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleToggleUnderTheHood}
+                aria-expanded={isUnderTheHoodOpen}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                  isUnderTheHoodOpen
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-xs'
+                    : 'bg-white/[0.08] hover:bg-white/15 text-amber-300 border-white/15'
+                }`}
+                title="See the hidden rules, controls, and sandbox limits behind this screen"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Under the Hood</span>
+              </button>
+
+              {onSubmitFeedback && (
+                <button
+                  type="button"
+                  onClick={() => setShowFeedbackBar((prev) => !prev)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    showFeedbackBar
+                      ? 'bg-emerald-400 text-slate-950 border-emerald-300'
+                      : 'bg-white/[0.08] hover:bg-white/15 text-slate-200 border-white/15'
+                  }`}
+                  title="Share quick feedback or ask for help on this screen"
+                >
+                  <MessageSquarePlus className="w-3.5 h-3.5" />
+                  <span>Feedback</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Right: Step Actions + Unified Under-the-Hood & Feedback Triggers */}
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            {salesContext.autoLoadAction && onAutoLoadSample && (
-              <button
-                type="button"
-                disabled={Boolean(autoLoadingActionId) || isSwitchingRole}
-                onClick={() => onAutoLoadSample(salesContext.autoLoadAction.id)}
-                title={salesContext.autoLoadAction.title}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer disabled:opacity-60 ${
-                  hasLoadedReceiptForThisStep && !isAutoLoadingThisStep
-                    ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/35 font-semibold'
-                    : 'bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 text-slate-950 font-extrabold shadow-sm'
-                }`}
-              >
-                {isAutoLoadingThisStep ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                ) : hasLoadedReceiptForThisStep ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                ) : (
-                  <Wand2 className="w-3.5 h-3.5 shrink-0" />
-                )}
-                <span>
-                  {isAutoLoadingThisStep
-                    ? salesContext.autoLoadAction.loadingLabel
-                    : hasLoadedReceiptForThisStep
-                    ? 'Sample Loaded'
-                    : salesContext.autoLoadAction.label}
-                </span>
-              </button>
-            )}
+          {/* Row 2: Contextual Guidance (Left) | Step Actions & Samples (Right) */}
+          <div className="pt-1.5 border-t border-white/10 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+            <p className="text-xs sm:text-[13px] font-medium text-slate-100 leading-snug flex-1 min-w-0">
+              {effectiveInstruction}
+            </p>
 
-            {(salesContext.samples || []).map((file) => (
-              <button
-                key={file.id}
-                type="button"
-                disabled={downloadingSampleId === file.id}
-                onClick={() => onDownloadSample(file)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors cursor-pointer disabled:opacity-60"
-              >
-                <Download className="w-3.5 h-3.5 text-blue-300 shrink-0" />
-                <span>{downloadingSampleId === file.id ? 'Creating PDF…' : file.label}</span>
-              </button>
-            ))}
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              {salesContext.autoLoadAction && onAutoLoadSample && (
+                <button
+                  type="button"
+                  disabled={Boolean(autoLoadingActionId) || isSwitchingRole}
+                  onClick={() => onAutoLoadSample(salesContext.autoLoadAction.id)}
+                  title={salesContext.autoLoadAction.title}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer disabled:opacity-60 ${
+                    hasLoadedReceiptForThisStep && !isAutoLoadingThisStep
+                      ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/35 font-semibold'
+                      : 'bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 text-slate-950 font-extrabold shadow-sm'
+                  }`}
+                >
+                  {isAutoLoadingThisStep ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  ) : hasLoadedReceiptForThisStep ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                  ) : (
+                    <Wand2 className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  <span>
+                    {isAutoLoadingThisStep
+                      ? salesContext.autoLoadAction.loadingLabel
+                      : hasLoadedReceiptForThisStep
+                      ? 'Sample Loaded'
+                      : salesContext.autoLoadAction.label}
+                  </span>
+                </button>
+              )}
 
-            {salesContext.secondaryNext && (
-              <button
-                type="button"
-                disabled={isSwitchingRole}
-                onClick={() =>
-                  onNavigateTarget(
-                    salesContext.secondaryNext.path,
-                    salesContext.secondaryNext.requiredRole || null
-                  )
-                }
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors cursor-pointer"
-              >
-                <span>{salesContext.secondaryNext.label}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
+              {(salesContext.samples || []).map((file) => (
+                <button
+                  key={file.id}
+                  type="button"
+                  disabled={downloadingSampleId === file.id}
+                  onClick={() => onDownloadSample(file)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <Download className="w-3.5 h-3.5 text-blue-300 shrink-0" />
+                  <span>{downloadingSampleId === file.id ? 'Creating PDF…' : file.label}</span>
+                </button>
+              ))}
 
-            {salesContext.nextAction && (
-              <button
-                type="button"
-                disabled={isSwitchingRole}
-                onClick={() =>
-                  onNavigateTarget(
-                    salesContext.nextAction.path,
-                    salesContext.nextAction.requiredRole || null
-                  )
-                }
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-500 hover:bg-blue-400 text-white shadow-xs transition-colors cursor-pointer"
-              >
-                <span>{salesContext.nextAction.label}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
+              {salesContext.secondaryNext && (
+                <button
+                  type="button"
+                  disabled={isSwitchingRole}
+                  onClick={() =>
+                    onNavigateTarget(
+                      salesContext.secondaryNext.path,
+                      salesContext.secondaryNext.requiredRole || null
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors cursor-pointer"
+                >
+                  <span>{salesContext.secondaryNext.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
 
-            <div className="hidden sm:block h-4 w-px bg-white/15 mx-0.5" />
-
-            <button
-              type="button"
-              onClick={handleToggleUnderTheHood}
-              aria-expanded={isUnderTheHoodOpen}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                isUnderTheHoodOpen
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-xs'
-                  : 'bg-white/[0.08] hover:bg-white/15 text-amber-300 border-white/15'
-              }`}
-              title="See the hidden rules, controls, and sandbox limits behind this screen"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Under the Hood</span>
-            </button>
-
-            {onSubmitFeedback && (
-              <button
-                type="button"
-                onClick={() => setShowFeedbackBar((prev) => !prev)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
-                  showFeedbackBar
-                    ? 'bg-emerald-400 text-slate-950 border-emerald-300'
-                    : 'bg-white/[0.08] hover:bg-white/15 text-slate-200 border-white/15'
-                }`}
-                title="Share quick feedback or ask for help on this screen"
-              >
-                <MessageSquarePlus className="w-3.5 h-3.5" />
-                <span className="hidden 2xl:inline">Feedback</span>
-              </button>
-            )}
+              {salesContext.nextAction && (
+                <button
+                  type="button"
+                  disabled={isSwitchingRole}
+                  onClick={() =>
+                    onNavigateTarget(
+                      salesContext.nextAction.path,
+                      salesContext.nextAction.requiredRole || null
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-500 hover:bg-blue-400 text-white shadow-xs transition-colors cursor-pointer"
+                >
+                  <span>{salesContext.nextAction.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 

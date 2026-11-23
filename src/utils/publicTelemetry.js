@@ -2,23 +2,103 @@
 import { API_BASE_URL } from '../services/apiService';
 
 export const PUBLIC_SESSION_ID_KEY = 'grow_public_expert_session_v1';
+export const PUBLIC_INTERNAL_EXCLUSION_KEY = 'grow_exclude_public_telemetry_v1';
+
+const PUBLIC_SESSION_STATE_KEY = 'grow_public_session_state_v2';
 const PUBLIC_VISITOR_ID_KEY = 'grow_public_visitor_v1';
 const PUBLIC_ATTRIBUTION_KEY = 'grow_public_ref_v1';
 
+// Standard 30-minute rolling session window shared across tabs in the same browser
+const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+
+const BOT_UA_PATTERN =
+  /googlebot|adsbot-google|mediapartners-google|google-inspectiontool|googleother|apis-google|storebot-google|bingbot|bingpreview|adidxbot|msnbot|slurp|duckduckbot|baiduspider|yandexbot|ahrefsbot|semrushbot|mj12bot|dotbot|bytespider|petalbot|gptbot|chatgpt-user|oai-searchbot|claudebot|anthropic-ai|perplexitybot|ccbot|amazonbot|applebot|meta-externalagent|youbot|facebookexternalhit|linkedinbot|twitterbot|whatsapp|telegrambot|discordbot|slackbot|skypeuripreview|uptimerobot|pingdom|statuscake|betteruptime|betterstack|datadog|newrelicpinger|lighthouse|chrome-lighthouse|pagespeed|gtmetrix|headlesschrome|phantomjs|playwright|puppeteer|selenium|cypress|webdriver/i;
+
 const recentPageViewGuard = new Map();
+const pendingPrerenderEvents = new Set();
+
+function generateSessionId() {
+  const rand = Math.random().toString(36).slice(2, 10);
+  return `pub_${Date.now().toString(36)}_${rand}`;
+}
 
 export function getOrCreatePublicSessionId() {
   if (typeof window === 'undefined') return 'ssr-anon';
+  const now = Date.now();
+
   try {
-    let existing = window.sessionStorage.getItem(PUBLIC_SESSION_ID_KEY);
-    if (!existing) {
-      const rand = Math.random().toString(36).slice(2, 10);
-      existing = `pub_${Date.now().toString(36)}_${rand}`;
-      window.sessionStorage.setItem(PUBLIC_SESSION_ID_KEY, existing);
+    const rawState = window.localStorage.getItem(PUBLIC_SESSION_STATE_KEY);
+    if (rawState) {
+      const parsed = JSON.parse(rawState);
+      if (
+        parsed &&
+        typeof parsed.id === 'string' &&
+        parsed.id &&
+        now - Number(parsed.lastActiveAt || 0) <= SESSION_IDLE_TIMEOUT_MS
+      ) {
+        const refreshed = { ...parsed, lastActiveAt: now };
+        window.localStorage.setItem(PUBLIC_SESSION_STATE_KEY, JSON.stringify(refreshed));
+        try {
+          window.sessionStorage.setItem(PUBLIC_SESSION_ID_KEY, parsed.id);
+        } catch {
+          // ignore
+        }
+        return parsed.id;
+      }
     }
-    return existing;
+
+    // Migrate an active tab session if upgrading from v1 within the current tab
+    let nextId = '';
+    try {
+      const legacyTabId = window.sessionStorage.getItem(PUBLIC_SESSION_ID_KEY);
+      if (legacyTabId && !rawState) {
+        nextId = legacyTabId;
+      }
+    } catch {
+      // ignore
+    }
+
+    if (!nextId) {
+      nextId = generateSessionId();
+      // Clear previous session's cached attribution so a new session resolves fresh referrer/UTM
+      try {
+        window.localStorage.removeItem(PUBLIC_ATTRIBUTION_KEY);
+        window.sessionStorage.removeItem(PUBLIC_ATTRIBUTION_KEY);
+      } catch {
+        // ignore
+      }
+    }
+
+    window.localStorage.setItem(
+      PUBLIC_SESSION_STATE_KEY,
+      JSON.stringify({ id: nextId, lastActiveAt: now })
+    );
+    try {
+      window.sessionStorage.setItem(PUBLIC_SESSION_ID_KEY, nextId);
+    } catch {
+      // ignore
+    }
+    return nextId;
   } catch {
-    return `pub_${Date.now().toString(36)}`;
+    try {
+      let existing = window.sessionStorage.getItem(PUBLIC_SESSION_ID_KEY);
+      if (!existing) {
+        existing = generateSessionId();
+        window.sessionStorage.setItem(PUBLIC_SESSION_ID_KEY, existing);
+      }
+      return existing;
+    } catch {
+      return `pub_${now.toString(36)}`;
+    }
+  }
+}
+
+export function peekPublicVisitorId() {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem(PUBLIC_VISITOR_ID_KEY) || '';
+  } catch {
+    return '';
   }
 }
 
@@ -37,15 +117,86 @@ export function getOrCreatePublicVisitorId() {
   }
 }
 
-function resolveAttributionOnce() {
+/**
+ * Permanently tags this browser as a System Owner / internal browser in localStorage
+ * so public visits (even after Sign Out or idle token expiry) are never counted as prospects.
+ * Respects explicit `disabled_for_testing` override if the owner intentionally turned exclusion off.
+ */
+export function markBrowserExcludedFromPublicTelemetry(reason = 'system_owner') {
+  if (typeof window === 'undefined') return;
+  try {
+    const current = window.localStorage.getItem(PUBLIC_INTERNAL_EXCLUSION_KEY);
+    if (current === 'disabled_for_testing') return;
+    window.localStorage.setItem(PUBLIC_INTERNAL_EXCLUSION_KEY, reason || 'system_owner');
+  } catch {
+    // ignore
+  }
+}
+
+export function setBrowserPublicTelemetryExclusion(excluded) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (excluded) {
+      window.localStorage.setItem(PUBLIC_INTERNAL_EXCLUSION_KEY, 'system_owner');
+    } else {
+      window.localStorage.setItem(PUBLIC_INTERNAL_EXCLUSION_KEY, 'disabled_for_testing');
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function isBrowserExcludedFromPublicTelemetry() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const flag = window.localStorage.getItem(PUBLIC_INTERNAL_EXCLUSION_KEY);
+    if (flag === 'disabled_for_testing') {
+      return false;
+    }
+    if (flag) {
+      return true;
+    }
+    // Also skip active signed-in platform sessions (System Owner, Corporate Admin, End User, Checker)
+    const activeJwt = window.localStorage.getItem('jwt_token');
+    const activeRole = window.localStorage.getItem('user_role');
+    if (activeJwt || activeRole) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+function isAutomatedBotRuntime() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  try {
+    if (navigator.webdriver === true) return true;
+    const ua = String(navigator.userAgent || '');
+    if (ua && BOT_UA_PATTERN.test(ua)) return true;
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
+function resolveAttributionOnce(sessionId) {
   if (typeof window === 'undefined') {
     return { source: 'Direct', campaign: '' };
   }
   try {
-    const cached = window.sessionStorage.getItem(PUBLIC_ATTRIBUTION_KEY);
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (parsed && parsed.source) return parsed;
+    const rawCached =
+      window.localStorage.getItem(PUBLIC_ATTRIBUTION_KEY) ||
+      window.sessionStorage.getItem(PUBLIC_ATTRIBUTION_KEY);
+    if (rawCached) {
+      const parsed = JSON.parse(rawCached);
+      if (
+        parsed &&
+        parsed.source &&
+        (!parsed.sessionId || parsed.sessionId === sessionId)
+      ) {
+        return { source: parsed.source, campaign: parsed.campaign || '' };
+      }
     }
   } catch {
     // ignore
@@ -87,20 +238,41 @@ function resolveAttributionOnce() {
     source = 'Direct';
   }
 
-  const attribution = { source, campaign };
+  const attribution = { source, campaign, sessionId };
   try {
-    window.sessionStorage.setItem(PUBLIC_ATTRIBUTION_KEY, JSON.stringify(attribution));
+    window.localStorage.setItem(PUBLIC_ATTRIBUTION_KEY, JSON.stringify(attribution));
   } catch {
-    // ignore
+    try {
+      window.sessionStorage.setItem(PUBLIC_ATTRIBUTION_KEY, JSON.stringify(attribution));
+    } catch {
+      // ignore
+    }
   }
-  return attribution;
+  return { source, campaign };
 }
 
 function detectDeviceType() {
   if (typeof window === 'undefined') return 'desktop';
   const w = window.innerWidth || 1280;
-  if (w < 768) return 'mobile';
-  if (w < 1024) return 'tablet';
+  const ua = typeof navigator !== 'undefined' ? String(navigator.userAgent || '') : '';
+  const touchPoints =
+    typeof navigator !== 'undefined' ? Number(navigator.maxTouchPoints || 0) : 0;
+
+  if (/mobi|iphone|ipod|windows phone|blackberry|opera mini|iemobile/i.test(ua)) {
+    return 'mobile';
+  }
+  if (
+    /ipad|tablet|playbook|silk/i.test(ua) ||
+    (/android/i.test(ua) && !/mobi/i.test(ua)) ||
+    (/macintosh/i.test(ua) && touchPoints > 1)
+  ) {
+    return 'tablet';
+  }
+  if (touchPoints > 0) {
+    if (w < 768) return 'mobile';
+    if (w <= 1024) return 'tablet';
+  }
+  if (w < 640) return 'mobile';
   return 'desktop';
 }
 
@@ -129,6 +301,29 @@ export function trackPublicEvent(eventType, options = {}) {
       return;
     }
   }
+
+  // Skip automated headless browsers/crawlers and excluded internal/authenticated browsers
+  if (isAutomatedBotRuntime() || isBrowserExcludedFromPublicTelemetry()) {
+    return;
+  }
+
+  // Defer speculative Chrome omnibox / prerender loads until the user actually enters the page
+  if (typeof document !== 'undefined' && document.prerendering) {
+    const prerenderKey = `${eventType}:${options.page || ''}:${options.path || ''}`;
+    if (!pendingPrerenderEvents.has(prerenderKey)) {
+      pendingPrerenderEvents.add(prerenderKey);
+      document.addEventListener(
+        'prerenderingchange',
+        () => {
+          pendingPrerenderEvents.delete(prerenderKey);
+          trackPublicEvent(eventType, options);
+        },
+        { once: true }
+      );
+    }
+    return;
+  }
+
   try {
     const sessionId = getOrCreatePublicSessionId();
     const visitorId = getOrCreatePublicVisitorId();
@@ -144,13 +339,13 @@ export function trackPublicEvent(eventType, options = {}) {
       const guardKey = `${sessionId}:${page}:${path}`;
       const prevTs = recentPageViewGuard.get(guardKey) || 0;
       const now = Date.now();
-      if (now - prevTs < 4000) {
+      if (now - prevTs < 8000) {
         return;
       }
       recentPageViewGuard.set(guardKey, now);
     }
 
-    const { source, campaign } = resolveAttributionOnce();
+    const { source, campaign } = resolveAttributionOnce(sessionId);
 
     const body = JSON.stringify({
       event_type: eventType,

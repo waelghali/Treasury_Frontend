@@ -23,9 +23,17 @@ import {
   Mic,
   MicOff,
   AlertTriangle,
+  ShieldCheck,
 } from 'lucide-react';
 import apiClient from '../../services/apiClient';
 import { formatDateTime } from 'utils/dateFormat';
+import {
+  peekPublicVisitorId,
+  getOrCreatePublicVisitorId,
+  markBrowserExcludedFromPublicTelemetry,
+  isBrowserExcludedFromPublicTelemetry,
+  setBrowserPublicTelemetryExclusion,
+} from '../../utils/publicTelemetry';
 
 const DAY_WINDOWS = [
   { value: 1, label: 'Today (24h)' },
@@ -67,12 +75,23 @@ export default function PublicWebsiteInsightsPanel() {
 
   const [voiceSaving, setVoiceSaving] = useState(false);
   const [capInput, setCapInput] = useState('1000');
+  const [browserExcluded, setBrowserExcluded] = useState(() => {
+    markBrowserExcludedFromPublicTelemetry('system_owner');
+    return isBrowserExcludedFromPublicTelemetry();
+  });
 
   const fetchAnalytics = useCallback(async (windowDays = days) => {
     setLoading(true);
     setErrorText('');
     try {
-      const response = await apiClient.get(`/public-demo/admin/analytics?days=${windowDays}`);
+      const currentlyExcluded = isBrowserExcludedFromPublicTelemetry();
+      const myVisitorId = currentlyExcluded ? peekPublicVisitorId() : '';
+      const excludeParam = myVisitorId
+        ? `&exclude_visitor_id=${encodeURIComponent(myVisitorId)}`
+        : '';
+      const response = await apiClient.get(
+        `/public-demo/admin/analytics?days=${windowDays}${excludeParam}`
+      );
       const payload = response.data || null;
       setAnalytics(payload);
       if (payload?.voice_control?.monthly_cap) {
@@ -85,6 +104,26 @@ export default function PublicWebsiteInsightsPanel() {
       setLoading(false);
     }
   }, [days]);
+
+  const handleToggleBrowserExclusion = async () => {
+    const nextExcluded = !browserExcluded;
+    setBrowserPublicTelemetryExclusion(nextExcluded);
+    setBrowserExcluded(nextExcluded);
+    const myVisitorId = nextExcluded
+      ? getOrCreatePublicVisitorId()
+      : peekPublicVisitorId();
+    if (myVisitorId) {
+      try {
+        await apiClient.post('/public-demo/admin/telemetry-exclusion', {
+          visitor_id: myVisitorId,
+          excluded: nextExcluded,
+        });
+      } catch (err) {
+        console.error('Failed updating telemetry exclusion state:', err);
+      }
+    }
+    fetchAnalytics(days);
+  };
 
   const handleUpdateVoiceSettings = async (patchBody) => {
     setVoiceSaving(true);
@@ -152,7 +191,14 @@ export default function PublicWebsiteInsightsPanel() {
     const list = analytics?.chat_logs || [];
     const q = searchTerm.trim().toLowerCase();
     return list.filter((item) => {
-      if (sessionFilterId && item.session_id !== sessionFilterId) return false;
+      if (
+        sessionFilterId &&
+        item.visitor_id !== sessionFilterId &&
+        item.session_id !== sessionFilterId &&
+        item.short_id !== sessionFilterId
+      ) {
+        return false;
+      }
       if (langFilter !== 'ALL' && (item.lang || 'en').toUpperCase() !== langFilter) return false;
       if (!q) return true;
       return (
@@ -437,7 +483,24 @@ export default function PublicWebsiteInsightsPanel() {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={handleToggleBrowserExclusion}
+            title={
+              browserExcluded
+                ? 'Your visits on this browser are automatically excluded from Website Visitors. Click only if you want to temporarily test tracking.'
+                : 'Test mode active: visits from this browser are currently counted. Click to re-exclude your browser.'
+            }
+            className={`flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition-all ${
+              browserExcluded
+                ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'
+                : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300'
+            }`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>{browserExcluded ? 'My Visits Excluded' : 'Counting My Visits (Test)'}</span>
+          </button>
           <button
             type="button"
             onClick={() => fetchAnalytics(days)}
@@ -891,12 +954,20 @@ export default function PublicWebsiteInsightsPanel() {
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
                 {filteredSessions.map((s) => (
-                  <tr key={s.session_id} className="hover:bg-indigo-50/30 dark:hover:bg-slate-700/40 transition-colors">
+                  <tr key={s.visitor_id || s.session_id} className="hover:bg-indigo-50/30 dark:hover:bg-slate-700/40 transition-colors">
                     <td className="py-2 px-3 font-mono font-bold text-indigo-600 whitespace-nowrap">
                       {s.short_id}
                       {s.country ? (
                         <span className="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9.5px] font-sans font-bold">
                           {s.country}
+                        </span>
+                      ) : null}
+                      {s.session_count > 1 ? (
+                        <span
+                          className="ml-1.5 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9.5px] font-sans font-bold"
+                          title={`${s.session_count} separate 30-min sessions by this visitor`}
+                        >
+                          {s.session_count} sessions
                         </span>
                       ) : null}
                     </td>
@@ -957,7 +1028,7 @@ export default function PublicWebsiteInsightsPanel() {
                         <button
                           type="button"
                           onClick={() => {
-                            setSessionFilterId(s.session_id);
+                            setSessionFilterId(s.visitor_id || s.session_id);
                             setSubTab('chat_qa');
                           }}
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10.5px] font-bold"
@@ -1080,7 +1151,7 @@ export default function PublicWebsiteInsightsPanel() {
                 <button
                   type="button"
                   onClick={() => {
-                    setSessionFilterId(selectedChat.session_id);
+                    setSessionFilterId(selectedChat.visitor_id || selectedChat.session_id);
                     setSelectedChat(null);
                   }}
                   className="text-xs font-bold text-indigo-600 hover:text-indigo-800"

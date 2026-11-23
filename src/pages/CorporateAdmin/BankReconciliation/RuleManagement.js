@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { 
     Plus, Search, Settings2, Trash2, Edit3, ShieldCheck, X, ChevronDown, 
     Save, AlertCircle, Users, Zap, Sparkles, CheckCircle2, Building, 
-    ArrowUpRight, ArrowDownLeft, RefreshCw, Layers, Folder, FolderPlus, Tag
+    ArrowUpRight, ArrowDownLeft, RefreshCw, Layers, Folder, FolderPlus, Tag,
+    Upload, FileSpreadsheet
 } from 'lucide-react';
 import { apiRequest } from '../../../services/apiService';
+import RuleOnboardingAndBulkModal from '../../../components/Modals/RuleOnboardingAndBulkModal';
 
 const TRANSACTION_FIELDS = [
     { value: 'raw_description', label: 'Description' },
@@ -126,6 +128,7 @@ const RuleManagement = () => {
     const [showDiscoverModal, setShowDiscoverModal] = useState(false);
     const [discoveredCandidates, setDiscoveredCandidates] = useState([]);
     const [isDiscovering, setIsDiscovering] = useState(false);
+    const [onboardingModal, setOnboardingModal] = useState({ open: false, mode: 'historical' });
 
     // Collaborative Consensus State
     const [collabStats, setCollabStats] = useState(null);
@@ -522,15 +525,34 @@ const RuleManagement = () => {
             {/* TAB 1: CUSTOM RULES */}
             {activeTab === 'rules' && (
                 <div className="space-y-4">
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-wrap justify-between items-center gap-3">
                         <p className="text-sm text-gray-500">Rules are evaluated sequentially by priority. First matching rule classifies the transaction.</p>
-                        <button
-                            onClick={() => { resetForm(); setShowModal(true); }}
-                            className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"
-                        >
-                            <Plus className="w-4 h-4 mr-2" />
-                            Create New Rule
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setOnboardingModal({ open: true, mode: 'historical' })}
+                                className="flex items-center px-3.5 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-all"
+                            >
+                                <Sparkles className="w-3.5 h-3.5 mr-1.5 text-indigo-600" />
+                                Train from Historical Sheet
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setOnboardingModal({ open: true, mode: 'bulk' })}
+                                className="flex items-center px-3.5 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-all"
+                            >
+                                <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
+                                <Upload className="w-3 h-3 mr-1 text-emerald-600" />
+                                Bulk Import / Export
+                            </button>
+                            <button
+                                onClick={() => { resetForm(); setShowModal(true); }}
+                                className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"
+                            >
+                                <Plus className="w-4 h-4 mr-2" />
+                                Create New Rule
+                            </button>
+                        </div>
                     </div>
 
                     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -1598,6 +1620,16 @@ const RuleManagement = () => {
                     </div>
                 </div>
             )}
+            <RuleOnboardingAndBulkModal
+                isOpen={onboardingModal.open}
+                initialMode={onboardingModal.mode}
+                onClose={() => setOnboardingModal((prev) => ({ ...prev, open: false }))}
+                onSuccessRefresh={() => {
+                    fetchRules();
+                    fetchCounterparties();
+                    fetchTaxonomy();
+                }}
+            />
         </div>
     );
 };

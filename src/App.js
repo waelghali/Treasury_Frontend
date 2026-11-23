@@ -34,6 +34,7 @@ import SystemOwnerRoutes from './routes/SystemOwnerRoutes.js';
 import CorporateAdminRoutes from './routes/CorporateAdminRoutes.js';
 import CheckerRoutes from './routes/CheckerRoutes.js';
 import EndUserRoutes from './routes/EndUserRoutes.js';
+import { markBrowserExcludedFromPublicTelemetry } from './utils/publicTelemetry';
 
 import {
   getAuthToken,
@@ -206,6 +207,9 @@ function AppContent({ showSessionModal, onShowSessionWarning, onHideSessionModal
         setSubscriptionEndDate(decoded.subscription_end_date || null);
         setUserPermissions(decoded.permissions || []);
         const isSysOwner = decoded.role === 'system_owner';
+        if (isSysOwner) {
+          markBrowserExcludedFromPublicTelemetry('system_owner');
+        }
         const decodedCustody = isSysOwner ? true : (decoded.has_custody_module !== undefined ? Boolean(decoded.has_custody_module) : false);
         const decodedIssuance = isSysOwner ? true : (decoded.has_issuance_module !== undefined ? Boolean(decoded.has_issuance_module) : false);
         const decodedQuotation = isSysOwner ? true : (decoded.has_quotation_module !== undefined ? Boolean(decoded.has_quotation_module) : false);

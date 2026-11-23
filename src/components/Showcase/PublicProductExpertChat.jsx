@@ -19,7 +19,12 @@ import {
   Volume2,
 } from 'lucide-react';
 import { API_BASE_URL } from '../../services/apiService';
-import { getOrCreatePublicSessionId, trackPublicEvent } from '../../utils/publicTelemetry';
+import {
+  getOrCreatePublicSessionId,
+  getOrCreatePublicVisitorId,
+  isBrowserExcludedFromPublicTelemetry,
+  trackPublicEvent,
+} from '../../utils/publicTelemetry';
 
 const MESSAGES_STORAGE_KEY = 'grow_public_expert_messages_v2';
 
@@ -503,6 +508,8 @@ export default function PublicProductExpertChat({
             preferred_lang: effectiveLang,
             page_context: pageContext,
             session_id: getOrCreatePublicSessionId(),
+            visitor_id: getOrCreatePublicVisitorId(),
+            is_internal: isBrowserExcludedFromPublicTelemetry(),
             website_url: honeypot,
           }),
         });
@@ -665,6 +672,8 @@ export default function PublicProductExpertChat({
             preferred_lang: isAr ? 'ar' : 'en',
             page_context: pageContext,
             session_id: getOrCreatePublicSessionId(),
+            visitor_id: getOrCreatePublicVisitorId(),
+            is_internal: isBrowserExcludedFromPublicTelemetry(),
             website_url: honeypot,
           }),
         });
