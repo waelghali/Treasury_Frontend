@@ -43,41 +43,9 @@ const formatFileSize = (bytes) => {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-const findDuplicatePairConflict = (pairsList) => {
-    if (!pairsList || pairsList.length <= 1) return null;
-    for (let i = 0; i < pairsList.length; i++) {
-        const p1 = pairsList[i];
-        const c1Buy = (p1.buyCurrency || '').trim().toUpperCase();
-        const c1Sell = (p1.sellCurrency || '').trim().toUpperCase();
-        const d1 = (p1.valueDate || '').trim();
-        const b1 = (p1.quotationBase || 'Execution').trim().toLowerCase();
-
-        for (let j = i + 1; j < pairsList.length; j++) {
-            const p2 = pairsList[j];
-            const c2Buy = (p2.buyCurrency || '').trim().toUpperCase();
-            const c2Sell = (p2.sellCurrency || '').trim().toUpperCase();
-            const d2 = (p2.valueDate || '').trim();
-            const b2 = (p2.quotationBase || 'Execution').trim().toLowerCase();
-
-            // Conflict if same currencies (matching or inverse), identical value date, and identical quotation base
-            const sameCurrencies = (c1Buy === c2Buy && c1Sell === c2Sell) || (c1Buy === c2Sell && c1Sell === c2Buy);
-            if (sameCurrencies && d1 && d2 && d1 === d2 && b1 === b2) {
-                return {
-                    firstIndex: i,
-                    secondIndex: j,
-                    pairLabel: `${c1Buy}/${c1Sell}`,
-                    valueDate: d1,
-                    quotationBase: p1.quotationBase || 'Execution',
-                    message: `Similar pairs detected: Pair #${i + 1} and Pair #${j + 1} have identical currencies (${c1Buy}/${c1Sell}), same settlement date (${formatDate(d1)}), and same quotation base (${p1.quotationBase || 'Execution'}). Multiple identical pairs on the same date and quotation base are not permitted.`
-                };
-            }
-        }
-    }
-    return null;
-};
-
-// Modular signature helpers for Bank-level leg uniqueness
-// Easily hardened or eased by adjusting what fields are included in getBankLegSignature.
+// Canonicalizes trade direction + currency pair so economically identical legs
+// (e.g., Buy USD/EGP vs Sell EGP/USD) share a key, while opposite directions
+// on the same pair (Buy USD/EGP vs Sell USD/EGP) stay distinct for RFQ-level routing.
 const getBankLegNormalizedKey = (buyCurr, sellCurr, direction) => {
     const b = (buyCurr || '').trim().toUpperCase();
     const s = (sellCurr || '').trim().toUpperCase();
@@ -90,12 +58,55 @@ const getBankLegNormalizedKey = (buyCurr, sellCurr, direction) => {
     }
 };
 
+const findDuplicatePairConflict = (pairsList) => {
+    if (!pairsList || pairsList.length <= 1) return null;
+    for (let i = 0; i < pairsList.length; i++) {
+        const p1 = pairsList[i];
+        const c1Buy = (p1.buyCurrency || '').trim().toUpperCase();
+        const c1Sell = (p1.sellCurrency || '').trim().toUpperCase();
+        const dir1 = (p1.direction || 'Buy').trim();
+        const d1 = (p1.valueDate || '').trim().split('T')[0];
+        const b1 = (p1.quotationBase || 'Execution').trim().toLowerCase();
+        const tradeKey1 = getBankLegNormalizedKey(c1Buy, c1Sell, dir1);
+
+        for (let j = i + 1; j < pairsList.length; j++) {
+            const p2 = pairsList[j];
+            const c2Buy = (p2.buyCurrency || '').trim().toUpperCase();
+            const c2Sell = (p2.sellCurrency || '').trim().toUpperCase();
+            const dir2 = (p2.direction || 'Buy').trim();
+            const d2 = (p2.valueDate || '').trim().split('T')[0];
+            const b2 = (p2.quotationBase || 'Execution').trim().toLowerCase();
+            const tradeKey2 = getBankLegNormalizedKey(c2Buy, c2Sell, dir2);
+
+            // Conflict only if economically identical trade (currencies + normalized direction),
+            // identical value date, and identical quotation base.
+            // Opposite directions (e.g. Buy USD/EGP and Sell USD/EGP) are permitted so they can be routed to different banks.
+            if (tradeKey1 === tradeKey2 && d1 && d2 && d1 === d2 && b1 === b2) {
+                return {
+                    firstIndex: i,
+                    secondIndex: j,
+                    pairLabel: `${c1Buy}/${c1Sell}`,
+                    valueDate: d1,
+                    quotationBase: p1.quotationBase || 'Execution',
+                    message: `Similar pairs detected: Pair #${i + 1} (${dir1} ${c1Buy}/${c1Sell}) and Pair #${j + 1} (${dir2} ${c2Buy}/${c2Sell}) represent the same trade on the same settlement date (${formatDate(d1)}) and quotation base (${p1.quotationBase || 'Execution'}). Multiple identical legs on the same date and quotation base are not permitted.`
+                };
+            }
+        }
+    }
+    return null;
+};
+
+// Modular signature for Bank-level leg uniqueness:
+// [Unordered CurrencyPair] + [Effective Value Date] + [Effective Quotation Base].
+// Direction is intentionally omitted so a single counterparty cannot receive
+// both Buy and Sell legs for the same pair on the same value date and base.
 const getBankLegSignature = (leg) => {
-    // Modular signature: [CurrencyPair & Direction] + [Effective Value Date] + [Quotation Base]
-    const normKey = getBankLegNormalizedKey(leg.buyCurrency, leg.sellCurrency, leg.direction);
+    const b = (leg.buyCurrency || '').trim().toUpperCase();
+    const s = (leg.sellCurrency || '').trim().toUpperCase();
+    const pairKey = b <= s ? `${b}/${s}` : `${s}/${b}`;
     const valDate = (leg.effectiveValueDate || '').trim().split('T')[0];
     const base = (leg.effectiveBase || 'Execution').trim().toLowerCase();
-    return `${normKey}:${valDate}:${base}`;
+    return `${pairKey}:${valDate}:${base}`;
 };
 
 const findBankLegConflict = (selectedBanksList, pairsList, formData) => {
@@ -113,17 +124,23 @@ const findBankLegConflict = (selectedBanksList, pairsList, formData) => {
             const p = pairsList[i];
             const cfg = (b.customPairTariffs && b.pairConfigs && b.pairConfigs[p.id]) ? b.pairConfigs[p.id] : null;
 
-            const effectiveValueDate = cfg?.valueDate 
-                ? String(cfg.valueDate).split('T')[0] 
-                : (b.valueDate ? String(b.valueDate).split('T')[0] : (p.valueDate ? String(p.valueDate).split('T')[0] : (formData.valueDate ? String(formData.valueDate).split('T')[0] : '')));
+            const rawValueDate = (b.customPairTariffs && cfg)
+                ? (cfg._dateCustomized && cfg.valueDate ? cfg.valueDate : (p.valueDate || formData.valueDate || ''))
+                : (b._dateCustomized && b.valueDate ? b.valueDate : (p.valueDate || b.valueDate || formData.valueDate || ''));
+            const effectiveValueDate = rawValueDate ? String(rawValueDate).split('T')[0] : '';
 
-            const effectiveBase = cfg?.quotationBase 
-                || b.quotationBase 
-                || p.quotationBase 
-                || formData.quotationBase 
-                || 'Execution';
+            const effectiveBase = b.is_cross_entity
+                ? 'Indicative'
+                : ((b.customPairTariffs && cfg)
+                    ? ((cfg._baseCustomized || String(cfg.quotationBase || '').trim().toLowerCase() === 'invisible') && cfg.quotationBase
+                        ? cfg.quotationBase
+                        : (p.quotationBase || formData.quotationBase || 'Execution'))
+                    : (b._baseCustomized && b.quotationBase
+                        ? b.quotationBase
+                        : (p.quotationBase || formData.quotationBase || 'Execution')));
 
-            if (effectiveBase === 'Invisible') {
+            const normalizedBase = String(effectiveBase || '').trim().toLowerCase();
+            if (['invisible', 'skipped', 'excluded'].includes(normalizedBase) || cfg?.isInvited === false) {
                 continue;
             }
 
@@ -148,7 +165,7 @@ const findBankLegConflict = (selectedBanksList, pairsList, formData) => {
                     pair2Label: `${legInfo.buyCurrency}/${legInfo.sellCurrency}`,
                     effectiveValueDate,
                     quotationBase: effectiveBase,
-                    message: `Counterparty conflict for ${bankName}: Pair #${prev.pairIndex + 1} (${prev.leg.buyCurrency}/${prev.leg.sellCurrency}) and Pair #${i + 1} (${legInfo.buyCurrency}/${legInfo.sellCurrency}) have identical effective value date (${formatDate(effectiveValueDate)}) and base type (${effectiveBase}). A bank cannot receive identical quote requests on the same value date.`
+                    message: `Counterparty conflict for ${bankName}: Pair #${prev.pairIndex + 1} (${prev.leg.direction} ${prev.leg.buyCurrency}/${prev.leg.sellCurrency}) and Pair #${i + 1} (${legInfo.direction} ${legInfo.buyCurrency}/${legInfo.sellCurrency}) share the same currency pair, effective value date (${formatDate(effectiveValueDate)}), and quotation base (${effectiveBase}). A bank cannot receive colliding requests on the same value date and base.`
                 };
             }
 
@@ -1071,32 +1088,21 @@ export default function QuotationRequestDashboard() {
             }));
         }
 
-        // When pair's value date changes, cascade to all selected banks unless individually customized
+        // When pair's value date changes, cascade to that pair's uncustomized bank configs
         if (field === 'valueDate') {
             const curPairId = pairs[activePairIndex]?.id;
             setSelectedBanks(prev => prev.map(b => {
                 const existingConfigs = b.pairConfigs || {};
                 const updatedConfigs = { ...existingConfigs };
-                if (curPairId && updatedConfigs[curPairId]) {
-                    if (!updatedConfigs[curPairId]._dateCustomized) {
-                        updatedConfigs[curPairId] = {
-                            ...updatedConfigs[curPairId],
-                            valueDate: value
-                        };
-                    }
+                if (curPairId && updatedConfigs[curPairId] && !updatedConfigs[curPairId]._dateCustomized) {
+                    updatedConfigs[curPairId] = {
+                        ...updatedConfigs[curPairId],
+                        valueDate: value
+                    };
                 }
-                let updatedBankDate = b.valueDate;
-                if (!b.customPairTariffs && !b._dateCustomized) {
-                    updatedBankDate = value;
-                    pairs.forEach(p => {
-                        if (updatedConfigs[p.id] && !updatedConfigs[p.id]._dateCustomized) {
-                            updatedConfigs[p.id] = {
-                                ...updatedConfigs[p.id],
-                                valueDate: value
-                            };
-                        }
-                    });
-                }
+                const updatedBankDate = (activePairIndex === 0 && !b.customPairTariffs && !b._dateCustomized)
+                    ? value
+                    : b.valueDate;
                 return {
                     ...b,
                     valueDate: updatedBankDate,
@@ -1106,7 +1112,7 @@ export default function QuotationRequestDashboard() {
         }
 
         // When allowAlternativeValueDate is toggled on currency pair side,
-        // cascade to all selected banks for that pair unless individually customized
+        // cascade to that pair's uncustomized bank configs
         if (field === 'allowAlternativeValueDate') {
             const curPairId = pairs[activePairIndex]?.id;
             setSelectedBanks(prev => prev.map(b => {
@@ -1118,18 +1124,9 @@ export default function QuotationRequestDashboard() {
                         allowAlternativeValueDate: value
                     };
                 }
-                let updatedBankAlt = b.allowAlternativeValueDate;
-                if (!b.customPairTariffs && !b._altCustomized) {
-                    updatedBankAlt = value;
-                    pairs.forEach(p => {
-                        if (updatedConfigs[p.id] && !updatedConfigs[p.id]._altCustomized) {
-                            updatedConfigs[p.id] = {
-                                ...updatedConfigs[p.id],
-                                allowAlternativeValueDate: value
-                            };
-                        }
-                    });
-                }
+                const updatedBankAlt = (activePairIndex === 0 && !b.customPairTariffs && !b._altCustomized)
+                    ? value
+                    : b.allowAlternativeValueDate;
                 return {
                     ...b,
                     allowAlternativeValueDate: updatedBankAlt,
@@ -1139,7 +1136,7 @@ export default function QuotationRequestDashboard() {
         }
 
         // When quotation base is toggled (e.g. from Execution to Indicative),
-        // cascade base type to all selected banks unless individually customized
+        // cascade base type to that pair's uncustomized bank configs
         if (field === 'quotationBase') {
             const curPairId = pairs[activePairIndex]?.id;
             setSelectedBanks(prev => prev.map(b => {
@@ -1155,21 +1152,11 @@ export default function QuotationRequestDashboard() {
                         isDocumentVisible: updatedConfigs[curPairId]._docCustomized ? updatedConfigs[curPairId].isDocumentVisible : (value === 'Execution')
                     };
                 }
-                let updatedBankBase = b.quotationBase;
-                let updatedBankDoc = b.isDocumentVisible;
-                if (!b.customPairTariffs && !b._baseCustomized) {
-                    updatedBankBase = value;
-                    updatedBankDoc = b._docCustomized ? b.isDocumentVisible : (value === 'Execution');
-                    pairs.forEach(p => {
-                        if (updatedConfigs[p.id] && !updatedConfigs[p.id]._baseCustomized) {
-                            updatedConfigs[p.id] = {
-                                ...updatedConfigs[p.id],
-                                quotationBase: value,
-                                isDocumentVisible: updatedConfigs[p.id]._docCustomized ? updatedConfigs[p.id].isDocumentVisible : (value === 'Execution')
-                            };
-                        }
-                    });
-                }
+                const shouldSyncBankBase = activePairIndex === 0 && !b.customPairTariffs && !b._baseCustomized;
+                const updatedBankBase = shouldSyncBankBase ? value : b.quotationBase;
+                const updatedBankDoc = shouldSyncBankBase
+                    ? (b._docCustomized ? b.isDocumentVisible : (value === 'Execution'))
+                    : b.isDocumentVisible;
                 return {
                     ...b,
                     quotationBase: updatedBankBase,
@@ -2845,17 +2832,19 @@ export default function QuotationRequestDashboard() {
             formattedPairs = pairs.map((p, idx) => {
                 const legBanks = selectedBanks.map(b => {
                     const cfg = (b.customPairTariffs && b.pairConfigs && b.pairConfigs[p.id]) ? b.pairConfigs[p.id] : null;
-                    const qBase = (b.customPairTariffs && cfg && cfg.quotationBase)
-                        ? cfg.quotationBase
-                        : (b._baseCustomized && b.quotationBase
-                            ? b.quotationBase
-                            : (p.quotationBase || formData.quotationBase || 'Execution'));
-                    const allowAlt = (b.customPairTariffs && cfg)
+                    const qBase = b.is_cross_entity
+                        ? 'Indicative'
+                        : ((b.customPairTariffs && cfg && (cfg._baseCustomized || cfg.quotationBase === 'Invisible') && cfg.quotationBase)
+                            ? cfg.quotationBase
+                            : (b._baseCustomized && b.quotationBase
+                                ? b.quotationBase
+                                : (p.quotationBase || formData.quotationBase || 'Execution')));
+                    const allowAlt = (b.customPairTariffs && cfg && cfg._altCustomized)
                         ? Boolean(cfg.allowAlternativeValueDate)
                         : (b._altCustomized && b.allowAlternativeValueDate !== undefined
                             ? Boolean(b.allowAlternativeValueDate)
                             : Boolean(p.allowAlternativeValueDate ?? b.allowAlternativeValueDate ?? false));
-                    const valDate = (b.customPairTariffs && cfg && cfg.valueDate)
+                    const valDate = (b.customPairTariffs && cfg && cfg._dateCustomized && cfg.valueDate)
                         ? String(cfg.valueDate).split('T')[0]
                         : ((b._dateCustomized && b.valueDate)
                             ? String(b.valueDate).split('T')[0]
