@@ -24,9 +24,9 @@ const ACTION_CATEGORIES = {
         'LG_EXPIRY_ALIGNED_TO_BANK_CONVENTION', 'LG_INSTRUCTION_CANCELED'
     ],
     'Logistics': [
-        'LG_INSTRUCTION_DELIVERED', 'LG_RECORD_DELIVERY', 'LG_BANK_REPLY_RECORDED', 
-        'LG_RECORD_BANK_REPLY', 'INSTRUCTION_ACCESSED_FOR_PRINT',
-        'LG_BANK_REPLY_REDIRECTED_BY_AI'
+        'LG_INSTRUCTION_DELIVERED', 'LG_RECORD_DELIVERY', 'LG_RECORD_DELIVERY_OVERRIDDEN',
+        'LG_BANK_REPLY_RECORDED', 'LG_RECORD_BANK_REPLY', 'LG_BANK_REPLY_OVERRIDDEN',
+        'INSTRUCTION_ACCESSED_FOR_PRINT', 'LG_BANK_REPLY_REDIRECTED_BY_AI'
     ],
     'Approvals': [
         'APPROVAL_REQUEST_SUBMITTED', 'APPROVAL_REQUEST_APPROVED', 'APPROVAL_REQUEST_REJECTED', 
@@ -467,6 +467,11 @@ const LGLifecycleHistoryComponent = ({
                  addPart("Delivered on", formatDate(details.delivery_date));
                  addPart("Document stored", details.document_stored ? 'Yes' : null);
                 break;
+            case 'LG_RECORD_DELIVERY_OVERRIDDEN':
+                 addPart(null, `Delivery confirmed despite AI discrepancies for instruction ${details.serial_number || ''}`);
+                 addPart("Delivered on", formatDate(details.delivery_date));
+                 addPart("Note", details.override_reason);
+                break;
             case 'LG_BANK_REPLY_RECORDED':
             case 'LG_RECORD_BANK_REPLY':
                  addPart(null, `Bank reply recorded`);
@@ -477,6 +482,11 @@ const LGLifecycleHistoryComponent = ({
                  if (details.admin_terms_approval_request_id) {
                      addPart("Admin Terms Approval", `Request #${details.admin_terms_approval_request_id}`);
                  }
+                break;
+            case 'LG_BANK_REPLY_OVERRIDDEN':
+                 addPart(null, `Bank reply confirmed despite AI discrepancies for instruction ${details.serial_number || ''}`);
+                 addPart("Replied on", formatDate(details.bank_reply_date));
+                 addPart("Note", details.override_reason);
                 break;
             case 'LG_BANK_REPLY_TERMS_REJECTED':
                 addPart(null, details.message || `Corporate Admin rejected bank-modified terms — instruction re-opened`);
@@ -855,8 +865,16 @@ const LGLifecycleHistoryComponent = ({
                 const showSendReminderButtonForEndUser = !isCorporateAdminView && instruction && Number.isInteger(instruction.id) && (instruction.bank_reply_date === null || instruction.bank_reply_date === "") && !isReminderInstruction && isReminderApplicableByTime(instruction) && !hasBeenRemindedPreviously && !!onSendReminder;
                 const showViewIssuedReminderButton = instruction && Number.isInteger(instruction.id) && (hasBeenRemindedPreviously || isReminderInstruction);
                 
-                const isDeliveryLogisticsEvent = ['LG_RECORD_DELIVERY', 'LG_INSTRUCTION_DELIVERED'].includes(eventItem.action_type);
-                const isBankReplyLogisticsEvent = ['LG_RECORD_BANK_REPLY', 'LG_BANK_REPLY_RECORDED', 'LG_BANK_REPLY_REDIRECTED_BY_AI', 'LG_EXPIRY_ALIGNED_TO_BANK_CONVENTION'].includes(eventItem.action_type);
+                const isDeliveryLogisticsEvent = ['LG_RECORD_DELIVERY', 'LG_INSTRUCTION_DELIVERED', 'LG_RECORD_DELIVERY_OVERRIDDEN'].includes(eventItem.action_type);
+                const isBankReplyLogisticsEvent = ['LG_RECORD_BANK_REPLY', 'LG_BANK_REPLY_RECORDED', 'LG_BANK_REPLY_OVERRIDDEN', 'LG_BANK_REPLY_REDIRECTED_BY_AI', 'LG_EXPIRY_ALIGNED_TO_BANK_CONVENTION'].includes(eventItem.action_type);
+                const overrideMismatches =
+                    eventItem.details?.mismatches?.length > 0
+                        ? eventItem.details.mismatches
+                        : eventItem.action_type === 'LG_RECORD_DELIVERY_OVERRIDDEN'
+                            ? (instruction?.details?.delivery_ai_verification?.mismatches || [])
+                            : eventItem.action_type === 'LG_BANK_REPLY_OVERRIDDEN'
+                                ? (instruction?.details?.bank_reply_ai_verification?.mismatches || [])
+                                : [];
                 const isCoreInstructionEvent = [
                     'LG_EXTENDED', 'LG_LIQUIDATED_FULL', 'LG_LIQUIDATED_PARTIAL', 'LG_LIQUIDATE',
                     'LG_RELEASED', 'LG_RELEASE', 'LG_DECREASED_AMOUNT', 'LG_DECREASE_AMOUNT',
@@ -919,6 +937,20 @@ const LGLifecycleHistoryComponent = ({
                             <p className={`text-sm ${isInstructionCanceled ? 'text-slate-400 line-through' : 'text-slate-600'}`}>
                                 {formatEventDetails(eventItem.action_type, eventItem.details, eventItem.user_email)}
                             </p>
+
+                            {overrideMismatches.length > 0 && (
+                                <div className="mt-2.5 p-2.5 rounded-lg bg-amber-50/90 border border-amber-200 text-xs text-amber-900">
+                                    <div className="font-semibold flex items-center gap-1.5 text-amber-800 mb-1">
+                                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                                        <span>AI Discrepancies Flagged ({overrideMismatches.length})</span>
+                                    </div>
+                                    <ul className="list-disc pl-4 space-y-0.5 text-amber-900">
+                                        {overrideMismatches.map((m, mIdx) => (
+                                            <li key={mIdx}>{m}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
 
                             {!instruction && (eventAssociatedDoc || ['MIGRATION_IMPORT_RECORD', 'LG_AMENDED', 'AUDIT_ACTION_TYPE_LG_AMENDED', 'LG_CREATED'].includes(eventItem.action_type)) && (
                                 <div className="mt-3 flex flex-wrap gap-2">

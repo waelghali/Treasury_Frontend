@@ -6,7 +6,7 @@ import {
     isValid 
 } from 'date-fns';
 import {
-    FileText, CheckCircle, AlertCircle, Clock, DollarSign,
+    FileText, CheckCircle, AlertCircle, AlertTriangle, Clock, DollarSign,
     Briefcase, Truck, Building, Mail, User, PlayCircle,
     RotateCcw, Info, Repeat, Edit, FileMinus, MinusCircle, Users, Tag
 } from 'lucide-react';
@@ -48,6 +48,9 @@ export const getEventIcon = (actionType, size = 16) => {
         case 'LG_INSTRUCTION_DELIVERED': 
         case 'LG_RECORD_DELIVERY':
             return <Truck size={size} className="text-indigo-600" />;
+        case 'LG_RECORD_DELIVERY_OVERRIDDEN':
+        case 'LG_BANK_REPLY_OVERRIDDEN':
+            return <AlertTriangle size={size} className="text-amber-600" />;
         case 'LG_BANK_REPLY_RECORDED': 
         case 'LG_RECORD_BANK_REPLY':
             return <Building size={size} className="text-gray-600" />;
