@@ -65,9 +65,9 @@ const MODULE_ORDER = ['custody', 'issuance', 'quotations', 'reconciliation'];
 
 const MODULE_FLAGSHIP_TOURS = {
   custody: { branchId: 'custody-scan-record', stepIdx: 0, shortEn: 'LG Custody', shortAr: 'حفظ الضمانات' },
-  issuance: { branchId: 'issuance-facility-scoring', stepIdx: 0, shortEn: 'LG Issuance', shortAr: 'إصدار الضمانات' },
-  quotations: { branchId: 'quotations-net-award', stepIdx: 0, shortEn: 'FX & T-Bills', shortAr: 'العملات والأذون' },
-  reconciliation: { branchId: 'recon-sweeps-reversals', stepIdx: 0, shortEn: 'Bank Recon', shortAr: 'المطابقة البنكية' },
+  issuance: { branchId: 'issuance-intake', stepIdx: 0, shortEn: 'LG Issuance', shortAr: 'إصدار الضمانات' },
+  quotations: { branchId: 'quotations-rfq-broadcast', stepIdx: 0, shortEn: 'FX & T-Bills', shortAr: 'العملات والأذون' },
+  reconciliation: { branchId: 'recon-zero-config', stepIdx: 0, shortEn: 'Bank Recon', shortAr: 'المطابقة البنكية' },
 };
 
 const MODULE_THUMBNAILS = {
@@ -233,9 +233,9 @@ export default function InteractivePlatformShowcase({
 }) {
   const location = useLocation();
   const [lang, setLang] = useState(initialLang);
-  const [view, setView] = useState(embedded ? 'tree' : 'stage'); // Screen-first on /demo so visitors interact immediately!
+  const [view, setView] = useState('tree'); // Main 4-module showroom screen on /demo and embedded
   const [expandedModuleId, setExpandedModuleId] = useState(null);
-  const [activeBranchId, setActiveBranchId] = useState('recon-sweeps-reversals');
+  const [activeBranchId, setActiveBranchId] = useState('recon-zero-config');
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [hideNotesInFullScreen, setHideNotesInFullScreen] = useState(false);
