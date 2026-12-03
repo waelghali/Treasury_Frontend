@@ -96,13 +96,52 @@ const HOURS_OPTIONS = Array.from({ length: 24 }, (_, i) => {
   };
 });
 
+// Parse APScheduler IntervalTrigger string (e.g. "interval[0:00:30]", "interval[2 days, 0:00:00]")
+const parseIntervalTrigger = (trig) => {
+  const innerMatch = trig.match(/^interval\[(.+?)\]$/i);
+  if (!innerMatch) return { value: 30, unit: 'seconds' };
+
+  const inner = innerMatch[1].trim();
+  let days = 0;
+  let timePart = inner;
+
+  const dayMatch = inner.match(/^(\d+)\s+days?,\s*(.+)$/i);
+  if (dayMatch) {
+    days = parseInt(dayMatch[1], 10) || 0;
+    timePart = dayMatch[2].trim();
+  }
+
+  const timeMatch = timePart.match(/^(\d+):(\d{2}):(\d{2})(?:\.\d+)?$/);
+  if (!timeMatch) return { value: 30, unit: 'seconds' };
+
+  const hours = parseInt(timeMatch[1], 10) || 0;
+  const mins = parseInt(timeMatch[2], 10) || 0;
+  const secs = parseInt(timeMatch[3], 10) || 0;
+  const totalSeconds = days * 86400 + hours * 3600 + mins * 60 + secs;
+
+  if (totalSeconds <= 0) return { value: 30, unit: 'seconds' };
+  if (totalSeconds % 86400 === 0) return { value: totalSeconds / 86400, unit: 'days' };
+  if (totalSeconds % 3600 === 0) return { value: totalSeconds / 3600, unit: 'hours' };
+  if (totalSeconds % 60 === 0) return { value: totalSeconds / 60, unit: 'minutes' };
+  return { value: totalSeconds, unit: 'seconds' };
+};
+
 // Upgraded Interactive Reschedule Modal Component
 function RescheduleModal({ job, onClose, onSaved }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Trigger Type: 'cron' or 'date'
-  const isDateInitial = job?.trigger?.toLowerCase().startsWith('date[');
-  const [triggerType, setTriggerType] = useState(isDateInitial ? 'date' : 'cron');
+  // Trigger Type: 'cron' | 'interval' | 'date'
+  const getInitialTriggerType = (trig) => {
+    const lower = (trig || '').toLowerCase();
+    if (lower.startsWith('date[')) return 'date';
+    if (lower.startsWith('interval[')) return 'interval';
+    return 'cron';
+  };
+  const [triggerType, setTriggerType] = useState(() => getInitialTriggerType(job?.trigger));
+
+  // Fixed Interval Mode (APScheduler IntervalTrigger)
+  const [fixedIntervalValue, setFixedIntervalValue] = useState(30);
+  const [fixedIntervalUnit, setFixedIntervalUnit] = useState('seconds');
 
   // Cron Mode: 'daily' | 'interval' | 'advanced'
   const [cronMode, setCronMode] = useState('daily');
@@ -115,7 +154,7 @@ function RescheduleModal({ job, onClose, onSaved }) {
   const [customHours, setCustomHours] = useState('9, 15');
   const [minute, setMinute] = useState(0);
 
-  // Interval Mode
+  // Cron Interval Mode
   const [intervalPreset, setIntervalPreset] = useState('2h');
   const [workHoursOnly, setWorkHoursOnly] = useState(false);
 
@@ -134,14 +173,23 @@ function RescheduleModal({ job, onClose, onSaved }) {
   // Initial populate from existing job trigger
   useEffect(() => {
     if (!job?.trigger) return;
-    const trig = job.trigger;
+    const trig = job.trigger.trim();
+    const lowerTrig = trig.toLowerCase();
 
-    if (trig.toLowerCase().startsWith('date[')) {
+    if (lowerTrig.startsWith('date[')) {
       setTriggerType('date');
       const match = trig.match(/run_date='([^']+)'/);
       if (match) {
         setRunDate(moment(match[1]).format('YYYY-MM-DDTHH:mm'));
       }
+      return;
+    }
+
+    if (lowerTrig.startsWith('interval[')) {
+      setTriggerType('interval');
+      const parsed = parseIntervalTrigger(trig);
+      setFixedIntervalValue(parsed.value);
+      setFixedIntervalUnit(parsed.unit);
       return;
     }
 
@@ -151,13 +199,23 @@ function RescheduleModal({ job, onClose, onSaved }) {
     const dayMatch = trig.match(/day_of_week='([^']+)'/);
     if (dayMatch) {
       const raw = dayMatch[1].toLowerCase().trim();
-      const spl = raw.split(',').map((d) => d.trim());
-      setSelectedDays(spl);
-      if (raw === 'sun,mon,tue,wed,thu') setDayPreset('egypt_workdays');
-      else if (raw === 'mon,tue,wed,thu,fri' || raw === 'mon-fri') setDayPreset('intl_workdays');
-      else if (raw === 'fri,sat') setDayPreset('weekends');
-      else if (raw === '*' || spl.length === 7) setDayPreset('all_week');
-      else setDayPreset('custom');
+      if (raw === 'sun,mon,tue,wed,thu' || raw === 'sun-thu') {
+        setDayPreset('egypt_workdays');
+        setSelectedDays(['sun', 'mon', 'tue', 'wed', 'thu']);
+      } else if (raw === 'mon,tue,wed,thu,fri' || raw === 'mon-fri') {
+        setDayPreset('intl_workdays');
+        setSelectedDays(['mon', 'tue', 'wed', 'thu', 'fri']);
+      } else if (raw === 'fri,sat' || raw === 'fri-sat') {
+        setDayPreset('weekends');
+        setSelectedDays(['fri', 'sat']);
+      } else if (raw === '*') {
+        setDayPreset('all_week');
+        setSelectedDays(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']);
+      } else {
+        const spl = raw.split(',').map((d) => d.trim()).filter(Boolean);
+        setSelectedDays(spl);
+        setDayPreset(spl.length === 7 ? 'all_week' : 'custom');
+      }
     } else {
       setDayPreset('all_week');
       setSelectedDays(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']);
@@ -165,62 +223,63 @@ function RescheduleModal({ job, onClose, onSaved }) {
 
     // Parse minute
     const minMatch = trig.match(/minute='([^']+)'/);
-    if (minMatch) {
-      const mVal = minMatch[1];
-      if (!isNaN(parseInt(mVal, 10))) {
-        setMinute(parseInt(mVal, 10));
-      }
+    const mVal = minMatch ? minMatch[1].trim() : '0';
+    const isSingleIntMinute = /^\d+$/.test(mVal);
+    if (isSingleIntMinute) {
+      setMinute(parseInt(mVal, 10));
     }
 
     // Parse hour
     const hourMatch = trig.match(/hour='([^']+)'/);
-    if (hourMatch) {
-      const hVal = hourMatch[1];
-      if (hVal.includes(',')) {
-        const parts = hVal.split(',').map((h) => parseInt(h.trim(), 10)).filter((h) => !isNaN(h));
-        setCronMode('daily');
-        if (parts.length === 2) {
-          setDailyFreq('twice');
-          setHour1(parts[0]);
-          setHour2(parts[1]);
-        } else if (parts.length === 3) {
-          setDailyFreq('thrice');
-          setHour1(parts[0]);
-          setHour2(parts[1]);
-          setHour3(parts[2]);
-        } else {
-          setDailyFreq('custom');
-          setCustomHours(hVal);
-        }
-      } else if (hVal.startsWith('*/')) {
-        setCronMode('interval');
-        const num = hVal.replace('*/', '');
-        setIntervalPreset(`${num}h`);
-      } else if (hVal.startsWith('8-17/')) {
-        setCronMode('interval');
-        setWorkHoursOnly(true);
-        const num = hVal.replace('8-17/', '');
-        setIntervalPreset(`${num}h`);
-      } else if (!isNaN(parseInt(hVal, 10))) {
-        setCronMode('daily');
-        setDailyFreq('once');
-        setHour1(parseInt(hVal, 10));
-      } else if (hVal === '8-17' && minMatch && minMatch[1].startsWith('*/')) {
-        setCronMode('interval');
-        setWorkHoursOnly(true);
-        const m = minMatch[1].replace('*/', '');
-        setIntervalPreset(`${m}m`);
-      } else {
-        setCronMode('advanced');
-        setAdvancedHour(hVal);
-        setAdvancedMinute(minMatch ? minMatch[1] : '0');
-        setAdvancedDays(dayMatch ? dayMatch[1] : '*');
-      }
-    }
+    const hVal = hourMatch ? hourMatch[1].trim() : '*';
+    const isSingleIntHour = /^\d+$/.test(hVal);
 
-    if (minMatch && minMatch[1].startsWith('*/')) {
+    if (hourMatch && hVal.includes(',') && isSingleIntMinute) {
+      const parts = hVal
+        .split(',')
+        .map((h) => h.trim())
+        .filter((h) => /^\d+$/.test(h))
+        .map((h) => parseInt(h, 10));
+      setCronMode('daily');
+      if (parts.length === 2) {
+        setDailyFreq('twice');
+        setHour1(parts[0]);
+        setHour2(parts[1]);
+      } else if (parts.length === 3) {
+        setDailyFreq('thrice');
+        setHour1(parts[0]);
+        setHour2(parts[1]);
+        setHour3(parts[2]);
+      } else {
+        setDailyFreq('custom');
+        setCustomHours(hVal);
+      }
+    } else if (hourMatch && hVal.startsWith('*/') && isSingleIntMinute) {
       setCronMode('interval');
-      setIntervalPreset(minMatch[1] === '*/5' ? '5m' : minMatch[1] === '*/15' ? '15m' : '30m');
+      setWorkHoursOnly(false);
+      const num = hVal.replace('*/', '');
+      setIntervalPreset(`${num}h`);
+    } else if (hourMatch && hVal.startsWith('8-17/') && isSingleIntMinute) {
+      setCronMode('interval');
+      setWorkHoursOnly(true);
+      const num = hVal.replace('8-17/', '');
+      setIntervalPreset(`${num}h`);
+    } else if (hourMatch && isSingleIntHour && isSingleIntMinute) {
+      setCronMode('daily');
+      setDailyFreq('once');
+      setHour1(parseInt(hVal, 10));
+    } else if (
+      (hVal === '*' || hVal === '8-17') &&
+      (mVal === '*/5' || mVal === '*/15' || mVal === '0,30')
+    ) {
+      setCronMode('interval');
+      setWorkHoursOnly(hVal === '8-17');
+      setIntervalPreset(mVal === '*/5' ? '5m' : mVal === '*/15' ? '15m' : '30m');
+    } else {
+      setCronMode('advanced');
+      setAdvancedHour(hVal);
+      setAdvancedMinute(mVal);
+      setAdvancedDays(dayMatch ? dayMatch[1] : '*');
     }
   }, [job]);
 
@@ -262,6 +321,29 @@ function RescheduleModal({ job, onClose, onSaved }) {
           ? `One-time execution scheduled for ${moment(runDate).format('DD-MMM-YYYY [at] hh:mm A')} (Cairo Time)`
           : 'Please select a date and time',
         tech: runDate ? `date[run_date='${moment(runDate).tz('Africa/Cairo').toISOString()}']` : '',
+      };
+    }
+
+    if (triggerType === 'interval') {
+      const val = Math.max(1, parseInt(fixedIntervalValue, 10) || 1);
+      const unitLabel = val === 1 ? fixedIntervalUnit.replace(/s$/, '') : fixedIntervalUnit;
+      const totalSeconds =
+        fixedIntervalUnit === 'days'
+          ? val * 86400
+          : fixedIntervalUnit === 'hours'
+            ? val * 3600
+            : fixedIntervalUnit === 'minutes'
+              ? val * 60
+              : val;
+      const d = Math.floor(totalSeconds / 86400);
+      const h = Math.floor((totalSeconds % 86400) / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      const timeStr = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const techStr = d > 0 ? `interval[${d} day${d > 1 ? 's' : ''}, ${timeStr}]` : `interval[${timeStr}]`;
+      return {
+        text: `Runs continuously every ${val} ${unitLabel}`,
+        tech: techStr,
       };
     }
 
@@ -365,6 +447,8 @@ function RescheduleModal({ job, onClose, onSaved }) {
     workHoursOnly,
     advancedHour,
     advancedMinute,
+    fixedIntervalValue,
+    fixedIntervalUnit,
   ]);
 
   const handleSubmit = async (e) => {
@@ -381,6 +465,14 @@ function RescheduleModal({ job, onClose, onSaved }) {
           return;
         }
         payload.run_date = moment(runDate).tz('Africa/Cairo').toISOString();
+      } else if (triggerType === 'interval') {
+        const val = parseInt(fixedIntervalValue, 10);
+        if (!val || val < 1) {
+          toast.warn('Please enter an interval of at least 1.');
+          setIsSubmitting(false);
+          return;
+        }
+        payload[fixedIntervalUnit] = val;
       } else {
         payload.timezone = 'Africa/Cairo';
 
@@ -495,30 +587,42 @@ function RescheduleModal({ job, onClose, onSaved }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Trigger Type Toggle */}
-          <div className="flex bg-slate-100 p-1 rounded-xl">
+          <div className="flex bg-slate-100 p-1 rounded-xl gap-1">
             <button
               type="button"
               onClick={() => setTriggerType('cron')}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all ${
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition-all ${
                 triggerType === 'cron'
                   ? 'bg-white text-blue-600 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Repeat className="w-3.5 h-3.5" />
-              Recurring Schedule (Cron)
+              Recurring (Cron)
+            </button>
+            <button
+              type="button"
+              onClick={() => setTriggerType('interval')}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition-all ${
+                triggerType === 'interval'
+                  ? 'bg-white text-blue-600 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5" />
+              Fixed Interval
             </button>
             <button
               type="button"
               onClick={() => setTriggerType('date')}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all ${
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition-all ${
                 triggerType === 'date'
                   ? 'bg-white text-blue-600 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
-              One-Time Execution (Date)
+              One-Time (Date)
             </button>
           </div>
 
@@ -971,6 +1075,41 @@ function RescheduleModal({ job, onClose, onSaved }) {
                 </div>
               </div>
             </>
+          ) : triggerType === 'interval' ? (
+            /* Fixed Interval Execution (APScheduler IntervalTrigger) */
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Run Every
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <input
+                    type="number"
+                    min="1"
+                    value={fixedIntervalValue}
+                    onChange={(e) =>
+                      setFixedIntervalValue(Math.max(1, parseInt(e.target.value, 10) || 1))
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <select
+                    value={fixedIntervalUnit}
+                    onChange={(e) => setFixedIntervalUnit(e.target.value)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="seconds">Seconds</option>
+                    <option value="minutes">Minutes</option>
+                    <option value="hours">Hours</option>
+                    <option value="days">Days</option>
+                  </select>
+                </div>
+              </div>
+              <span className="text-[10px] text-slate-400 block">
+                APScheduler fixed interval trigger (runs continuously regardless of day of week).
+              </span>
+            </div>
           ) : (
             /* One-Time Date Execution */
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
