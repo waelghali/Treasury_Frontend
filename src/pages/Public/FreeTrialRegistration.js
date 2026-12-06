@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import HoneypotField from '../../components/Security/HoneypotField';
 import GrowLogo from '../../components/Common/GrowLogo';
-import { trackPublicEvent } from '../../utils/publicTelemetry';
+import { trackPublicEvent, submitPublicLead } from '../../utils/publicTelemetry';
 
 const DISPOSABLE_EMAIL_DOMAINS = new Set([
   'mailinator.com', 'tempmail.com', 'guerrillamail.com', 'yopmail.com',
@@ -125,6 +125,8 @@ function FreeTrialRegistration() {
   const [termsContent, setTermsContent] = useState('');
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [submittedState, setSubmittedState] = useState(null);
+  const [step, setStep] = useState(1);
+  const [showOptionalDetails, setShowOptionalDetails] = useState(false);
 
   useEffect(() => {
     trackPublicEvent('page_view', {
@@ -152,6 +154,37 @@ function FreeTrialRegistration() {
       [name]: type === 'file' ? files[0] : type === 'checkbox' ? checked : value,
     }));
     if (error) setError('');
+  };
+
+  const handleStepOneContinue = () => {
+    setError('');
+    const emailClean = (formData.admin_email || '').trim().toLowerCase();
+    const emailDomain = emailClean.includes('@') ? emailClean.split('@').pop() : '';
+
+    if (!emailClean || !emailClean.includes('@')) {
+      const msg = 'Please enter your work or personal email to continue.';
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!emailDomain || !emailDomain.includes('.') || DISPOSABLE_EMAIL_DOMAINS.has(emailDomain)) {
+      const msg =
+        'Temporary or disposable email addresses are not permitted. Please use your company work email or a standard personal email.';
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    submitPublicLead({
+      lead_type: 'partial_trial',
+      source: 'free_trial_step1',
+      email: emailClean,
+      topic: normalizePriorityKey(formData.primary_module),
+      lang: 'en',
+      website_url: formData.website_url,
+    });
+
+    setStep(2);
   };
 
   const handleSubmit = async (e) => {
@@ -212,6 +245,16 @@ function FreeTrialRegistration() {
 
     try {
       await publicApiRequest('/public/register-free-trial/', 'POST', data);
+      submitPublicLead({
+        lead_type: 'converted_trial',
+        source: 'free_trial_step2',
+        name: formData.contact_admin_name.trim(),
+        company: formData.organization_name.trim(),
+        email: emailClean,
+        phone: formData.contact_phone.trim(),
+        topic: primaryKey,
+        lang: 'en',
+      });
       trackPublicEvent('cta_click', {
         page: 'free_trial',
         path: '/free-trial-register',
@@ -224,8 +267,8 @@ function FreeTrialRegistration() {
       });
       toast.success('Your Free Trial workspace is ready! Check your inbox for the activation link.');
       setSubmittedState({
-        name: formData.contact_admin_name.trim(),
-        company: formData.organization_name.trim(),
+        name: formData.contact_admin_name.trim() || emailClean.split('@')[0],
+        company: formData.organization_name.trim() || 'Your Trial Workspace',
         email: emailClean,
         primaryTitle,
         isPersonalEmail,
@@ -426,7 +469,9 @@ function FreeTrialRegistration() {
                       Start Your Instant 14-Day Free Trial
                     </h2>
                     <p className="text-xs sm:text-[13px] text-slate-500 mt-0.5">
-                      Instant activation email · Work or personal email · 14 days start on first login.
+                      {step === 1
+                        ? 'Enter your email to begin · 14 days start on first login.'
+                        : 'Complete your workspace details for instant activation.'}
                     </p>
                   </div>
                 </div>
@@ -442,134 +487,58 @@ function FreeTrialRegistration() {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-3.5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label htmlFor="contact_admin_name" className={labelCls}>
-                        Full Name <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="contact_admin_name"
-                        id="contact_admin_name"
-                        value={formData.contact_admin_name}
-                        onChange={handleChange}
-                        required
-                        className={inputCls}
-                        placeholder="Ahmed Mansour"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="admin_email" className={labelCls}>
-                        Work or Personal Email <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        name="admin_email"
-                        id="admin_email"
-                        value={formData.admin_email}
-                        onChange={handleChange}
-                        required
-                        className={inputCls}
-                        placeholder="a.mansour@yourcompany.com"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="organization_name" className={labelCls}>
-                        Company / Group Name <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="organization_name"
-                        id="organization_name"
-                        value={formData.organization_name}
-                        onChange={handleChange}
-                        required
-                        className={inputCls}
-                        placeholder="Nile Industrial Group S.A.E."
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="contact_phone" className={labelCls}>
-                        Mobile / WhatsApp <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        type="tel"
-                        name="contact_phone"
-                        id="contact_phone"
-                        value={formData.contact_phone}
-                        onChange={handleChange}
-                        required
-                        className={inputCls}
-                        placeholder="+20 100 123 4567"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Structure + Optional CR */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-2 px-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[11.5px] font-semibold text-slate-600">Structure:</span>
-                      <div className="inline-flex flex-wrap rounded-lg bg-slate-200/70 p-0.5">
-                        {[
-                          { val: 'One', icon: Building2, label: 'Single Company' },
-                          { val: 'Multiple', icon: Layers, label: 'Holding / Group' },
-                        ].map((opt) => {
-                          const selected = formData.entities_count === opt.val;
-                          const OIcon = opt.icon;
-                          return (
-                            <button
-                              key={opt.val}
-                              type="button"
-                              onClick={() =>
-                                setFormData((p) => ({ ...p, entities_count: opt.val }))
-                              }
-                              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                                selected
-                                  ? 'bg-white text-blue-700 shadow-xs'
-                                  : 'text-slate-600 hover:text-slate-900'
-                              }`}
-                            >
-                              <OIcon className="w-3.5 h-3.5 shrink-0" />
-                              <span>{opt.label}</span>
-                            </button>
-                          );
-                        })}
+                  {step === 1 ? (
+                    <>
+                      <div>
+                        <label htmlFor="admin_email" className={labelCls}>
+                          Work or Personal Email <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="email"
+                          name="admin_email"
+                          id="admin_email"
+                          value={formData.admin_email}
+                          onChange={handleChange}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleStepOneContinue();
+                            }
+                          }}
+                          required
+                          autoFocus
+                          className={inputCls}
+                          placeholder="a.mansour@yourcompany.com"
+                        />
                       </div>
-                    </div>
 
-                    <label
-                      htmlFor="commercial_register_document"
-                      className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-slate-500 hover:text-blue-600 cursor-pointer transition-colors min-w-0"
-                      title="Optional — only required later when moving to live production"
-                    >
-                      <Upload className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate max-w-[230px]">
-                        {formData.commercial_register_document
-                          ? formData.commercial_register_document.name
-                          : 'Attach CR (Optional for go-live)'}
-                      </span>
-                      <input
-                        type="file"
-                        name="commercial_register_document"
-                        id="commercial_register_document"
-                        onChange={handleChange}
-                        accept=".pdf, .jpg, .jpeg, .png"
-                        className="sr-only"
-                      />
-                    </label>
-                  </div>
-
-                  {/* Single-Select #1 Priority Picker (Unlocks All 4 in Background) */}
+                      <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100">
+                        <p className="text-[11px] text-slate-400">
+                          Already have credentials?{' '}
+                          <Link to="/login" className="font-semibold text-blue-600 hover:underline">
+                            Sign In →
+                          </Link>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleStepOneContinue}
+                          className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg shadow-blue-600/25 transition-all whitespace-nowrap cursor-pointer shrink-0"
+                        >
+                          Continue
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                  {/* Casual Module Focus Question */}
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                       <span className="text-[11.5px] font-bold text-slate-800">
-                        What is your #1 priority right now? <span className="text-rose-500">*</span>
+                        Which workflow would you like to explore first?
                       </span>
                       <span className="text-[10.5px] sm:text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                        We start here · Other 3 modules included free
+                        Free trial unlocks all 4 modules
                       </span>
                     </div>
 
@@ -627,6 +596,130 @@ function FreeTrialRegistration() {
                     </div>
                   </div>
 
+                  {/* Optional Customization Toggle */}
+                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5">
+                    <label className="flex items-center justify-between gap-2 cursor-pointer select-none">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={showOptionalDetails}
+                          onChange={(e) => setShowOptionalDetails(e.target.checked)}
+                          className="h-4 w-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500 shrink-0"
+                        />
+                        <span className="text-xs font-semibold text-slate-700">
+                          Enter optional details for better customization
+                        </span>
+                      </div>
+                      <span className="text-[10.5px] text-slate-400">
+                        {showOptionalDetails ? 'Hide' : 'Optional'}
+                      </span>
+                    </label>
+
+                    {showOptionalDetails && (
+                      <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label htmlFor="contact_admin_name" className={labelCls}>
+                              Full Name <span className="text-slate-400 font-normal">(Optional)</span>
+                            </label>
+                            <input
+                              type="text"
+                              name="contact_admin_name"
+                              id="contact_admin_name"
+                              value={formData.contact_admin_name}
+                              onChange={handleChange}
+                              className={inputCls}
+                              placeholder="Ahmed Mansour"
+                            />
+                          </div>
+
+                          <div>
+                            <label htmlFor="organization_name" className={labelCls}>
+                              Company / Group Name <span className="text-slate-400 font-normal">(Optional)</span>
+                            </label>
+                            <input
+                              type="text"
+                              name="organization_name"
+                              id="organization_name"
+                              value={formData.organization_name}
+                              onChange={handleChange}
+                              className={inputCls}
+                              placeholder="Nile Industrial Group S.A.E."
+                            />
+                          </div>
+
+                          <div>
+                            <label htmlFor="contact_phone" className={labelCls}>
+                              Mobile / WhatsApp <span className="text-slate-400 font-normal">(Optional)</span>
+                            </label>
+                            <input
+                              type="tel"
+                              name="contact_phone"
+                              id="contact_phone"
+                              value={formData.contact_phone}
+                              onChange={handleChange}
+                              className={inputCls}
+                              placeholder="+20 100 123 4567"
+                            />
+                          </div>
+
+                          <div className="flex items-end">
+                            <label
+                              htmlFor="commercial_register_document"
+                              className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-slate-500 hover:text-blue-600 cursor-pointer transition-colors min-w-0 py-2"
+                              title="Optional — only required later when moving to live production"
+                            >
+                              <Upload className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span className="truncate max-w-[230px]">
+                                {formData.commercial_register_document
+                                  ? formData.commercial_register_document.name
+                                  : 'Attach CR (Optional for go-live)'}
+                              </span>
+                              <input
+                                type="file"
+                                name="commercial_register_document"
+                                id="commercial_register_document"
+                                onChange={handleChange}
+                                accept=".pdf, .jpg, .jpeg, .png"
+                                className="sr-only"
+                              />
+                            </label>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[11.5px] font-semibold text-slate-600">Structure:</span>
+                          <div className="inline-flex flex-wrap rounded-lg bg-slate-200/70 p-0.5">
+                            {[
+                              { val: 'One', icon: Building2, label: 'Single Company' },
+                              { val: 'Multiple', icon: Layers, label: 'Holding / Group' },
+                            ].map((opt) => {
+                              const selected = formData.entities_count === opt.val;
+                              const OIcon = opt.icon;
+                              return (
+                                <button
+                                  key={opt.val}
+                                  type="button"
+                                  onClick={() =>
+                                    setFormData((p) => ({ ...p, entities_count: opt.val }))
+                                  }
+                                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                                    selected
+                                      ? 'bg-white text-blue-700 shadow-xs'
+                                      : 'text-slate-600 hover:text-slate-900'
+                                  }`}
+                                >
+                                  <OIcon className="w-3.5 h-3.5 shrink-0" />
+                                  <span>{opt.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   {/* Plain-English Data Privacy Promise */}
                   <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-[11px] text-slate-700">
                     <Lock className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
@@ -677,24 +770,36 @@ function FreeTrialRegistration() {
                       </p>
                     </div>
 
-                    <button
-                      type="submit"
-                      disabled={isSaving}
-                      className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg shadow-blue-600/25 transition-all disabled:opacity-60 whitespace-nowrap cursor-pointer shrink-0"
-                    >
-                      {isSaving ? (
-                        <>
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                          Submitting…
-                        </>
-                      ) : (
-                        <>
-                          Start Free Trial
-                          <ArrowRight className="ml-2 h-4 w-4" />
-                        </>
-                      )}
-                    </button>
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                      <button
+                        type="button"
+                        onClick={() => setStep(1)}
+                        disabled={isSaving}
+                        className="px-4 py-3 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+                      >
+                        ← Back
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={isSaving}
+                        className="flex-1 sm:flex-initial inline-flex items-center justify-center px-6 py-3 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg shadow-blue-600/25 transition-all disabled:opacity-60 whitespace-nowrap cursor-pointer shrink-0"
+                      >
+                        {isSaving ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            Submitting…
+                          </>
+                        ) : (
+                          <>
+                            Start Free Trial
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
+                    </>
+                  )}
 
                   <HoneypotField
                     name="website_url"

@@ -26,8 +26,9 @@ import {
 import HoneypotField from '../components/Security/HoneypotField';
 import GrowLogo from '../components/Common/GrowLogo';
 import PublicProductExpertChat from '../components/Showcase/PublicProductExpertChat';
+import WelcomeBackBar from '../components/Showcase/WelcomeBackBar';
 import ExecutiveModulePreview from '../components/Showcase/ExecutiveModulePreview';
-import { trackPublicEvent } from '../utils/publicTelemetry';
+import { trackPublicEvent, submitPublicLead } from '../utils/publicTelemetry';
 
 const SHOWCASE_TABS = [
   { id: 'reconciliation', label: 'Bank Reconciliation' },
@@ -216,6 +217,17 @@ function LandingPage() {
       data.append('entry.1978314716', formData.phone);
       data.append('entry.1323929138', `Focus: ${selectedTopic}`);
       await fetch(googleFormsUrl, { method: 'POST', body: data, mode: 'no-cors' });
+
+      submitPublicLead({
+        lead_type: 'book_meeting',
+        source: 'landing_form',
+        name: formData.name,
+        company: formData.company,
+        email: formData.email,
+        phone: formData.phone,
+        topic: selectedTopic,
+        lang: 'en',
+      });
 
       trackPublicEvent('cta_click', {
         page: 'landing',
@@ -1260,6 +1272,7 @@ function LandingPage() {
           onBookMeeting={scrollToMeetingForm}
           stickyClassName="lg:top-[72px] lg:h-[calc(100vh-72px)]"
         />
+        <WelcomeBackBar lang="en" onOpenChat={() => setExpertChatOpen(true)} />
       </div>
     </div>
   );

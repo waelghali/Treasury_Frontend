@@ -16,6 +16,108 @@ const BOT_UA_PATTERN =
 
 const recentPageViewGuard = new Map();
 const pendingPrerenderEvents = new Set();
+const RETARGET_PAGES_KEY = 'grow_retarget_pages_v1';
+const RETARGET_FIRED_KEY = 'grow_retarget_fired_v1';
+let adPixelsInitialized = false;
+
+function initPublicAdPixelsOnce() {
+  if (adPixelsInitialized || typeof window === 'undefined' || typeof document === 'undefined') return;
+  adPixelsInitialized = true;
+
+  const gaId = process.env.REACT_APP_GA_MEASUREMENT_ID || '';
+  const metaId = process.env.REACT_APP_META_PIXEL_ID || '';
+  const liPartnerId = process.env.REACT_APP_LINKEDIN_PARTNER_ID || '';
+
+  if (gaId && typeof window.gtag !== 'function') {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() {
+      window.dataLayer.push(arguments);
+    };
+    window.gtag('js', new Date());
+    window.gtag('config', gaId);
+  }
+
+  if (metaId && typeof window.fbq !== 'function') {
+    /* eslint-disable */
+    !(function (f, b, e, v, n, t, s) {
+      if (f.fbq) return;
+      n = f.fbq = function () {
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      };
+      if (!f._fbq) f._fbq = n;
+      n.push = n;
+      n.loaded = !0;
+      n.version = '2.0';
+      n.queue = [];
+      t = b.createElement(e);
+      t.async = !0;
+      t.src = v;
+      s = b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t, s);
+    })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    /* eslint-enable */
+    window.fbq('init', metaId);
+    window.fbq('track', 'PageView');
+  }
+
+  if (liPartnerId && typeof window.lintrk !== 'function') {
+    window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+    window._linkedin_data_partner_ids.push(liPartnerId);
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://snap.licdn.com/li.lms-analytics/insight.min.js';
+    document.head.appendChild(s);
+  }
+}
+
+export function fireRetargetingEvent(eventName, params = {}) {
+  if (typeof window === 'undefined') return;
+  if (isLocalhostRuntime() || isAutomatedBotRuntime() || isBrowserExcludedFromPublicTelemetry()) {
+    return;
+  }
+
+  initPublicAdPixelsOnce();
+
+  // Deduplicate milestone events within the same session
+  try {
+    const raw = window.sessionStorage.getItem(RETARGET_FIRED_KEY);
+    const fired = raw ? JSON.parse(raw) : {};
+    if (fired[eventName]) return;
+    fired[eventName] = true;
+    window.sessionStorage.setItem(RETARGET_FIRED_KEY, JSON.stringify(fired));
+  } catch {
+    // ignore
+  }
+
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, params);
+    }
+    if (typeof window.fbq === 'function') {
+      window.fbq('trackCustom', eventName, params);
+      if (eventName === 'GrowConverted') {
+        window.fbq('track', 'Lead', params);
+      }
+    }
+    if (typeof window.lintrk === 'function') {
+      const liMap = {
+        GrowHighIntent: process.env.REACT_APP_LINKEDIN_CONV_HIGH_INTENT,
+        GrowTrialStarted: process.env.REACT_APP_LINKEDIN_CONV_TRIAL_STARTED,
+        GrowConverted: process.env.REACT_APP_LINKEDIN_CONV_CONVERTED,
+      };
+      const convId = liMap[eventName];
+      if (convId) {
+        window.lintrk('track', { conversion_id: Number(convId) || convId });
+      }
+    }
+  } catch {
+    // Never interrupt public UX
+  }
+}
 
 function generateSessionId() {
   const rand = Math.random().toString(36).slice(2, 10);
@@ -366,7 +468,89 @@ export function trackPublicEvent(eventType, options = {}) {
       body,
       keepalive: true,
     }).catch(() => {});
+
+    // Tiered retargeting milestone evaluation
+    if (eventType === 'page_view' && ['demo', 'know_more', 'free_trial'].includes(page)) {
+      try {
+        const rawPages = window.sessionStorage.getItem(RETARGET_PAGES_KEY);
+        const visited = rawPages ? JSON.parse(rawPages) : [];
+        if (!visited.includes(page)) {
+          visited.push(page);
+          window.sessionStorage.setItem(RETARGET_PAGES_KEY, JSON.stringify(visited));
+        }
+        if (visited.length >= 2) {
+          fireRetargetingEvent('GrowHighIntent', { pages: visited.join(',') });
+        }
+        if (page === 'free_trial') {
+          fireRetargetingEvent('GrowTrialStarted', { page: 'free_trial' });
+        }
+      } catch {
+        // ignore
+      }
+    } else if (eventType === 'chatbot_open') {
+      fireRetargetingEvent('GrowHighIntent', { trigger: 'chatbot_open' });
+    } else if (
+      eventType === 'cta_click' &&
+      ['free_trial_submit', 'book_meeting_submit', 'callback_submit'].includes(metadata?.target)
+    ) {
+      fireRetargetingEvent('GrowConverted', { target: metadata.target });
+    }
   } catch {
     // Never interrupt public page UX
+  }
+}
+
+export function submitPublicLead(lead = {}) {
+  if (typeof window === 'undefined') return Promise.resolve({ ok: false });
+  if (isLocalhostRuntime()) {
+    try {
+      const allowLocalDebug = window.localStorage.getItem('grow_debug_public_telemetry') === 'true';
+      const targetsProdApi = String(API_BASE_URL || '').toLowerCase().includes('growbusinessdevelopment.com');
+      if (!allowLocalDebug || targetsProdApi) {
+        return Promise.resolve({ ok: true });
+      }
+    } catch {
+      return Promise.resolve({ ok: true });
+    }
+  }
+  if (isAutomatedBotRuntime() || isBrowserExcludedFromPublicTelemetry()) {
+    return Promise.resolve({ ok: true });
+  }
+
+  try {
+    const sessionId = getOrCreatePublicSessionId();
+    const visitorId = getOrCreatePublicVisitorId();
+    const { source } = resolveAttributionOnce(sessionId);
+
+    const body = JSON.stringify({
+      lead_type: lead.lead_type || 'book_meeting',
+      source: lead.source || 'landing_form',
+      visitor_id: visitorId,
+      session_id: sessionId,
+      name: lead.name || '',
+      company: lead.company || '',
+      email: lead.email || '',
+      phone: lead.phone || '',
+      preferred_time: lead.preferred_time || '',
+      topic: lead.topic || '',
+      notes: lead.notes || '',
+      promise_code: lead.promise_code || '',
+      offered_incentive: lead.offered_incentive || '',
+      lang: lead.lang || 'en',
+      device_type: detectDeviceType(),
+      referrer_source: source,
+      website_url: lead.website_url || '',
+    });
+
+    return fetch(`${API_BASE_URL}/public-demo/leads`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: true,
+    })
+      .then((res) => (res.ok ? res.json() : { ok: false }))
+      .catch(() => ({ ok: false }));
+  } catch {
+    return Promise.resolve({ ok: false });
   }
 }

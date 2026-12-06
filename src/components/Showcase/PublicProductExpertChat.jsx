@@ -17,6 +17,8 @@ import {
   Mic,
   Square,
   Volume2,
+  CheckCircle2,
+  MessageCircle,
 } from 'lucide-react';
 import { API_BASE_URL } from '../../services/apiService';
 import {
@@ -27,6 +29,9 @@ import {
 } from '../../utils/publicTelemetry';
 
 const MESSAGES_STORAGE_KEY = 'grow_public_expert_messages_v2';
+const TEASER_DISMISSED_UNTIL_KEY = 'grow_chat_teaser_dismissed_until_v1';
+const TEASER_SHOWN_SESSION_KEY = 'grow_chat_teaser_shown_v1';
+const TEASER_COOLDOWN_MS = 48 * 60 * 60 * 1000;
 
 const ARABIC_CHAR_RE = /[\u0600-\u06FF]/;
 
@@ -204,6 +209,7 @@ export default function PublicProductExpertChat({
   onShowcaseAction = null,
   onBookMeeting = null,
   onPauseDemoAudio = null,
+  showFloatingLauncher = true,
   stickyClassName = 'lg:top-[44px] lg:h-[calc(100vh-44px)]',
 }) {
   const navigate = useNavigate();
@@ -227,6 +233,7 @@ export default function PublicProductExpertChat({
   const [honeypot, setHoneypot] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [showTeaser, setShowTeaser] = useState(false);
 
   // Voice AI Master State (`false` until backend confirms `voice_enabled === true` -> completely invisible when disabled)
   const [voiceEnabled, setVoiceEnabled] = useState(false);
@@ -540,8 +547,23 @@ export default function PublicProductExpertChat({
           actions: Array.isArray(data.actions) ? data.actions : [],
           followUps: Array.isArray(data.follow_ups) ? data.follow_ups : [],
           showCommercialCta: Boolean(data.show_commercial_cta),
+          leadRecorded: Boolean(data.lead_recorded),
+          leadType: data.lead_type || null,
         };
         setMessages((prev) => [...prev, aiTurn]);
+        if (data.lead_recorded) {
+          const evtTarget =
+            data.lead_type === 'book_meeting'
+              ? 'book_meeting_submit'
+              : data.lead_type === 'chat_trial'
+                ? 'free_trial_submit'
+                : 'callback_submit';
+          trackPublicEvent('cta_click', {
+            page: pageContext,
+            lang: data.lang || effectiveLang,
+            metadata: { target: evtTarget, source: 'chat' },
+          });
+        }
       } catch (err) {
         setErrorMsg(
           err?.message ||
@@ -717,6 +739,8 @@ export default function PublicProductExpertChat({
           actions: Array.isArray(data.actions) ? data.actions : [],
           followUps: Array.isArray(data.follow_ups) ? data.follow_ups : [],
           showCommercialCta: Boolean(data.show_commercial_cta),
+          leadRecorded: Boolean(data.lead_recorded),
+          leadType: data.lead_type || null,
         };
 
         setMessages((prev) => [
@@ -727,6 +751,20 @@ export default function PublicProductExpertChat({
           ),
           aiTurn,
         ]);
+
+        if (data.lead_recorded) {
+          const evtTarget =
+            data.lead_type === 'book_meeting'
+              ? 'book_meeting_submit'
+              : data.lead_type === 'chat_trial'
+                ? 'free_trial_submit'
+                : 'callback_submit';
+          trackPublicEvent('cta_click', {
+            page: pageContext,
+            lang: replyLang,
+            metadata: { target: evtTarget, source: 'voice_chat' },
+          });
+        }
 
         // Auto-speak the 2-sentence studio summary immediately while the full answer displays on screen
         playAnswerAudio(aiTurn, true);
@@ -863,8 +901,108 @@ export default function PublicProductExpertChat({
     }
   }, [stopChatAudio]);
 
+  // Respectful once-per-session teaser bubble when chat is closed
+  useEffect(() => {
+    if (isOpen || !showFloatingLauncher || typeof window === 'undefined') {
+      setShowTeaser(false);
+      return;
+    }
+    if (isBrowserExcludedFromPublicTelemetry()) return;
+    try {
+      const dismissedUntil = Number(window.localStorage.getItem(TEASER_DISMISSED_UNTIL_KEY) || 0);
+      if (dismissedUntil > Date.now()) return;
+      if (window.sessionStorage.getItem(TEASER_SHOWN_SESSION_KEY) === '1') return;
+    } catch {
+      return;
+    }
+
+    const delayMs = pageContext === 'demo' || pageContext === 'free_trial' ? 15000 : 28000;
+    const timer = window.setTimeout(() => {
+      try {
+        window.sessionStorage.setItem(TEASER_SHOWN_SESSION_KEY, '1');
+      } catch {
+        // ignore
+      }
+      setShowTeaser(true);
+    }, delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [isOpen, pageContext, showFloatingLauncher]);
+
+  const dismissTeaser = useCallback((e) => {
+    if (e) e.stopPropagation();
+    setShowTeaser(false);
+    try {
+      window.localStorage.setItem(
+        TEASER_DISMISSED_UNTIL_KEY,
+        String(Date.now() + TEASER_COOLDOWN_MS)
+      );
+    } catch {
+      // ignore
+    }
+  }, []);
+
   if (!isOpen) {
-    return null;
+    if (!showFloatingLauncher) return null;
+    const alignClass = isAr ? 'left-5 items-start' : 'right-5 items-end';
+    return (
+      <div
+        dir={dir}
+        style={{ fontFamily }}
+        className={`fixed bottom-5 z-40 flex flex-col gap-2.5 ${alignClass}`}
+      >
+        {showTeaser && (
+          <div
+            onClick={() => {
+              setShowTeaser(false);
+              setOpen(true);
+            }}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                setShowTeaser(false);
+                setOpen(true);
+              }
+            }}
+            className="max-w-[270px] bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-2xl px-3.5 py-2.5 text-xs text-slate-700 cursor-pointer hover:border-blue-300 transition-all relative"
+          >
+            <button
+              type="button"
+              onClick={dismissTeaser}
+              aria-label={isAr ? 'إغلاق' : 'Dismiss'}
+              className="absolute top-1.5 end-1.5 p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            >
+              <X className="w-3 h-3" />
+            </button>
+            <p className="font-semibold text-slate-800 pe-5 leading-relaxed">
+              {isAr
+                ? 'أهلاً بك 👋 هل تود معرفة كيف يناسب Grow عملك أو ترتيب مكالمة سريعة؟'
+                : 'Hi there 👋 Exploring how Grow fits your workflow? Happy to answer anything or arrange a quick call.'}
+            </p>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            setShowTeaser(false);
+            setOpen(true);
+          }}
+          aria-label={isAr ? 'تحدث مع خبير Grow' : 'Chat with Grow AI'}
+          className="group relative inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#121b30] via-[#1e2a4a] to-[#1d4ed8] text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all cursor-pointer border border-blue-400/30"
+        >
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+          </span>
+          <MessageCircle className="w-4 h-4 text-blue-200 group-hover:scale-110 transition-transform" />
+          <span className="text-xs font-extrabold tracking-tight">
+            {isAr ? 'تحدث مع Grow' : 'Chat with Grow'}
+          </span>
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -1089,6 +1227,18 @@ export default function PublicProductExpertChat({
                             );
                           })}
                         </div>
+                      </div>
+                    )}
+
+                    {/* Conversational Lead / Callback / Meeting Confirmation Pill */}
+                    {msg.leadRecorded && (
+                      <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span>
+                          {msgRtl
+                            ? 'تم تسجيل طلبك بنجاح — سيتواصل معك فريقنا في الوقت المناسب'
+                            : 'Request saved — our team will follow up at your preferred time'}
+                        </span>
                       </div>
                     )}
 

@@ -24,6 +24,9 @@ import {
   MicOff,
   AlertTriangle,
   ShieldCheck,
+  Flame,
+  PhoneCall,
+  Gift,
 } from 'lucide-react';
 import apiClient from '../../services/apiClient';
 import { formatDateTime } from 'utils/dateFormat';
@@ -64,10 +67,12 @@ export default function PublicWebsiteInsightsPanel() {
   const [loading, setLoading] = useState(true);
   const [errorText, setErrorText] = useState('');
 
-  const [subTab, setSubTab] = useState('chat_qa'); // 'chat_qa' | 'sessions'
+  const [subTab, setSubTab] = useState('chat_qa'); // 'chat_qa' | 'sessions' | 'leads_push'
   const [searchTerm, setSearchTerm] = useState('');
   const [langFilter, setLangFilter] = useState('ALL');
   const [journeyFilter, setJourneyFilter] = useState('ALL'); // 'ALL' | 'DEMO' | 'CHAT' | 'INTENT'
+  const [leadStatusFilter, setLeadStatusFilter] = useState('ALL'); // 'ALL' | 'new' | 'contacted' | 'converted' | 'archived'
+  const [updatingLeadId, setUpdatingLeadId] = useState('');
   const [sessionFilterId, setSessionFilterId] = useState('');
 
   const [selectedChat, setSelectedChat] = useState(null);
@@ -232,6 +237,65 @@ export default function PublicWebsiteInsightsPanel() {
     });
   }, [analytics, journeyFilter, searchTerm]);
 
+  const filteredLeads = useMemo(() => {
+    const list = analytics?.leads || [];
+    const q = searchTerm.trim().toLowerCase();
+    return list.filter((ld) => {
+      if (leadStatusFilter !== 'ALL' && ld.status !== leadStatusFilter) return false;
+      if (!q) return true;
+      return (
+        (ld.name || '').toLowerCase().includes(q) ||
+        (ld.company || '').toLowerCase().includes(q) ||
+        (ld.email || '').toLowerCase().includes(q) ||
+        (ld.phone || '').toLowerCase().includes(q) ||
+        (ld.short_id || '').toLowerCase().includes(q) ||
+        (ld.promise_code || '').toLowerCase().includes(q) ||
+        (ld.topic || '').toLowerCase().includes(q)
+      );
+    });
+  }, [analytics, leadStatusFilter, searchTerm]);
+
+  const filteredHotDropoffs = useMemo(() => {
+    const list = analytics?.hot_dropoffs || [];
+    const q = searchTerm.trim().toLowerCase();
+    return list.filter((h) => {
+      if (!q) return true;
+      return (
+        (h.short_id || '').toLowerCase().includes(q) ||
+        (h.source || '').toLowerCase().includes(q) ||
+        (h.country || '').toLowerCase().includes(q) ||
+        (h.pages_visited || []).join(' ').toLowerCase().includes(q) ||
+        (h.push_reasons || []).join(' ').toLowerCase().includes(q)
+      );
+    });
+  }, [analytics, searchTerm]);
+
+  const handleUpdateLeadStatus = async (leadId, nextStatus) => {
+    setUpdatingLeadId(leadId);
+    try {
+      const resp = await apiClient.patch(`/public-demo/admin/leads/${encodeURIComponent(leadId)}`, {
+        status: nextStatus,
+      });
+      if (resp.data?.lead) {
+        setAnalytics((prev) => {
+          if (!prev) return prev;
+          const nextLeads = (prev.leads || []).map((l) => (l.id === leadId ? resp.data.lead : l));
+          const newCount = nextLeads.filter((l) => l.status === 'new').length;
+          return {
+            ...prev,
+            leads: nextLeads,
+            kpis: { ...(prev.kpis || {}), new_leads_count: newCount },
+          };
+        });
+      }
+    } catch (err) {
+      console.error('Failed updating lead status:', err);
+      setErrorText('Could not update lead status.');
+    } finally {
+      setUpdatingLeadId('');
+    }
+  };
+
   const handleExportCsv = () => {
     if (subTab === 'chat_qa') {
       if (filteredChats.length === 0) return;
@@ -250,6 +314,31 @@ export default function PublicWebsiteInsightsPanel() {
       const link = document.createElement('a');
       link.setAttribute('href', encodeURI(csv));
       link.setAttribute('download', `Grow_Public_AI_Chat_Questions_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else if (subTab === 'leads_push') {
+      if (filteredLeads.length === 0) return;
+      const headers = ['Created At', 'Type', 'Source', 'Name', 'Company', 'Email', 'Phone', 'Preferred Time', 'Topic', 'Promise Code', 'Offered Incentive', 'Status', 'Visitor'];
+      const rows = filteredLeads.map((ld) => [
+        ld.created_at || '',
+        ld.lead_type || '',
+        ld.source || '',
+        `"${(ld.name || '').replace(/"/g, '""')}"`,
+        `"${(ld.company || '').replace(/"/g, '""')}"`,
+        `"${(ld.email || '').replace(/"/g, '""')}"`,
+        `"${(ld.phone || '').replace(/"/g, '""')}"`,
+        `"${(ld.preferred_time || '').replace(/"/g, '""')}"`,
+        `"${(ld.topic || '').replace(/"/g, '""')}"`,
+        `"${(ld.promise_code || '').replace(/"/g, '""')}"`,
+        `"${(ld.offered_incentive || '').replace(/"/g, '""')}"`,
+        ld.status || 'new',
+        ld.short_id || '',
+      ]);
+      const csv = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csv));
+      link.setAttribute('download', `Grow_Public_Leads_${new Date().toISOString().slice(0, 10)}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -513,11 +602,23 @@ export default function PublicWebsiteInsightsPanel() {
           <button
             type="button"
             onClick={handleExportCsv}
-            disabled={subTab === 'chat_qa' ? filteredChats.length === 0 : filteredSessions.length === 0}
+            disabled={
+              subTab === 'chat_qa'
+                ? filteredChats.length === 0
+                : subTab === 'leads_push'
+                ? filteredLeads.length === 0
+                : filteredSessions.length === 0
+            }
             className="flex items-center gap-1 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-all"
           >
             <Download className="w-3 h-3" />
-            <span>{subTab === 'chat_qa' ? 'Export Chat Q&A CSV' : 'Export Journeys CSV'}</span>
+            <span>
+              {subTab === 'chat_qa'
+                ? 'Export Chat Q&A CSV'
+                : subTab === 'leads_push'
+                ? 'Export Leads CSV'
+                : 'Export Journeys CSV'}
+            </span>
           </button>
         </div>
       </div>
@@ -803,6 +904,20 @@ export default function PublicWebsiteInsightsPanel() {
             <Users className="w-3.5 h-3.5" />
             <span>Visitor Session Journeys ({filteredSessions.length})</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('leads_push')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+              subTab === 'leads_push'
+                ? 'bg-rose-600 text-white shadow-2xs'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            }`}
+          >
+            <Flame className="w-3.5 h-3.5" />
+            <span>
+              Leads &amp; Needs a Push ({filteredLeads.length} · {filteredHotDropoffs.length})
+            </span>
+          </button>
 
           {sessionFilterId && (
             <button
@@ -827,6 +942,8 @@ export default function PublicWebsiteInsightsPanel() {
               placeholder={
                 subTab === 'chat_qa'
                   ? 'Search questions, answers, topics, or #visitor...'
+                  : subTab === 'leads_push'
+                  ? 'Search lead name, company, email, phone, or #visitor...'
                   : 'Search #visitor, source (LinkedIn), page, or tour...'
               }
               className="w-full !pl-9 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -842,6 +959,18 @@ export default function PublicWebsiteInsightsPanel() {
               <option value="ALL">All Languages</option>
               <option value="EN">English (EN)</option>
               <option value="AR">Arabic (AR)</option>
+            </select>
+          ) : subTab === 'leads_push' ? (
+            <select
+              value={leadStatusFilter}
+              onChange={(e) => setLeadStatusFilter(e.target.value)}
+              className="px-2.5 py-1.5 text-xs font-semibold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
+            >
+              <option value="ALL">All Lead Statuses</option>
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="converted">Converted</option>
+              <option value="archived">Archived</option>
             </select>
           ) : (
             <select
@@ -934,6 +1063,236 @@ export default function PublicWebsiteInsightsPanel() {
               </table>
             </div>
           )
+        ) : subTab === 'leads_push' ? (
+          <div className="space-y-6 p-4">
+            {/* Section A: Captured Leads & Promises Made */}
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <PhoneCall className="w-4 h-4 text-rose-600" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                    Captured Leads &amp; Promises Made ({filteredLeads.length})
+                  </h4>
+                </div>
+                <span className="text-[11px] text-slate-500">
+                  Meetings, callbacks, and partial trials with any promised incentive attached
+                </span>
+              </div>
+              {filteredLeads.length === 0 ? (
+                <div className="p-6 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-xs text-slate-500">
+                  No captured leads yet in this filter. Meeting requests from `/` and upcoming chat/trial captures will appear here.
+                </div>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        <th className="py-2.5 px-3">Type &amp; Source</th>
+                        <th className="py-2.5 px-3">Contact</th>
+                        <th className="py-2.5 px-3">Preferred Time / Topic</th>
+                        <th className="py-2.5 px-3">Promise Made</th>
+                        <th className="py-2.5 px-3">Status</th>
+                        <th className="py-2.5 px-3">Created</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs">
+                      {filteredLeads.map((ld) => (
+                        <tr key={ld.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-900/40">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                ld.lead_type === 'partial_trial'
+                                  ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                  : ld.lead_type === 'converted_trial'
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                  : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                              }`}
+                            >
+                              {ld.lead_type === 'partial_trial'
+                                ? 'Email Only (Trial Step 1)'
+                                : ld.lead_type === 'converted_trial'
+                                ? 'Trial Completed'
+                                : (ld.lead_type || 'book_meeting').replace(/_/g, ' ')}
+                            </span>
+                            <div className="text-[10.5px] text-slate-500 mt-0.5">
+                              {ld.source || 'landing_form'} · {ld.short_id || ''}
+                              {ld.country ? ` · ${ld.country}` : ''}
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            {ld.name || ld.company ? (
+                              <>
+                                <div className="font-bold text-slate-900 dark:text-white">
+                                  {ld.name || '—'} {ld.company ? `(${ld.company})` : ''}
+                                </div>
+                                <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                                  {ld.email || '—'}{ld.phone ? ` · ${ld.phone}` : ''}
+                                </div>
+                              </>
+                            ) : (
+                              <>
+                                <div className="font-bold text-slate-900 dark:text-white">
+                                  {ld.email || ld.phone || '—'}
+                                </div>
+                                <div className="text-[10.5px] text-amber-700 font-medium">
+                                  Abandoned before Step 2 details
+                                </div>
+                              </>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">
+                              {ld.preferred_time || ld.topic || '—'}
+                            </div>
+                            {ld.notes && (
+                              <div className="text-[10.5px] text-slate-500 line-clamp-2 max-w-xs">{ld.notes}</div>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            {ld.promise_code || ld.offered_incentive ? (
+                              <div className="inline-flex items-start gap-1 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[10.5px] font-semibold max-w-[220px]">
+                                <Gift className="w-3 h-3 shrink-0 mt-0.5 text-amber-600" />
+                                <span>{ld.offered_incentive || ld.promise_code}</span>
+                              </div>
+                            ) : (
+                              <span className="text-[10.5px] text-slate-400">—</span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            <select
+                              value={ld.status || 'new'}
+                              disabled={updatingLeadId === ld.id}
+                              onChange={(e) => handleUpdateLeadStatus(ld.id, e.target.value)}
+                              className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${
+                                ld.status === 'converted'
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                                  : ld.status === 'contacted'
+                                  ? 'bg-blue-50 text-blue-700 border-blue-300'
+                                  : ld.status === 'archived'
+                                  ? 'bg-slate-100 text-slate-500 border-slate-300'
+                                  : 'bg-rose-50 text-rose-700 border-rose-300'
+                              }`}
+                            >
+                              <option value="new">New</option>
+                              <option value="contacted">Contacted</option>
+                              <option value="converted">Converted</option>
+                              <option value="archived">Archived</option>
+                            </select>
+                          </td>
+                          <td className="py-2.5 px-3 text-[10.5px] text-slate-500 whitespace-nowrap">
+                            {ld.created_at ? formatDateTime(ld.created_at, 'N/A') : 'N/A'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* Section B: Hot Anonymous Visitors ("Needs a Push") */}
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-amber-600" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                    Hot Anonymous Visitors — Needs a Push ({filteredHotDropoffs.length})
+                  </h4>
+                </div>
+                <span className="text-[11px] text-slate-500">
+                  High-intent visitors who explored Demo / Free Trial / Chat without submitting
+                </span>
+              </div>
+              {filteredHotDropoffs.length === 0 ? (
+                <div className="p-6 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-xs text-slate-500">
+                  No high-intent non-converted visitors in this window.
+                </div>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        <th className="py-2.5 px-3">Intent Score</th>
+                        <th className="py-2.5 px-3">Visitor &amp; Source</th>
+                        <th className="py-2.5 px-3">Why They Need a Push</th>
+                        <th className="py-2.5 px-3">Pages Visited</th>
+                        <th className="py-2.5 px-3">AI Chat</th>
+                        <th className="py-2.5 px-3">Last Seen</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs">
+                      {filteredHotDropoffs.map((h) => (
+                        <tr key={h.visitor_id || h.session_id} className="hover:bg-slate-50/80 dark:hover:bg-slate-900/40">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                                (h.intent_score || 0) >= 65
+                                  ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                                  : 'bg-amber-100 text-amber-800 border border-amber-300'
+                              }`}
+                            >
+                              <Flame className="w-3 h-3" />
+                              {h.intent_score}/100
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-mono font-bold text-slate-900 dark:text-white">{h.short_id}</span>
+                              {renderDeviceIcon(h.device)}
+                              {h.country && (
+                                <span className="px-1.5 py-0.2 rounded bg-slate-100 text-[10px] font-bold text-slate-700">
+                                  {h.country}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[10.5px] text-slate-500">{h.source || 'Direct'} · {h.session_count || 1} sess</div>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="flex flex-wrap gap-1">
+                              {(h.push_reasons || []).map((r, idx) => (
+                                <span key={idx} className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold">
+                                  {r}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="flex flex-wrap gap-1">
+                              {(h.pages_visited || []).map((pg) => (
+                                <span key={pg} className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">
+                                  {PAGE_BADGE_LABELS[pg] || pg}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            {h.chat_count > 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSessionFilterId(h.visitor_id || h.session_id);
+                                  setSubTab('chat_qa');
+                                }}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10.5px] font-bold"
+                              >
+                                <Sparkles className="w-2.5 h-2.5" />
+                                <span>{h.chat_count} Qs →</span>
+                              </button>
+                            ) : (
+                              <span className="text-[10.5px] text-slate-400">—</span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 text-[10.5px] text-slate-500 whitespace-nowrap">
+                            {h.last_seen ? formatDateTime(h.last_seen, 'N/A') : 'N/A'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
         ) : filteredSessions.length === 0 ? (
           <div className="p-10 text-center text-slate-400">
             <p className="text-xs font-bold text-slate-600">No visitor journeys match your filter yet.</p>
